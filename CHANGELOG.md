@@ -1,6 +1,10 @@
 # Changelog
 
-Current version: **4.8.7**. The version number lives in `POTSzilla_dashboard_VERSION.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.9.0**. The version number lives in `POTSzilla_dashboard_4.9.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.9.x
+- **4.9.0** Strain is rebuilt: it starts from the signal that looks most off (a normal resting heart rate can no longer cancel a low HRV), never goes below 0, is held up while flare signals are showing, and the Today card says which signals are off.
+  A new `Visible_Data_Export*.csv` in the script's folder is imported automatically. A failed Garmin call for a day is no longer saved as an empty day, empty nights are re-checked, and recent days with no heart rate and no sleep are pulled again. Settings has a "Re-pull recent days from Garmin" button (3, 7 or 14 days).
 
 ## 4.8.x
 - **4.8.7** Calendar: the word for stability 1 is "lowest" so it no longer wraps in the day squares.
