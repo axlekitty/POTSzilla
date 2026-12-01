@@ -1,7 +1,11 @@
 """
-POTS dashboard (PotsZilla) - version 4.8.7   <- bump VERSION below and add a line here whenever the script changes
+POTS dashboard (PotsZilla) - version 4.9.0   <- bump VERSION below and add a line here whenever the script changes
 
 Changelog
+  4.9.0  A failed Garmin call for a day's sleep or heart rate is no longer saved as an empty day (it is retried next run), and sleep that was empty is re-checked for the last week.
+  4.9.0  Settings has a "Re-pull recent days from Garmin" button (3, 7 or 14 days), and recent days saved with no heart rate and no sleep are asked for again automatically.
+  4.9.0  A new Visible_Data_Export*.csv in the script's folder is found and imported automatically before the app asks you for a file.
+  4.9.0  Strain now starts from the signal that looks most off, so a normal resting heart rate can't cancel a low HRV. It never goes below 0 and is held up while flare signals are showing, and the Today card says which signals are off.
   4.8.7  Calendar: the word for stability 1 is now "lowest" so it no longer wraps onto a second line in the day squares.
   4.8.6  The mascot dino is now the icon on the app's windows (instead of Tk's default feather).
   4.8.5  Period days in the Timeline events strip are a red circle instead of the blood-drop emoji (which did not show on some systems).
@@ -125,7 +129,7 @@ BACKTEST_HORIZON = 7         # the flare backtest asks: will a flare start withi
 BACKTEST_MIN_LABELED = 50    # labeled days needed before the backtest reports accuracy
 BACKTEST_MIN_FLARES = 8      # separate flares (a flare day after a non-flare day) needed
 CACHE_FRESH_HOURS = 12        # if the Garmin data was pulled this recently, offer to skip the login and use the saved data (0 = never ask)
-VERSION = "4.8.7"
+VERSION = "4.9.0"
 VISIBLE_PACE_MIN_DAYS = 5    # use Visible's own pace points once at least this many days of them are in the export
 TRACK_PERIOD = True          # set False here to switch cycle tracking off for good; otherwise use the Settings window (saved in garmin_cache/settings.json)
 TRACK_PERIOD_DEFAULT = TRACK_PERIOD
@@ -156,6 +160,7 @@ CACHE_DIR = HERE / "garmin_cache"
 TOKEN_DIR = CACHE_DIR / "tokens"
 CACHES = {k: CACHE_DIR / f"{k}.json" for k in ("stats", "hr", "sleep", "hrv", "stresstl", "weather", "menstrual")}
 LAST_PULL = CACHE_DIR / "last_pull.txt"
+REPULL_FILE = CACHE_DIR / "repull_days.txt"
 EXPORT_CSV = HERE / "garmin_export.csv"
 EXPORT_TXT = HERE / "garmin_export_summary.txt"
 SYMPTOMS_CSV = HERE / "symptoms.csv"
@@ -246,6 +251,15 @@ def _call(fn, *args):
     except Exception as e:
         log(f"{getattr(fn, '__name__', 'call')} failed: {type(e).__name__}: {e}")
         return None
+
+
+def _call_ok(fn, *args):
+    """Like _call, but tells a failed call (an exception) apart from a call that worked and returned nothing. Returns (worked, value)."""
+    try:
+        return True, fn(*args)
+    except Exception as e:
+        log(f"{getattr(fn, '__name__', 'call')} failed: {type(e).__name__}: {e}")
+        return False, None
 
 
 def load_settings():
@@ -482,31 +496,45 @@ def fetch_all(email, password, zip_code, progress, offline=False):
     all_dates = [(start + timedelta(days=i)).isoformat() for i in range(DAYS + 1)]
     C = {k: load_cache(p) for k, p in CACHES.items()}
     refresh = set(all_dates[-2:])                       # today and yesterday are never final
+    # Recent days saved with no heart rate and no sleep are gaps (a failed pull, or a watch that had not synced). Ask for them again.
+    for d in all_dates[-14:]:
+        if d in C["stats"] and C["stats"][d].get("rhr") is None and not C["sleep"].get(d):
+            refresh.add(d)
+    try:  # the Settings button "Re-pull recent days" leaves a number of days to ask for again
+        n_days = int(REPULL_FILE.read_text().strip()) if REPULL_FILE.exists() else 0
+    except (OSError, ValueError):
+        n_days = 0
+    if n_days > 0:
+        refresh.update(all_dates[-n_days:])
     todo = [d for d in all_dates if d not in C["stats"] or d in refresh]
     sleep_only = [d for d in all_dates if d not in todo and C["sleep"].get(d) and ("levels" not in C["sleep"][d] or "nap_s" not in C["sleep"][d] or "movement" not in C["sleep"][d])]
 
+    # A night Garmin had not received yet (for example the watch had not synced) is saved as empty. Keep asking for the last week.
+    sleep_empty = [d for d in all_dates[-8:] if d not in todo and d in C["sleep"] and not C["sleep"][d]]
     stress_only = [d for d in all_dates if d not in todo and d not in C["stresstl"]]
     steps_only = [d for d in all_dates if d not in todo and not C["stats"].get(d, {}).get("steps_checked")]
 
     if offline:
         progress.update("Using saved Garmin data (no login)...", 60)
-    elif todo or sleep_only or stress_only or steps_only:
+    elif todo or sleep_only or sleep_empty or stress_only or steps_only:
         progress.update("Logging in to Garmin Connect...", 3)
         g = garmin_login(email, password)
         for n, d in enumerate(todo):
             progress.update("Fetching Garmin data...", 5 + 80 * n / len(todo), f"{d}  ({n + 1}/{len(todo)})")
-            hr_raw = _call(g.get_heart_rates, d)
-            sleep_raw = _call(g.get_sleep_data, d)
-            if hr_raw is None and sleep_raw is None:
-                continue                                  # looks like a failure, retry next run
+            hr_ok, hr_raw = _call_ok(g.get_heart_rates, d)
+            sl_ok, sleep_raw = _call_ok(g.get_sleep_data, d)
+            if not (hr_ok and sl_ok):
+                log(f"{d}: Garmin did not answer for {'heart rate' if not hr_ok else 'sleep'}, so that day is not saved and will be tried again next run.")
+                continue                                  # a failed call is not "no data": retry next run instead of saving an empty day
             rhr, pts = parse_hr(hr_raw)
             sleep = parse_sleep(sleep_raw)
             st_raw = _call(g.get_stress_data, d)
             if st_raw is not None:
                 C["stresstl"][d] = parse_stress_timeline(st_raw)
-            stp, imin = parse_daily_stats(_call(g.get_stats, d))
+            stats_ok, stats_raw = _call_ok(g.get_stats, d)
+            stp, imin = parse_daily_stats(stats_raw)
             C["stats"][d] = {"rhr": rhr, "stress": parse_stress(st_raw),
-                             "resp": sleep.get("resp"), "steps": stp, "imin": imin, "steps_checked": True}
+                             "resp": sleep.get("resp"), "steps": stp, "imin": imin, "steps_checked": bool(stats_ok)}
             C["sleep"][d] = sleep
             C["hrv"][d] = {"hrv": parse_hrv(_call(g.get_hrv_data, d))}
             if pts:
@@ -523,6 +551,13 @@ def fetch_all(email, password, zip_code, progress, offline=False):
             progress.update("Adding daily steps (one time)...", 89 + 1 * n / max(1, len(steps_only)), d)
             stp, imin = parse_daily_stats(_call(g.get_stats, d))
             C["stats"][d].update({"steps": stp, "imin": imin, "steps_checked": True})
+        for d in sleep_empty:
+            progress.update("Checking again for sleep Garmin did not have before...", 90, d)
+            ok, raw_s = _call_ok(g.get_sleep_data, d)
+            got = parse_sleep(raw_s) if ok else {}
+            if got:
+                C["sleep"][d] = got
+                log(f"{d}: sleep was missing before and has now been pulled from Garmin.")
         for n, d in enumerate(sleep_only):
             progress.update("Adding sleep stage and movement timelines (one time)...", 85 + 5 * n / len(sleep_only), d)
             raw_s = _call(g.get_sleep_data, d)
@@ -530,6 +565,11 @@ def fetch_all(email, password, zip_code, progress, offline=False):
                 C["sleep"][d] = parse_sleep(raw_s)
         for k in ("stats", "hr", "sleep", "hrv", "stresstl"):
             save_cache(k, C[k])
+        if n_days > 0:
+            try:
+                REPULL_FILE.unlink()
+            except OSError:
+                pass
         if TRACK_PERIOD:
             try:
                 fetch_menstrual(g, C["menstrual"], start, end, progress)
@@ -966,6 +1006,23 @@ def visible_tooltips(vis, idx):
 
 
 # ----------------------------------------------------------------- baselines, stability, flares, naps
+STRAIN_OTHERS = 0.35                      # share of each additional off-signal added to the strongest one
+STRAIN_FLARE_FLOOR = {"active": 2.0, "watch": 1.0}   # strain is held at least this high while flare signals are showing, heuristic, not validated
+
+
+def strain_from_signals(rhr_z, hrv_z, stress_z):
+    """Returns (strain, why). Signals are signed so positive = worse than your usual. strain = the worst one + STRAIN_OTHERS x the other
+    off ones, never below 0. why names the signals that are clearly off (0.75 or more)."""
+    parts = pd.concat([rhr_z, -hrv_z, stress_z], axis=1)
+    parts.columns = ["resting HR high", "HRV low", "stress high"]
+    pos = parts.clip(lower=0).where(parts.notna())
+    top = pos.max(axis=1)
+    rest = pos.sum(axis=1, min_count=1) - top
+    strain = (top + STRAIN_OTHERS * rest).where(parts.notna().any(axis=1))
+    why = parts.apply(lambda r: ", ".join(k for k, v in r.sort_values(ascending=False).items() if pd.notna(v) and v >= 0.75), axis=1)
+    return strain, why
+
+
 def anchored_z(series, floor, good_high, log=False):
     """Flare-resistant personal baseline. HRV is log-transformed (lnRMSSD is the usual scale in HRV research because raw RMSSD is
     skewed). The baseline is the previous BASELINE_LONG days (today excluded) at quantile ANCHOR_Q (or 1-ANCHOR_Q), not the median,
@@ -1523,10 +1580,10 @@ def build_frame(raw, start, end, visible=None):
     put("stress", anchored_z(f["stress"], 4.0, False))
     f["sleep_z"] = anchored_z(f["sleep_score"], 5.0, True)["z"]
 
-    weights = {"rhr_z": 0.5, "hrv_z": -0.3, "stress_z": 0.2}
-    num = sum(f[c].fillna(0) * w for c, w in weights.items())
-    den = sum(f[c].notna() * abs(w) for c, w in weights.items())
-    f["strain"] = (num / den.replace(0, np.nan)).where(f["rhr_z"].notna() | f["hrv_z"].notna())
+    # Strain starts from whichever signal looks most off today (higher resting HR, lower HRV, higher stress), plus a share of the others that
+    # are also off. A normal signal can no longer cancel a bad one. It never goes below 0, so it cannot read as "room to do more".
+    f["strain_raw"], f["strain_why"] = strain_from_signals(f["rhr_z"], f["hrv_z"], f["stress_z"])
+    f["strain"] = f["strain_raw"]
     adv = adverse_score(f["hrv_z"], f["rhr_z"], f["stress_z"], f["sleep_z"])
     cuts, calibrated = DEFAULT_CUTS, False
     if visible and vd["vis_stab"].notna().any():          # learn Visible's scale from your own history
@@ -1581,6 +1638,9 @@ def build_frame(raw, start, end, visible=None):
         for c in sorted(keep, key=lambda c: -m[c].mean())[:8]:
             f["sym_" + c] = m[c]
     f["flare_score"], f["flare_day"], f["flare_status"], f["flare_why"] = detect_flares(f)
+    floor = f["flare_status"].map(STRAIN_FLARE_FLOOR)
+    f["strain_flare_held"] = floor.notna() & (f["strain"].fillna(0) < floor)
+    f["strain"] = np.maximum(f["strain"], floor.fillna(0)).where(f["strain"].notna() | floor.notna())
     # Daily pace ceiling: the upper end of your recent NON-flare days, lowered while flare signals are showing.
     usable = f["spoons"].where((~f["flare_day"]) & (f["pace_awake_min"] >= MIN_AWAKE_MINUTES))
     base = usable.shift(1).rolling(BASELINE_DAYS, min_periods=CEILING_MIN_DAYS).quantile(CEILING_QUANTILE)
@@ -1828,7 +1888,7 @@ def sleep_label(v):
 def build_figure(f):
     panels = []
     if f["strain"].notna().any():
-        panels.append(("strain", "Daily strain: 0 is your normal; higher means your body is working harder. Orange bars are 1.5 or more (clearly off)"))
+        panels.append(("strain", "Daily strain: 0 is your usual; higher means your body is working harder (held up during flares). Orange bars are 1.5 or more (clearly off)"))
     if f["stability"].notna().any():
         panels.append(("stability", "Stability (1 to 5, higher is steadier). Solid = Visible's own score, striped = estimated by the app. Orange = 2 or lower"))
     ev_any = bool(f["flare_day"].any() or (f["period"] == 1).any() or (f["p_change"] < PRESSURE_DROP_HPA).any())
@@ -2115,8 +2175,12 @@ def build_cards_and_story(f):
     cards, notes = [], []
 
     s_txt = "no data" if pd.isna(strain) else f"{strain:+.1f}"
-    cards.append(card("Strain today", s_txt, "", label, zc, spark(f["strain"], zc, False),
-                      tip="Strain compares today's resting heart rate, HRV and stress with your own usual over the previous 60 days. 0 is your normal; higher means your body is working harder than usual. Orange starts at 1.5."))
+    why = str(f["strain_why"].iloc[-1]) if pd.notna(f["strain_why"].iloc[-1]) else ""
+    if bool(f["strain_flare_held"].iloc[-1]):
+        why = (why + "; " if why else "") + "flare signals are showing"
+    sub = label + (f"<br><span style='color:var(--muted)'>{_esc(why)}</span>" if why else "")
+    cards.append(card("Strain today", s_txt, "", sub, zc, spark(f["strain"], zc, False),
+                      tip="How hard your body is working compared with your own usual (the previous 60 days). It starts from the signal that looks most off today (resting heart rate, HRV or stress), so one normal reading can't hide a bad one. 0 is your usual, and it never goes below 0. While flare signals are showing it is held up, so a low reading is never a sign you can do more. Orange starts at 1.5."))
     fl = f["flare_status"].iloc[-1]
     flc = {"active": ALERT, "watch": WARN, "clear": BETTER}.get(fl, MUTED)
     watch_only = f["vis_stab"].iloc[-FLARE_WINDOW:].isna().all() and f["vis_hrv"].iloc[-FLARE_WINDOW:].isna().all() and f.attrs.get("hrv_src") != "garmin"
@@ -3525,7 +3589,7 @@ def pet_state(f):
         return "rest", "Short night: take it easy"
     if fl == "watch" or (not pd.isna(st) and st >= 1.5):
         return "strain", "Feeling the strain"
-    if (not pd.isna(sb) and sb >= 4) and (pd.isna(st) or st < 0):
+    if (not pd.isna(sb) and sb >= 4) and (pd.isna(st) or st < 0.3):
         return "happy", "Good day so far"
     return "walk", "Steady: out for a stroll"
 
@@ -3908,6 +3972,26 @@ def settings_window(parent=None):
             messagebox.showerror("Check-in", f"Could not open the check-in: {ex}", parent=win)
     tk.Button(win, text="Change today's answers...", command=change_today, font=("Segoe UI", 10, "bold"), padx=14, pady=5).pack(padx=24, pady=(0, 10), anchor="w")
     tk.Frame(win, bg="#2a323d", height=1).pack(fill="x", padx=24, pady=6)
+    tk.Label(win, text="Re-pull recent days from Garmin", font=("Segoe UI", 11, "bold"), bg=BG_, fg=FG_).pack(padx=24, anchor="w")
+    tk.Label(win, text="If recent days look wrong or empty here but fine in the Garmin app, choose how many days to ask Garmin for again. "
+                       "It happens the next time you run the dashboard and needs your login.", bg=BG_, fg=MU_, font=("Segoe UI", 9),
+             justify="left", wraplength=430).pack(padx=24, pady=(0, 8), anchor="w")
+    rp = tk.Frame(win, bg=BG_)
+    rp.pack(padx=24, pady=(0, 10), anchor="w")
+    rp_v = tk.StringVar(value="7")
+    for n in ("3", "7", "14"):
+        tk.Radiobutton(rp, text=f"{n} days", variable=rp_v, value=n, bg=BG_, fg=FG_, selectcolor="#1a2029", activebackground=BG_,
+                       activeforeground=FG_, font=("Segoe UI", 10)).pack(side="left", padx=(0, 10))
+
+    def queue_repull():
+        try:
+            CACHE_DIR.mkdir(exist_ok=True)
+            REPULL_FILE.write_text(rp_v.get())
+            messagebox.showinfo("Re-pull", f"Done. The last {rp_v.get()} days will be pulled from Garmin again the next time you run the dashboard.", parent=win)
+        except OSError as ex:
+            messagebox.showerror("Re-pull", f"Could not save the request: {ex}", parent=win)
+    tk.Button(win, text="Re-pull on next run", command=queue_repull, font=("Segoe UI", 10, "bold"), padx=14, pady=5).pack(padx=24, pady=(0, 10), anchor="w")
+    tk.Frame(win, bg="#2a323d", height=1).pack(fill="x", padx=24, pady=6)
     tk.Label(win, text="Delete period data", font=("Segoe UI", 11, "bold"), bg=BG_, fg=FG_).pack(padx=24, anchor="w")
     tk.Label(win, text="Permanently erases the period, cycle, mood, discharge and cycle-symptom information this app has saved on this computer. "
                        "Your other data is kept.", bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=430).pack(padx=24, pady=(0, 8), anchor="w")
@@ -3987,10 +4071,52 @@ def confirm_delete_period_data(parent):
     parent.wait_window(win)
 
 
+VISIBLE_IMPORTED = CACHE_DIR / "visible_last_import.txt"      # name and size of the last Visible_Data_Export file taken from the script's folder
+
+
+def _visible_export_sig(path):
+    return f"{path.name}|{path.stat().st_size}"
+
+
+def find_new_visible_export():
+    """Newest Visible_Data_Export*.csv in the folder the script lives in that has not been imported yet, or None. 'Newest' goes by the date in
+    the file name (Visible_Data_Export_2026-11-14.csv), then by when the file was changed. A file counts as new if its name or size differs from
+    the one imported last time."""
+    try:
+        files = [q for q in HERE.glob("*.csv") if q.name.lower().startswith("visible_data_export")]
+        if not files:
+            return None
+        def order(q):
+            m = re.search(r"(\d{4}-\d{2}-\d{2})", q.name)
+            return (m.group(1) if m else "", q.stat().st_mtime)
+        newest = max(files, key=order)
+        if VISIBLE_IMPORTED.exists() and VISIBLE_IMPORTED.read_text().strip() == _visible_export_sig(newest):
+            return None
+        return newest
+    except OSError:
+        return None
+
+
+def mark_visible_imported(path):
+    """Remembers an export from the script's folder as imported, so it is not picked up again next run."""
+    try:
+        q = Path(path)
+        if q.parent.resolve() == HERE.resolve() and q.name.lower().startswith("visible_data_export"):
+            CACHE_DIR.mkdir(exist_ok=True)
+            VISIBLE_IMPORTED.write_text(_visible_export_sig(q))
+    except OSError:
+        pass
+
+
 def pick_visible_csv(parent):
-    """Optional popup: do you have a Visible export? Returns a path or None."""
+    """Looks in the script's folder for a Visible export that has not been imported yet and uses it without asking. Otherwise asks:
+    do you have a Visible export? Returns a path or None."""
     if not tk:
         return None
+    auto = find_new_visible_export()
+    if auto is not None:
+        log(f"Found a new Visible export in the script's folder: {auto.name}")
+        return str(auto)
     last = visible_cache_last_date()
     saved = (f"\n\nYour earlier Visible imports are already saved (through {last:%b %d, %Y}) and will be used either way. "
              "Choose Yes only to add a newer export." if last is not None else
@@ -4000,9 +4126,9 @@ def pick_visible_csv(parent):
                                "crashes and symptoms. Choose No to skip.\n\nTip for your daily HRV reading: take it with Visible first thing after waking, before you "
                                "get active or take medicine, with a warm, dry finger on the camera." + saved, parent=parent):
         return None
-    start_dir = None
+    start_dir = str(HERE)
     try:
-        start_dir = VISIBLE_DIR_FILE.read_text().strip() or None
+        start_dir = VISIBLE_DIR_FILE.read_text().strip() or start_dir
     except OSError:
         pass
     path = filedialog.askopenfilename(parent=parent, title="Choose your Visible export (.csv)", initialdir=start_dir,
@@ -4378,10 +4504,12 @@ def main():
         visible = None
         path = pick_visible_csv(progress.root)
         if path:
-            progress.update("Reading Visible export...", 93)
+            progress.update("Reading Visible export (" + Path(path).name + ")...", 93)
         try:
             if path or VISIBLE_CACHE.exists():
                 visible = load_visible_csv(path)
+                if path:
+                    mark_visible_imported(path)
                 log(("Visible import (saved for next time): " if path else "Using the Visible data saved from earlier imports: ") + visible["info"])
         except Exception as ex:
             log(f"Could not read the Visible file: {ex}")
