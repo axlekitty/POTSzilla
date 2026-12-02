@@ -1,6 +1,10 @@
 # Changelog
 
-Current version: **4.10.1**. The version number lives in `POTSzilla_dashboard_4.10.1.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.11.0**. The version number lives in `POTSzilla_dashboard_4.11.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.11.0
+- Update check at start-up: the app asks GitHub for one small file (latest.txt) to see whether a newer version exists. If so, a window offers Update, Not now or Skip this version. Update saves the new script as a new file next to this one; your old script, saved data and settings are not touched. Nothing about you is sent.
+- New Settings option to turn the update check off.
 
 ## 4.10.1
 - A second copy of the app no longer starts while one is already open: it says PotsZilla is already open and exits. The check uses a local-only marker on your computer that is released when the app closes.

@@ -1,7 +1,13 @@
 """
-POTS dashboard (PotsZilla) - version 4.10.1   <- bump VERSION below and add a line here whenever the script changes
+POTS dashboard (PotsZilla) - version 4.11.0   <- bump VERSION below and add a line here whenever the script changes
 
 Changelog (newest first; one heading per version)
+
+  4.11.0
+    - Update check at start-up: the app asks GitHub for one small file (latest.txt) to see whether a newer version exists.
+      If so, a window offers Update, Not now or Skip this version. Update saves the new script as a new file next to
+      this one; your old script, saved data and settings are not touched. Nothing about you is sent.
+    - New Settings option to turn the update check off.
 
   4.10.1
     - A second copy of the app no longer starts while one is already open: it says PotsZilla is already open and
@@ -303,7 +309,7 @@ BACKTEST_HORIZON = 7         # the flare backtest asks: will a flare start withi
 BACKTEST_MIN_LABELED = 50    # labeled days needed before the backtest reports accuracy
 BACKTEST_MIN_FLARES = 8      # separate flares (a flare day after a non-flare day) needed
 CACHE_FRESH_HOURS = 12        # if the Garmin data was pulled this recently, offer to skip the login and use the saved data (0 = never ask)
-VERSION = "4.10.1"
+VERSION = "4.11.0"
 VISIBLE_PACE_MIN_DAYS = 5    # use Visible's own pace points once at least this many days of them are in the export
 TRACK_PERIOD = True          # set False here to switch cycle tracking off for good; otherwise use the Settings window (saved in garmin_cache/settings.json)
 TRACK_PERIOD_DEFAULT = TRACK_PERIOD
@@ -4673,6 +4679,22 @@ def settings_window(parent=None):
     def delete_clicked():
         confirm_delete_period_data(win)
     tk.Frame(win, bg="#2a323d", height=1).pack(fill="x", padx=24, pady=6)
+    upd_v = tk.BooleanVar(value=bool(load_settings().get("check_updates", True)))
+
+    def toggle_upd():
+        d = load_settings()
+        d["check_updates"] = bool(upd_v.get())
+        if upd_v.get():
+            d.pop("skip_update_version", None)
+        try:
+            save_settings(d)
+        except OSError as ex:
+            messagebox.showerror("Settings", f"Could not save the setting: {ex}", parent=win)
+    tk.Checkbutton(win, text="Check for new versions when the app starts", variable=upd_v, command=toggle_upd, bg=BG_, fg=FG_, selectcolor="#1a2029",
+                   activebackground=BG_, activeforeground=FG_, font=("Segoe UI", 11)).pack(padx=24, anchor="w")
+    tk.Label(win, text="Asks GitHub for the newest version number only. Nothing about you is sent. You choose whether to download.",
+             bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=430).pack(padx=46, pady=(0, 4), anchor="w")
+    tk.Frame(win, bg="#2a323d", height=1).pack(fill="x", padx=24, pady=6)
     tk.Label(win, text="Today's check-in", font=("Segoe UI", 11, "bold"), bg=BG_, fg=FG_).pack(padx=24, anchor="w")
     tk.Label(win, text="Already answered the flare or period question today and want to change it? Your answers are shown and can be edited. "
                        "The dashboard picks up the change the next time you run it.", bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left",
@@ -5204,6 +5226,136 @@ SINGLE_INSTANCE_PORT = 47931          # local-only port used as a "this app is a
 _instance_lock = None
 
 
+# ------------------------------------------------------------------- updates
+UPDATE_BASE = "https://raw.githubusercontent.com/axlekitty/POTSzilla/main/"
+UPDATE_NAME_RE = re.compile(r"^POTSzilla_dashboard_(\d+)\.(\d+)\.(\d+)\.pyw$")
+
+
+def _ver_tuple(v):
+    m = re.fullmatch(r"\s*(\d+)\.(\d+)\.(\d+)\s*", str(v))
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def parse_latest(text):
+    """latest.txt holds two lines: the newest version, then the script's file name. Returns (version, file name) or None if it is not
+    exactly that. The file name must be the usual POTSzilla_dashboard_x.y.z.pyw and match the version, so nothing else can be fetched."""
+    lines = [x.strip() for x in str(text).strip().splitlines() if x.strip()]
+    if len(lines) < 2:
+        return None
+    ver, name = lines[0], lines[1]
+    m = UPDATE_NAME_RE.match(name)
+    if not _ver_tuple(ver) or not m or tuple(int(x) for x in m.groups()) != _ver_tuple(ver):
+        return None
+    return ver, name
+
+
+def fetch_text(url, limit=3_000_000, timeout=6):
+    req = urllib.request.Request(url, headers={"User-Agent": "PotsZilla-update-check"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read(limit + 1).decode("utf-8")
+
+
+def check_for_update(timeout=6):
+    """Returns (version, file name) if GitHub lists a newer version than this one, else None. Any failure (offline, blocked, odd file) returns None."""
+    try:
+        got = parse_latest(fetch_text(UPDATE_BASE + "latest.txt", 2000, timeout))
+        if got and _ver_tuple(got[0]) > _ver_tuple(VERSION):
+            return got
+    except Exception as ex:
+        log(f"Update check skipped: {ex}")
+    return None
+
+
+def verify_update_source(src, ver):
+    """True only if the downloaded text is valid Python that declares exactly VERSION = "<ver>"."""
+    import ast
+    try:
+        ast.parse(src)
+    except SyntaxError:
+        return False
+    return re.search(r'^VERSION = "%s"\s*$' % re.escape(ver), src, re.M) is not None
+
+
+def download_update(ver, name, folder=None):
+    """Downloads the new script next to this one. Never overwrites a file, and never touches garmin_cache. Returns the saved path."""
+    if parse_latest(f"{ver}\n{name}") is None:
+        raise ValueError("unexpected file name")
+    folder = Path(folder) if folder else HERE
+    dest = folder / name
+    if dest.exists():
+        raise FileExistsError(f"{name} is already in this folder")
+    src = fetch_text(UPDATE_BASE + name, 6_000_000, 30)
+    if len(src) > 6_000_000 or not verify_update_source(src, ver):
+        raise ValueError("the downloaded file did not look right, so it was not saved")
+    tmp = folder / (name + ".part")
+    tmp.write_text(src, encoding="utf-8", newline="\n")
+    os.replace(tmp, dest)
+    return dest
+
+
+def offer_update():
+    """At startup: if a newer version exists, ask. Update downloads it as a new file next to this one; the old script is kept."""
+    if not tk:
+        return
+    st = load_settings()
+    if not st.get("check_updates", True):
+        return
+    box = {}
+    import threading
+    th = threading.Thread(target=lambda: box.update(r=check_for_update()), daemon=True)
+    th.start()
+    th.join(7)
+    got = box.get("r")
+    if not got or st.get("skip_update_version") == got[0]:
+        return
+    ver, name = got
+    BG_, FG_, MU_ = "#12161c", "white", "#8d96a3"
+    win = tk.Tk()
+    dino_icon(win)
+    win.title("PotsZilla update")
+    win.configure(bg=BG_)
+    win.resizable(False, False)
+    tk.Label(win, text=f"Version {ver} is available", font=("Segoe UI", 14, "bold"), bg=BG_, fg=FG_).pack(padx=24, pady=(18, 4), anchor="w")
+    tk.Label(win, text=f"You have {VERSION}. Update saves {name} next to this one. Your old script, saved data and settings are not touched.",
+             bg=BG_, fg=MU_, font=("Segoe UI", 10), justify="left", wraplength=400).pack(padx=24, pady=(0, 6), anchor="w")
+    msg = tk.Label(win, text="", bg=BG_, fg="#f2c14e", font=("Segoe UI", 10), justify="left", wraplength=400)
+    msg.pack(padx=24, anchor="w")
+    row = tk.Frame(win, bg=BG_)
+    row.pack(padx=24, pady=14, anchor="w")
+    done = {"updated": False}
+
+    def do_update():
+        try:
+            dest = download_update(ver, name)
+        except FileExistsError:
+            msg.config(text=f"{name} is already in this folder. Close this copy and open that file instead.")
+            return
+        except Exception as ex:
+            log(f"Update failed: {ex}")
+            msg.config(text=f"Could not update: {ex}")
+            return
+        done["updated"] = True
+        for w in row.winfo_children():
+            w.destroy()
+        msg.config(fg="#7bd88f", text=f"Saved {dest.name}. This copy will close now; open the new file to use {ver}.")
+        tk.Button(row, text="Close", command=win.destroy, font=("Segoe UI", 10, "bold"), padx=14, pady=5).pack()
+
+    def skip():
+        d = load_settings()
+        d["skip_update_version"] = ver
+        try:
+            save_settings(d)
+        except OSError:
+            pass
+        win.destroy()
+    tk.Button(row, text="Update", command=do_update, font=("Segoe UI", 10, "bold"), padx=14, pady=5).pack(side="left")
+    tk.Button(row, text="Not now", command=win.destroy, font=("Segoe UI", 10), padx=14, pady=5).pack(side="left", padx=8)
+    tk.Button(row, text="Skip this version", command=skip, font=("Segoe UI", 10), padx=14, pady=5).pack(side="left")
+    win.mainloop()
+    if done["updated"]:
+        sys.exit(0)
+
+
 def already_running():
     """True if another copy of the app is already open. The first copy keeps a local-only socket bound for as long as it runs; a second copy cannot
     bind it. The socket is released automatically when the app closes or crashes, so there is no stale lock file. If the check itself fails for
@@ -5240,6 +5392,13 @@ def main():
     if "--settings" in sys.argv and tk:
         settings_window()
         apply_settings()
+    elif "--settings" not in sys.argv:
+        try:
+            offer_update()
+        except SystemExit:
+            raise
+        except Exception as ex:
+            log(f"Skipped the update check: {ex}")
     offline = False
     try:
         offline = ask_use_saved_data()
