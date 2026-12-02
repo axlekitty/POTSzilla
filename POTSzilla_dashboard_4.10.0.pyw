@@ -2051,7 +2051,7 @@ def build_exertion_html(f):
                 f"{len(prev)} days, including today.</div>"
                 "<div class='muted' style='font-size:13px;line-height:1.5'>Garmin only counts a minute when your heart rate and movement stay in a moderate or vigorous range for a stretch, "
                 "so on very low-step days a zero is expected. It can also mean your watch is not sending the number. To check, open Garmin Connect and look at the Intensity Minutes card "
-                "on a day you were more active. If it shows a number there, tell me and I will look at the pull. "
+                "on a day you were more active. If it shows a number there but this panel stays at zero, the app is not reading it from your watch: please report it on the project's GitHub page. "
                 "Your pace points above are separate and still work from your heart rate.</div></div>")
     usual = float(prev.median()) if len(prev) >= 7 else np.nan
     heavy = float(prev.quantile(0.75)) if len(prev) >= 7 else np.nan
