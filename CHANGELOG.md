@@ -1,39 +1,142 @@
 # Changelog
 
-Current version: **4.9.0**. The version number lives in `POTSzilla_dashboard_4.9.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.10.0**. The version number lives in `POTSzilla_dashboard_4.10.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
 
-## 4.9.x
-- **4.9.0** Strain is rebuilt: it starts from the signal that looks most off (a normal resting heart rate can no longer cancel a low HRV), never goes below 0, is held up while flare signals are showing, and the Today card says which signals are off.
-  A new `Visible_Data_Export*.csv` in the script's folder is imported automatically. A failed Garmin call for a day is no longer saved as an empty day, empty nights are re-checked, and recent days with no heart rate and no sleep are pulled again. Settings has a "Re-pull recent days from Garmin" button (3, 7 or 14 days).
+## 4.10.0
+- Top banner (Today tab only): game-style badges for every warning plus Sleep and Next period. Flare, Sleep and Next period are the top line, the rest sit on a second line, all centred and sized to fit a 1366 x 768 screen. New pixel icons: flame (flare), shield (stability), bolt (strain), wave (stress), cross (symptoms) and a calendar with a phase mark (ZZ luteal, green ++ follicular, red double chevron menstrual, rabbit ovulation), coloured like the Cycle tab. Badges that read "=" are hidden. An HRV drop badge says "possible flare incoming", and the strain badge shows "Activity effort".
+- Date, place, Visible and Garmin status and the version moved into a slim bar above the tabs. The sentence chips under the badges are gone.
+- Today cards are an organised two-per-line list with the graph on the right. The Flare status graph uses fixed flare colours, the Visible status pill is coloured like the Garmin pill, and flare percentages are coloured by severity.
+- Flare scoring: after a sudden HRV drop, the drop keeps counting (up to 7 days) while your HRV is still below its usual, so a flare is not cleared early.
+- Normal-range bands adapt to your own level and spread (steps, resting HR, stress, sleep score, symptoms), so the grey band follows your normal activity. Steps above your usual show as caution.
+- Strain now comes only from your body signals (resting HR, HRV as a 3-day average, stress) and is no longer lifted by the flare status, which is shown separately. Strain numbers carry "SD".
+- New Recovery tab: how many days each flare took to recover (two days in a row with no flare day and 3-day HRV, resting HR and stability back in your normal range), the exertion or pressure drop in the 3 days before it, and pressure drops while recovering. Flares less than 5 days apart with no recovery between them count as one.
+- Patterns tab reorganised: a "What your data shows" summary, comparison tables grouped into sleep, activity and weather, your cycle and early warning signs, and the research text folded under "Why this matters".
+- Cycle tab: phase boxes are bulleted, the same height and show your flare rate per phase; research is folded under "Research behind this". The usual period length is learned from your own logged periods (no 8-day cap).
+- Pace tab: a pace-points gauge, and the minutes spent in the over-exertion zone are shown under the heading. The intensity-minutes panel says so when every day is zero or Garmin sends no value.
+- Pace points: when today has no points yet, the card says its number is the last day's total (and is not shown as an alert). Time with no recorded wake-up (days without sleep) is no longer counted as one 24-hour day.
+- Study information now sits at the bottom of each section (a "Research" block at the end of each phase card, the general-research note under the wheel, and "Research used" last in How it works), and study names are highlighted.
+- Cycle tab: the table of time between periods lists every logged period, including the latest one, and marks gaps over 60 days as "not counted" instead of leaving them out.
+- Flare wording: the Flare status card says "Flare signs" (was "Possible flare symptoms") and "Active flare" (was "Active"); the banner headline says "Flare signs are showing. Go easy today." when it is the orange level
+- The lowest alert level is now a bell with a CAUTION tag (was an eyes emoji and WATCH).
+- The top banner shows when Garmin data was last pulled and the newest day of Garmin data (and sleep) held in the saved data; the pill is green when the pull is recent and turns yellow with a CAUTION tag when it is more than a day old.
+- HRV warnings: a fall from the day before now counts as a drop even after a run of low days; a sudden drop is worth 1 flare point and a major drop 2; the banner shows a badge when the latest Visible HRV is more than 2 days old; the daily check-in has an optional box for today's Visible HRV so a drop shows before the next export.
+- The top banner headline is coloured by severity (orange for flare signs, red for an active flare) and matches the banner's edge stripe.
+- The top banner shows videogame-style pixel badges (heart, pulse, moon...) with an up/down/steady arrow and a plain-words line instead of sentences.
+- Flare status: when flare signals were seen in the last few days but there is no recent HRV, Visible export or answer, the card says "Flare signs" with "limited data" instead of "Not enough data". Days with no resting heart rate, sleep or HRV leave strain and stability blank instead of reading as a good day.
+- Nights of 9 hours or more are flagged gently on the Last sleep card ("you've been sleeping more than usual") and earn fewer sleep-score duration points. For HRV and sleep, far from your usual in either direction is shown in orange (near your usual is healthy). The bars graph (Settings) is now centred on your usual: up is better, down is worse.
+- New "HRV drop" card with a SUDDEN DROP / MAJOR DROP badge when your HRV falls sharply from your last few readings; a major drop also counts as a flare point.
+- Clicking a card on the Today tab opens the tab with that signal in detail, and the browser's back button returns to the previous tab (sleep cards open Sleep, cycle cards open Cycle, pace opens Pace, the rest open Timeline).
 
-## 4.8.x
-- **4.8.7** Calendar: the word for stability 1 is "lowest" so it no longer wraps in the day squares.
-- **4.8.6** The mascot dino is the icon on the app's windows.
-- **4.8.5** Period days in the Timeline events strip are a red circle instead of the blood-drop emoji (it did not show on some systems).
-- **4.8.4** Calendar days show a small word next to the stability number (lowest, low, mid, good, great); the key below the calendar has a divider line.
-- **4.8.3** Calendar days are square.
-- **4.8.2** Calendar squares are all the same, smaller size.
-- **4.8.1** Today cards: sleep cards sit in the Right now row; cycle cards share a row with other signals.
-- **4.8.0** Today card graphs: dots on a shaded band of your usual range (ringed dot = today). Bars are a Settings choice.
+## 4.9.0
+- A failed Garmin call for a day's sleep or heart rate is no longer saved as an empty day (it is retried next run), and sleep that was empty is re-checked for the last week.
+- Settings has a "Re-pull recent days from Garmin" button (3, 7 or 14 days), and recent days saved with no heart rate and no sleep are asked for again automatically.
+- A new Visible_Data_Export*.csv in the script's folder is found and imported automatically before the app asks you for a file.
+- Strain now starts from the signal that looks most off, so a normal resting heart rate can't cancel a low HRV. It never goes below 0 and is held up while flare signals are showing, and the Today card says which signals are off.
 
-## 4.7.x
-- **4.7.9** Today cards no longer stretch across two columns. Fixed alert cards dropping out of their groups.
-- **4.7.8** Today card graphs as up/down bars (replaced in 4.8.0).
-- **4.7.7** Alert-level cards get an emoji, WATCH / HIGH / ALERT tag, light tint and thicker border. A Settings checkbox turns the tint and emoji off.
-- **4.7.0 to 4.7.6** (summarised; these were not logged one by one) Dashboard-estimated sleep score on the Sleep tab and as a Today card, with movement overlaid on the sleep-stage graph. Intensity-minutes gauge on the Pace tab and amber intensity dots on the resting heart rate chart. Today tab regrouped with Flare status first. Red teardrop for period days. Reworded "far from usual: rest". Mascot: flare pose with meteors, straining pose, slower and safer animation, working animation toggle. Barometric-pressure fetch retries. Settings button to change today's check-in answers.
+## 4.8.7
+- Calendar: the word for stability 1 is now "lowest" so it no longer wraps onto a second line in the day squares.
 
-## 4.6.0 to 4.0.0
-- **4.6.0** Pixel-art mascot in the banner that reacts to your day; pixel-style tab menu; animation can be switched off in Settings.
-- **4.5.3** Sleep and pace chart legends moved above the plot.
-- **4.5.2** HRV on days with no Visible reading is estimated from overnight watch data when the two clearly agree.
-- **4.5.1** Pink is only for period/cycle data; collapsible "How it works" cards; rounder panels.
-- **4.5.0** Modernised top banner with pills, a status dot and key-fact tiles.
-- **4.4.x** Settings window: cycle data on/off and permanent deletion of period data; larger login window; "Skip login: use saved data"; plain-language message for a rejected Garmin login.
-- **4.3.x** Page split into tabs; Garmin cycle calendar fetched in 90-day pieces; histamine background reworded as evidence only.
-- **4.2.x** Cycle tracker moved to the top; top cards use hover text for explanations; pace-point names match Visible's.
-- **4.1.x** Garmin cycle parser reads the reported cycle start date; version number added.
-- **4.0.0** Visible CSV import and cache, flare detection, pace points, colourblind-safe palette, events strip, cycle tracker, Garmin cycle/steps pulls, saved-data option, before/after comparisons, low-HRV and low-step cards, and the flare-prediction backtest.
+## 4.8.6
+- The mascot dino is now the icon on the app's windows (instead of Tk's default feather).
 
-## 3.0 and earlier
-- **3.0** Visible CSV import; 60-day flare-resistant baseline on log-HRV; direction-aware stability (1 to 5); active-flare and nap detection.
-- **2.0** Garmin sleep stages and overnight HRV; shared date axis; 28-day baselines; plain-language summary; reused login tokens.
+## 4.8.5
+- Period days in the Timeline events strip are a red circle instead of the blood-drop emoji (which did not show on some systems).
+
+## 4.8.4
+- Calendar days show a small word next to the stability number (lowest, low, mid, good, great); the key under the calendar is set off with a divider line.
+
+## 4.8.3
+- Calendar days are now square.
+
+## 4.8.2
+- The calendar squares are all the same, smaller size (date and symbols on top, stability below; strain is in the hover text).
+
+## 4.8.1
+- Today cards: the sleep cards now sit in the Right now row, and the cycle cards share a row with the other signals.
+
+## 4.8.0
+- Today card graphs: the up/down bars are replaced by dots on a shaded band of your usual range (ringed dot = today). Bars with a dashed usual line are a Settings choice.
+
+## 4.7.9
+- Today cards no longer stretch across two columns; every card is the same width. Fixed alert-level cards (4.7.7) dropping out of their groups, so Flare status is back under Right now.
+
+## 4.7.8
+- The little line graphs on the Today cards are now up/down bars: each of the last 14 days as distance above or below your usual. Blue is better than usual, orange is worse (where better and worse apply), today is solid.
+
+## 4.7.7
+- Today cards that are yellow, orange or red now also get an emoji, a WATCH / HIGH / ALERT tag, a light tint and a thicker top border, so the level shows without relying on colour. A Settings checkbox turns the tint and emoji off (the word tag stays).
+
+## 4.6.0
+- A pixel-art mascot in the top banner reacts to your day (walks when steady, startled when strained, sleeps with Zs when you need rest, hops on a good day). The tabs are now a pixel-style menu with icons. Animation can be switched off in Settings.
+
+## 4.5.3
+- Sleep and pace chart legends moved above the plot (they were drawing over it).
+
+## 4.5.2
+- HRV on days with no Visible reading is estimated from the overnight watch data (scaled to your Visible readings, shown as hollow markers) when the two clearly agree. Period markers in the events strip stay pink.
+
+## 4.5.1
+- Pink is now only for period/cycle data (the worst-case color is red). "How it works" is a set of collapsible cards; rounder, outlined panels and cards.
+
+## 4.5.0
+- Modernized the top banner: pills for date, place and data status, a status dot, a sans-serif headline and the key facts as tiles.
+
+## 4.4.5
+- Login window is bigger so the skip button shows; if Garmin rejects the login, the app offers to use the saved data instead.
+
+## 4.4.4
+- If the script sits inside garmin_cache, the app uses the folder above it (so saved data, tokens, delete and skip-login find your files). Plain-language message for a rejected Garmin login.
+
+## 4.4.3
+- The login window has a "Skip login: use saved data" button whenever saved Garmin data exists.
+
+## 4.4.2
+- Delete popup shows which folder it is searching and lets you pick another; results name the folder. The script folder is resolved to a full path.
+
+## 4.4.1
+- Delete-period-data popup is larger, scrolls, and keeps the confirmation box and buttons pinned at the bottom.
+
+## 4.4.0
+- Settings window: turn cycle data off, and permanently delete all period-related data stored by this app. When cycle data is off, nothing about periods is requested from Garmin or read from saved files.
+
+## 4.3.2
+- Garmin cycle calendar is fetched in 90-day pieces (Garmin rejects ranges over 92 days).
+
+## 4.3.1
+- Histamine background reworded as evidence only, no usage guidance.
+
+## 4.3.0
+- The page is split into tabs: Today, Cycle, Sleep, Pace, Timeline, Patterns, How it works.
+
+## 4.2.7
+- Footer disclaimer reworded.
+
+## 4.2.6
+- Histamine card: removed the trials commentary.
+
+## 4.2.5
+- Histamine card: reworded to reflect widespread reports of H1 + H2 blocker relief and the lack of trials.
+
+## 4.2.4
+- Cycle tracker: histamine / mast cell and H1-H2 blocker note added (menstrual and luteal descriptions plus a sourced card).
+
+## 4.2.3
+- Cycle tracker moved to the top (under the summary cards); section headings larger with a divider, descriptions slightly larger.
+
+## 4.2.2
+- Linked-to-what section: removed hedging language, made the status messages larger and the background notes clearly separate, added a "Period start and flares" card.
+
+## 4.2.1
+- Range buttons sit a few lines above the chart titles so they no longer overlap them. Pace points matched to Visible's documented names (PacePoints, PacePoint budget).
+
+## 4.2.0
+- Top cards: explanations moved to hover text (with an info mark); resting heart rate card shows Garmin resting HR, Visible's morning reading and today's average; pace points card reads used/ceiling. If your Visible export has pace points (premium), they replace the app's own numbers. (Visible's pace-point format is untested.)
+
+## 4.1.1
+- period_cycles.csv now says which lengths are estimated (carried forward from the first logged day) and which gaps are too long to count.
+
+## 4.1.0
+- Garmin cycle parser now reads the cycle start date Garmin reports (so a period that began with spotting is dated correctly), shows Garmin's own cycle summary, and lists long gaps between periods. Version number added (shown at the top of this file, in the window titles and on the dashboard).
+
+## 4.0.0
+- Everything built on top of v3: Visible CSV import and cache, flare detection, pace points (own section, "REST!" verdict), colorblind-safe palette, events strip, cycle tracker with wheel and phase notes, Garmin cycle/steps pulls, saved-data option, before/after comparisons, low-HRV and low-step cards, and the flare-prediction backtest.
