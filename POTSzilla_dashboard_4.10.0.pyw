@@ -1,51 +1,215 @@
 """
-POTS dashboard (PotsZilla) - version 4.9.0   <- bump VERSION below and add a line here whenever the script changes
+POTS dashboard (PotsZilla) - version 4.10.0   <- bump VERSION below and add a line here whenever the script changes
 
-Changelog
-  4.9.0  A failed Garmin call for a day's sleep or heart rate is no longer saved as an empty day (it is retried next run), and sleep that was empty is re-checked for the last week.
-  4.9.0  Settings has a "Re-pull recent days from Garmin" button (3, 7 or 14 days), and recent days saved with no heart rate and no sleep are asked for again automatically.
-  4.9.0  A new Visible_Data_Export*.csv in the script's folder is found and imported automatically before the app asks you for a file.
-  4.9.0  Strain now starts from the signal that looks most off, so a normal resting heart rate can't cancel a low HRV. It never goes below 0 and is held up while flare signals are showing, and the Today card says which signals are off.
-  4.8.7  Calendar: the word for stability 1 is now "lowest" so it no longer wraps onto a second line in the day squares.
-  4.8.6  The mascot dino is now the icon on the app's windows (instead of Tk's default feather).
-  4.8.5  Period days in the Timeline events strip are a red circle instead of the blood-drop emoji (which did not show on some systems).
-  4.8.4  Calendar days show a small word next to the stability number (lowest, low, mid, good, great); the key under the calendar is set off with a divider line.
-  4.8.3  Calendar days are now square.
-  4.8.2  The calendar squares are all the same, smaller size (date and symbols on top, stability below; strain is in the hover text).
-  4.8.1  Today cards: the sleep cards now sit in the Right now row, and the cycle cards share a row with the other signals.
-  4.8.0  Today card graphs: the up/down bars are replaced by dots on a shaded band of your usual range (ringed dot = today). Bars with a dashed usual line are a Settings choice.
-  4.7.9  Today cards no longer stretch across two columns; every card is the same width. Fixed alert-level cards (4.7.7) dropping out of their groups, so Flare status is back under Right now.
-  4.7.8  The little line graphs on the Today cards are now up/down bars: each of the last 14 days as distance above or below your usual. Blue is better than usual, orange is worse (where better and worse apply), today is solid.
-  4.7.7  Today cards that are yellow, orange or red now also get an emoji, a WATCH / HIGH / ALERT tag, a light tint and a thicker top border, so the level shows without relying on colour. A Settings checkbox turns the tint and emoji off (the word tag stays).
-  4.6.0  A pixel-art mascot in the top banner reacts to your day (walks when steady, startled when strained, sleeps with Zs when you need rest, hops on a good day). The tabs are now a pixel-style menu with icons. Animation can be switched off in Settings.
-  4.5.3  Sleep and pace chart legends moved above the plot (they were drawing over it).
-  4.5.2  HRV on days with no Visible reading is estimated from the overnight watch data (scaled to your Visible readings, shown as hollow markers) when the two clearly agree. Period markers in the events strip stay pink.
-  4.5.1  Pink is now only for period/cycle data (the worst-case color is red). "How it works" is a set of collapsible cards; rounder, outlined panels and cards.
-  4.5.0  Modernized the top banner: pills for date, place and data status, a status dot, a sans-serif headline and the key facts as tiles.
-  4.4.5  Login window is bigger so the skip button shows; if Garmin rejects the login, the app offers to use the saved data instead.
-  4.4.4  If the script sits inside garmin_cache, the app uses the folder above it (so saved data, tokens, delete and skip-login find your files). Plain-language message for a rejected Garmin login.
-  4.4.3  The login window has a "Skip login: use saved data" button whenever saved Garmin data exists.
-  4.4.2  Delete popup shows which folder it is searching and lets you pick another; results name the folder. The script folder is resolved to a full path.
-  4.4.1  Delete-period-data popup is larger, scrolls, and keeps the confirmation box and buttons pinned at the bottom.
-  4.4.0  Settings window: turn cycle data off, and permanently delete all period-related data stored by this app. When cycle data is off, nothing about periods is requested from Garmin or read from saved files.
-  4.3.2  Garmin cycle calendar is fetched in 90-day pieces (Garmin rejects ranges over 92 days).
-  4.3.1  Histamine background reworded as evidence only, no usage guidance.
-  4.3.0  The page is split into tabs: Today, Cycle, Sleep, Pace, Timeline, Patterns, How it works.
-  4.2.7  Footer disclaimer reworded.
-  4.2.6  Histamine card: removed the trials commentary.
-  4.2.5  Histamine card: reworded to reflect widespread reports of H1 + H2 blocker relief and the lack of trials.
-  4.2.4  Cycle tracker: histamine / mast cell and H1-H2 blocker note added (menstrual and luteal descriptions plus a sourced card).
-  4.2.3  Cycle tracker moved to the top (under the summary cards); section headings larger with a divider, descriptions slightly larger.
-  4.2.2  Linked-to-what section: removed hedging language, made the status messages larger and the background notes clearly separate, added a "Period start and flares" card.
-  4.2.1  Range buttons sit a few lines above the chart titles so they no longer overlap them. Pace points matched to Visible's documented names (PacePoints, PacePoint budget).
-  4.2.0  Top cards: explanations moved to hover text (with an info mark); resting heart rate card shows Garmin resting HR, Visible's morning reading and today's average;
-         pace points card reads used/ceiling. If your Visible export has pace points (premium), they replace the app's own numbers. (Visible's pace-point format is untested.)
-  4.1.1  period_cycles.csv now says which lengths are estimated (carried forward from the first logged day) and which gaps are too long to count.
-  4.1.0  Garmin cycle parser now reads the cycle start date Garmin reports (so a period that began with spotting is dated correctly), shows Garmin's own cycle
-         summary, and lists long gaps between periods. Version number added (shown at the top of this file, in the window titles and on the dashboard).
-  4.0.0  Everything built on top of v3: Visible CSV import and cache, flare detection, pace points (own section, "REST!" verdict), colorblind-safe palette,
-         events strip, cycle tracker with wheel and phase notes, Garmin cycle/steps pulls, saved-data option, before/after comparisons, low-HRV and
-         low-step cards, and the flare-prediction backtest.
+Changelog (newest first; one heading per version)
+
+  4.10.0
+    - Top banner (Today tab only): game-style badges for every warning plus Sleep and Next period. Flare, Sleep and
+      Next period are the top line, the rest sit on a second line, all centred and sized to fit a 1366 x 768 screen.
+      New pixel icons: flame (flare), shield (stability), bolt (strain), wave (stress), cross (symptoms) and a
+      calendar with a phase mark (ZZ luteal, green ++ follicular, red double chevron menstrual, rabbit ovulation),
+      coloured like the Cycle tab. Badges that read "=" are hidden. An HRV drop badge says "possible flare incoming",
+      and the strain badge shows "Activity effort".
+    - Date, place, Visible and Garmin status and the version moved into a slim bar above the tabs. The sentence chips
+      under the badges are gone.
+    - Today cards are an organised two-per-line list with the graph on the right. The Flare status graph uses fixed
+      flare colours, the Visible status pill is coloured like the Garmin pill, and flare percentages are coloured by
+      severity.
+    - Flare scoring: after a sudden HRV drop, the drop keeps counting (up to 7 days) while your HRV is still below its
+      usual, so a flare is not cleared early.
+    - Normal-range bands adapt to your own level and spread (steps, resting HR, stress, sleep score, symptoms), so the
+      grey band follows your normal activity. Steps above your usual show as caution.
+    - Strain now comes only from your body signals (resting HR, HRV as a 3-day average, stress) and is no longer
+      lifted by the flare status, which is shown separately. Strain numbers carry "SD".
+    - New Recovery tab: how many days each flare took to recover (two days in a row with no flare day and 3-day HRV,
+      resting HR and stability back in your normal range), the exertion or pressure drop in the 3 days before it, and
+      pressure drops while recovering. Flares less than 5 days apart with no recovery between them count as one.
+    - Patterns tab reorganised: a "What your data shows" summary, comparison tables grouped into sleep, activity and
+      weather, your cycle and early warning signs, and the research text folded under "Why this matters".
+    - Cycle tab: phase boxes are bulleted, the same height and show your flare rate per phase; research is folded
+      under "Research behind this". The usual period length is learned from your own logged periods (no 8-day cap).
+    - Pace tab: a pace-points gauge, and the minutes spent in the over-exertion zone are shown under the heading. The
+      intensity-minutes panel says so when every day is zero or Garmin sends no value.
+    - Pace points: when today has no points yet, the card says its number is the last day's total (and is not shown as
+      an alert). Time with no recorded wake-up (days without sleep) is no longer counted as one 24-hour day.
+    - Study information now sits at the bottom of each section (a "Research" block at the end of each phase card, the
+      general-research note under the wheel, and "Research used" last in How it works), and study names are
+      highlighted.
+    - Cycle tab: the table of time between periods lists every logged period, including the latest one, and marks gaps
+      over 60 days as "not counted" instead of leaving them out.
+    - Flare wording: the Flare status card says "Flare signs" (was "Possible flare symptoms") and "Active flare" (was
+      "Active"); the banner headline says "Flare signs are showing. Go easy today." when it is the orange level
+    - The lowest alert level is now a bell with a CAUTION tag (was an eyes emoji and WATCH).
+    - The top banner shows when Garmin data was last pulled and the newest day of Garmin data (and sleep) held in the
+      saved data; the pill is green when the pull is recent and turns yellow with a CAUTION tag when it is more than a
+      day old.
+    - HRV warnings: a fall from the day before now counts as a drop even after a run of low days; a sudden drop is
+      worth 1 flare point and a major drop 2; the banner shows a badge when the latest Visible HRV is more than 2 days
+      old; the daily check-in has an optional box for today's Visible HRV so a drop shows before the next export.
+    - The top banner headline is coloured by severity (orange for flare signs, red for an active flare) and matches
+      the banner's edge stripe.
+    - The top banner shows videogame-style pixel badges (heart, pulse, moon...) with an up/down/steady arrow and a
+      plain-words line instead of sentences.
+    - Flare status: when flare signals were seen in the last few days but there is no recent HRV, Visible export or
+      answer, the card says "Flare signs" with "limited data" instead of "Not enough data". Days with no resting heart
+      rate, sleep or HRV leave strain and stability blank instead of reading as a good day.
+    - Nights of 9 hours or more are flagged gently on the Last sleep card ("you've been sleeping more than usual") and
+      earn fewer sleep-score duration points. For HRV and sleep, far from your usual in either direction is shown in
+      orange (near your usual is healthy). The bars graph (Settings) is now centred on your usual: up is better, down
+      is worse.
+    - New "HRV drop" card with a SUDDEN DROP / MAJOR DROP badge when your HRV falls sharply from your last few
+      readings; a major drop also counts as a flare point.
+    - Clicking a card on the Today tab opens the tab with that signal in detail, and the browser's back button returns
+      to the previous tab (sleep cards open Sleep, cycle cards open Cycle, pace opens Pace, the rest open Timeline).
+
+  4.9.0
+    - A failed Garmin call for a day's sleep or heart rate is no longer saved as an empty day (it is retried next
+      run), and sleep that was empty is re-checked for the last week.
+    - Settings has a "Re-pull recent days from Garmin" button (3, 7 or 14 days), and recent days saved with no heart
+      rate and no sleep are asked for again automatically.
+    - A new Visible_Data_Export*.csv in the script's folder is found and imported automatically before the app asks
+      you for a file.
+    - Strain now starts from the signal that looks most off, so a normal resting heart rate can't cancel a low HRV. It
+      never goes below 0 and is held up while flare signals are showing, and the Today card says which signals are
+      off.
+
+  4.8.7
+    - Calendar: the word for stability 1 is now "lowest" so it no longer wraps onto a second line in the day squares.
+
+  4.8.6
+    - The mascot dino is now the icon on the app's windows (instead of Tk's default feather).
+
+  4.8.5
+    - Period days in the Timeline events strip are a red circle instead of the blood-drop emoji (which did not show on
+      some systems).
+
+  4.8.4
+    - Calendar days show a small word next to the stability number (lowest, low, mid, good, great); the key under the
+      calendar is set off with a divider line.
+
+  4.8.3
+    - Calendar days are now square.
+
+  4.8.2
+    - The calendar squares are all the same, smaller size (date and symbols on top, stability below; strain is in the
+      hover text).
+
+  4.8.1
+    - Today cards: the sleep cards now sit in the Right now row, and the cycle cards share a row with the other
+      signals.
+
+  4.8.0
+    - Today card graphs: the up/down bars are replaced by dots on a shaded band of your usual range (ringed dot =
+      today). Bars with a dashed usual line are a Settings choice.
+
+  4.7.9
+    - Today cards no longer stretch across two columns; every card is the same width. Fixed alert-level cards (4.7.7)
+      dropping out of their groups, so Flare status is back under Right now.
+
+  4.7.8
+    - The little line graphs on the Today cards are now up/down bars: each of the last 14 days as distance above or
+      below your usual. Blue is better than usual, orange is worse (where better and worse apply), today is solid.
+
+  4.7.7
+    - Today cards that are yellow, orange or red now also get an emoji, a WATCH / HIGH / ALERT tag, a light tint and a
+      thicker top border, so the level shows without relying on colour. A Settings checkbox turns the tint and emoji
+      off (the word tag stays).
+
+  4.6.0
+    - A pixel-art mascot in the top banner reacts to your day (walks when steady, startled when strained, sleeps with
+      Zs when you need rest, hops on a good day). The tabs are now a pixel-style menu with icons. Animation can be
+      switched off in Settings.
+
+  4.5.3
+    - Sleep and pace chart legends moved above the plot (they were drawing over it).
+
+  4.5.2
+    - HRV on days with no Visible reading is estimated from the overnight watch data (scaled to your Visible readings,
+      shown as hollow markers) when the two clearly agree. Period markers in the events strip stay pink.
+
+  4.5.1
+    - Pink is now only for period/cycle data (the worst-case color is red). "How it works" is a set of collapsible
+      cards; rounder, outlined panels and cards.
+
+  4.5.0
+    - Modernized the top banner: pills for date, place and data status, a status dot, a sans-serif headline and the
+      key facts as tiles.
+
+  4.4.5
+    - Login window is bigger so the skip button shows; if Garmin rejects the login, the app offers to use the saved
+      data instead.
+
+  4.4.4
+    - If the script sits inside garmin_cache, the app uses the folder above it (so saved data, tokens, delete and
+      skip-login find your files). Plain-language message for a rejected Garmin login.
+
+  4.4.3
+    - The login window has a "Skip login: use saved data" button whenever saved Garmin data exists.
+
+  4.4.2
+    - Delete popup shows which folder it is searching and lets you pick another; results name the folder. The script
+      folder is resolved to a full path.
+
+  4.4.1
+    - Delete-period-data popup is larger, scrolls, and keeps the confirmation box and buttons pinned at the bottom.
+
+  4.4.0
+    - Settings window: turn cycle data off, and permanently delete all period-related data stored by this app. When
+      cycle data is off, nothing about periods is requested from Garmin or read from saved files.
+
+  4.3.2
+    - Garmin cycle calendar is fetched in 90-day pieces (Garmin rejects ranges over 92 days).
+
+  4.3.1
+    - Histamine background reworded as evidence only, no usage guidance.
+
+  4.3.0
+    - The page is split into tabs: Today, Cycle, Sleep, Pace, Timeline, Patterns, How it works.
+
+  4.2.7
+    - Footer disclaimer reworded.
+
+  4.2.6
+    - Histamine card: removed the trials commentary.
+
+  4.2.5
+    - Histamine card: reworded to reflect widespread reports of H1 + H2 blocker relief and the lack of trials.
+
+  4.2.4
+    - Cycle tracker: histamine / mast cell and H1-H2 blocker note added (menstrual and luteal descriptions plus a
+      sourced card).
+
+  4.2.3
+    - Cycle tracker moved to the top (under the summary cards); section headings larger with a divider, descriptions
+      slightly larger.
+
+  4.2.2
+    - Linked-to-what section: removed hedging language, made the status messages larger and the background notes
+      clearly separate, added a "Period start and flares" card.
+
+  4.2.1
+    - Range buttons sit a few lines above the chart titles so they no longer overlap them. Pace points matched to
+      Visible's documented names (PacePoints, PacePoint budget).
+
+  4.2.0
+    - Top cards: explanations moved to hover text (with an info mark); resting heart rate card shows Garmin resting
+      HR, Visible's morning reading and today's average; pace points card reads used/ceiling. If your Visible export
+      has pace points (premium), they replace the app's own numbers. (Visible's pace-point format is untested.)
+
+  4.1.1
+    - period_cycles.csv now says which lengths are estimated (carried forward from the first logged day) and which
+      gaps are too long to count.
+
+  4.1.0
+    - Garmin cycle parser now reads the cycle start date Garmin reports (so a period that began with spotting is dated
+      correctly), shows Garmin's own cycle summary, and lists long gaps between periods. Version number added (shown
+      at the top of this file, in the window titles and on the dashboard).
+
+  4.0.0
+    - Everything built on top of v3: Visible CSV import and cache, flare detection, pace points (own section, "REST!"
+      verdict), colorblind-safe palette, events strip, cycle tracker with wheel and phase notes, Garmin cycle/steps
+      pulls, saved-data option, before/after comparisons, low-HRV and low-step cards, and the flare-prediction
+      backtest.
 
 POTS dashboard v3
 
@@ -114,6 +278,10 @@ NAP_MIN_MINUTES = 30         # shortest daytime rest that counts as a nap
 NAP_MAX_MINUTES = 240
 NAP_HOURS = (9.0, 19.5)      # the HR guess only looks between these clock hours
 NAP_HR_OFFSET = 2            # HR guess: heart rate at or below resting HR + this many bpm
+LONG_SLEEP_H = 9.0           # a night this long is flagged gently ("more than usual") and earns fewer duration points
+FLARE_DROP_DAYS = 7          # a sudden HRV drop keeps counting for up to this many days while HRV has not recovered
+HRV_DROP_SUDDEN = 1.0         # HRV z-score fall from your last few readings (in SD) that earns a SUDDEN DROP badge
+HRV_DROP_MAJOR = 1.75        # ... and a MAJOR DROP badge (a sudden drop is worth 1 flare point, a major one 2)
 FLARE_HRV_Z = -1.0           # flare signals (each worth 1 point per day)
 FLARE_RHR_Z = 1.5
 FLARE_STABILITY = 2          # Visible/estimated stability at or below this
@@ -129,7 +297,7 @@ BACKTEST_HORIZON = 7         # the flare backtest asks: will a flare start withi
 BACKTEST_MIN_LABELED = 50    # labeled days needed before the backtest reports accuracy
 BACKTEST_MIN_FLARES = 8      # separate flares (a flare day after a non-flare day) needed
 CACHE_FRESH_HOURS = 12        # if the Garmin data was pulled this recently, offer to skip the login and use the saved data (0 = never ask)
-VERSION = "4.9.0"
+VERSION = "4.10.0"
 VISIBLE_PACE_MIN_DAYS = 5    # use Visible's own pace points once at least this many days of them are in the export
 TRACK_PERIOD = True          # set False here to switch cycle tracking off for good; otherwise use the Settings window (saved in garmin_cache/settings.json)
 TRACK_PERIOD_DEFAULT = TRACK_PERIOD
@@ -172,7 +340,7 @@ PERIOD_SYMPTOM_COLS = ("period", "mood", "discharge", "period_symptoms")        
 VISIBLE_DIR_FILE = CACHE_DIR / "visible_last_folder.txt"
 VISIBLE_CACHE = CACHE_DIR / "visible_history.csv"      # every Visible row you have ever imported, merged (newest import wins)
 SLEEP_CHECKED = CACHE_DIR / "sleep_checked.txt"       # nights you told the app "Garmin is right" about
-SYMPTOM_COLS = ["date", "symptoms", "pem", "stand_hr_rise", "period", "nap", "flare", "bed", "wake", "sleep_h", "mood", "discharge", "period_symptoms"]
+SYMPTOM_COLS = ["date", "symptoms", "pem", "stand_hr_rise", "period", "nap", "flare", "bed", "wake", "sleep_h", "mood", "discharge", "period_symptoms", "hrv"]
 ERROR_LOG = HERE / "garmin_error_log.txt"
 
 BG, PANEL, GRID, TEXT, MUTED = "#12161c", "#1a2029", "#252d38", "#e4e2dc", "#8d96a3"
@@ -364,8 +532,9 @@ def parse_daily_stats(raw):
     if not isinstance(raw, dict):
         return None, None
     steps = raw.get("totalSteps")
+    has = raw.get("moderateIntensityMinutes") is not None or raw.get("vigorousIntensityMinutes") is not None
     mins = (raw.get("moderateIntensityMinutes") or 0) + 2 * (raw.get("vigorousIntensityMinutes") or 0)
-    return (int(steps) if steps is not None else None), (int(mins) if steps is not None else None)
+    return (int(steps) if steps is not None else None), (int(mins) if (steps is not None and has) else None)
 
 
 def parse_hr(raw):
@@ -679,7 +848,7 @@ def compute_pace(hr_by_date, rhr_series, sleep_windows=()):
     wins = sorted((a, b, k) for a, b, k in sleep_windows if a and b)
     offs = [b for _, b, _ in wins]
     asleep = np.zeros(len(when), dtype=bool)
-    keys = []
+    keys, anchored = [], []
     j = 0
     for i_, w in enumerate(when):
         while j < len(wins) and offs[j] <= w:
@@ -690,12 +859,15 @@ def compute_pace(hr_by_date, rhr_series, sleep_windows=()):
         key = None
         if j > 0:                       # awake time belongs to the wake-up before it, up to the next sleep (days can run past midnight)
             span_end = wins[j][0] if j < len(wins) else w
-            if (span_end - offs[j - 1]).total_seconds() <= 30 * 3600 and (w - offs[j - 1]).total_seconds() <= 30 * 3600:
+            limit_h = 30 if (span_end - offs[j - 1]).total_seconds() <= 30 * 3600 else 22   # a missing night means no sleep to end the day: stop at 22 h
+            if (w - offs[j - 1]).total_seconds() <= limit_h * 3600:
                 key = wins[j - 1][2]
         keys.append(key or w.strftime("%Y-%m-%d"))
+        anchored.append(bool(key))
     out = {}
-    df = pd.DataFrame({"key": keys, "hr": hr, "mins": mins, "asleep": asleep, "t": when})
-    df = df[~df["asleep"]]
+    df = pd.DataFrame({"key": keys, "hr": hr, "mins": mins, "asleep": asleep, "t": when, "anch": anchored})
+    # Time with no wake-up to start from (no sleep recorded for days) is left out: it would count as one very long day.
+    df = df[~df["asleep"] & df["anch"]]
     for d, g in df.groupby("key"):
         r = rhr14.get(pd.Timestamp(d), np.nan)
         if pd.isna(r):
@@ -799,6 +971,24 @@ def load_symptoms(idx):
     except Exception as e:
         log(f"Could not read symptoms.csv: {e}")
         return pd.DataFrame(np.nan, index=idx, columns=cols)
+
+
+def load_manual_hrv():
+    """HRV (ms) you typed into the daily check-in, from the hrv column of symptoms.csv: Series by date. Used for days the Visible export does not have yet."""
+    try:
+        if not SYMPTOMS_CSV.exists():
+            return pd.Series(dtype=float)
+        d = pd.read_csv(SYMPTOMS_CSV, dtype=str, keep_default_na=False)
+        if "hrv" not in d:
+            return pd.Series(dtype=float)
+        d["date"] = pd.to_datetime(d["date"], errors="coerce")
+        d["hrv"] = pd.to_numeric(d["hrv"].str.strip(), errors="coerce")
+        d = d.dropna(subset=["date", "hrv"])
+        d = d[(d["hrv"] > 0) & (d["hrv"] < 400)]
+        return d.drop_duplicates("date", keep="last").set_index("date")["hrv"].astype(float)
+    except Exception as e:
+        log(f"Could not read the hrv column of symptoms.csv: {e}")
+        return pd.Series(dtype=float)
 
 
 def fill_hrv_from_watch(vis, alt, log_alt=False, min_overlap=6, min_r=0.35):
@@ -1007,7 +1197,7 @@ def visible_tooltips(vis, idx):
 
 # ----------------------------------------------------------------- baselines, stability, flares, naps
 STRAIN_OTHERS = 0.35                      # share of each additional off-signal added to the strongest one
-STRAIN_FLARE_FLOOR = {"active": 2.0, "watch": 1.0}   # strain is held at least this high while flare signals are showing, heuristic, not validated
+STRAIN_FLARE_FLOOR = {"active": 2.0, "watch": 1.0}   # no longer applied to strain; only marks days with flare signs for the strain note
 
 
 def strain_from_signals(rhr_z, hrv_z, stress_z):
@@ -1023,7 +1213,7 @@ def strain_from_signals(rhr_z, hrv_z, stress_z):
     return strain, why
 
 
-def anchored_z(series, floor, good_high, log=False):
+def anchored_z(series, floor, good_high, log=False, robust=False, adapt=None):
     """Flare-resistant personal baseline. HRV is log-transformed (lnRMSSD is the usual scale in HRV research because raw RMSSD is
     skewed). The baseline is the previous BASELINE_LONG days (today excluded) at quantile ANCHOR_Q (or 1-ANCHOR_Q), not the median,
     so a run of bad days cannot drag your 'normal' down with it. Returns base/lo/hi in the series' own units plus the z-score."""
@@ -1031,7 +1221,12 @@ def anchored_z(series, floor, good_high, log=False):
     prior = s.shift(1)
     roll = prior.rolling(BASELINE_LONG, min_periods=BASELINE_MIN)
     base = roll.quantile(ANCHOR_Q if good_high else 1 - ANCHOR_Q)
-    sd = roll.std().clip(lower=floor)
+    sd = roll.apply(lambda a: 1.4826 * np.nanmedian(np.abs(a - np.nanmedian(a))), raw=True) if robust else roll.std()     # robust: one big day does not widen the band
+    if adapt and not log:       # adaptive minimum spread: a share of your own typical level, never above the fixed floor and never below 3% of it
+        fl = (adapt * roll.median().abs()).clip(lower=floor * 0.03, upper=floor).fillna(floor)
+        sd = sd.clip(lower=fl)
+    else:
+        sd = sd.clip(lower=floor)
     conv = np.exp if log else (lambda x: x)
     return pd.DataFrame({"base": conv(base), "lo": conv(base - BAND_SD * sd), "hi": conv(base + BAND_SD * sd), "z": (s - base) / sd})
 
@@ -1143,7 +1338,7 @@ def detect_flares(f):
       symptoms - symptom burden >= FLARE_SYMPTOM_Z SD above your usual
       you    - you said you are in a flare (flare = 1 in symptoms.csv, or the startup check-in); worth 3 points on its own
     2+ points (or a stability of FLARE_SOLO_STABILITY) = a flare day. Active = flare days on 2 of the last FLARE_WINDOW days (or 3+ points
-    today); "Possible flare symptoms" = one flare day recently.
+    today); "Flare signs" = one flare day recently.
     "Clear" is only said when there is real evidence to say it: Visible HRV or stability, real HRV from the watch, logged symptoms or a
     crash, or an answer from you within the last FLARE_WINDOW days. Resting heart rate alone cannot see a flare, so without any of those the
     status is "unknown" (shown as "Not enough data") rather than a false all-clear.
@@ -1156,7 +1351,26 @@ def detect_flares(f):
     nap = ((f["nap_min"] >= NAP_MIN_MINUTES) | (f["nap_logged"] == 1)).fillna(False)
     symp = (f["symptom_z"] >= FLARE_SYMPTOM_Z).fillna(False)
     you = (f["flare_manual"] == 1).fillna(False)
-    score = ((body >= 1).astype(int) + (body >= 2).astype(int) + crash.astype(int) + nap.astype(int) + symp.astype(int) + 3 * you.astype(int))
+    dz = f["hrv_drop"] if "hrv_drop" in f else pd.Series(np.nan, index=f.index)
+    drop = (dz >= HRV_DROP_SUDDEN).fillna(False)
+    drop_pts = (dz >= HRV_DROP_SUDDEN).fillna(False).astype(int) + (dz >= HRV_DROP_MAJOR).fillna(False).astype(int)   # sudden 1 point, major 2 (a flare day on its own)
+    # A sudden drop keeps counting (1 point a day) until HRV is back within half a standard deviation of your usual, for at most FLARE_DROP_DAYS days:
+    # the body does not bounce back overnight, and a reading that is still well under your baseline is the drop not having recovered yet.
+    hz = f["hrv_z"] if "hrv_z" in f else pd.Series(np.nan, index=f.index)
+    carry, live, since = [], False, 0
+    for i in range(len(f)):
+        if drop_pts.iloc[i] >= 1:
+            live, since = True, 0
+            carry.append(0)
+            continue
+        since += 1
+        if live and (since > FLARE_DROP_DAYS or (not pd.isna(hz.iloc[i]) and hz.iloc[i] >= -0.5)):
+            live = False
+        carry.append(1 if (live and not pd.isna(hz.iloc[i])) else 0)          # no reading that day: nothing to count, but the drop stays open
+    drop_carry = pd.Series(carry, index=f.index)
+    drop_pts = np.maximum(drop_pts, drop_carry)
+    score = ((body >= 1).astype(int) + (body >= 2).astype(int) + crash.astype(int) + nap.astype(int) + symp.astype(int) + 3 * you.astype(int)
+             + drop_pts)
     has = f[["stability", "hrv_z", "rhr_z", "pem", "nap_min", "symptom_z", "flare_manual"]].notna().any(axis=1)
     score = score.where(has)
     day = ((score >= FLARE_DAY_POINTS) | (f["stability"] <= FLARE_SOLO_STABILITY)).fillna(False)
@@ -1169,11 +1383,15 @@ def detect_flares(f):
     evidence = (f["vis_hrv"].notna() | f["vis_stab"].notna() | real_hrv | f["symptoms"].notna() | f["pem"].notna() | f["flare_manual"].notna())
     recent_evidence = evidence.astype(int).rolling(FLARE_WINDOW, min_periods=1).sum() >= 1
     status[(~recent_evidence) & (status != "active")] = "unknown"
+    # Flare days were seen recently but there is no real HRV, Visible or logged answer to back them: still say so, but as limited data.
+    f["flare_limited"] = ((status == "unknown") & (recent >= 1)).fillna(False)
     why = []
     for i in range(len(f)):
         r = []
         if you.iloc[i]: r.append("you reported a flare")
         if b_stab.iloc[i]: r.append("low stability")
+        if drop.iloc[i]: r.append("sudden HRV drop")
+        elif drop_carry.iloc[i]: r.append("HRV still down after a drop")
         if b_hrv.iloc[i]: r.append("low HRV")
         if b_rhr.iloc[i]: r.append("high resting HR")
         if crash.iloc[i]: r.append("crash logged")
@@ -1351,8 +1569,8 @@ def infer_cycle(idx, logged, disc=None, today=None):
             eps.append(cur)
             cur = [d]
     eps.append(cur)
-    lens = [(e[-1] - e[0]).days + 1 for e in eps if len(e) >= 4 and (today - e[-1]).days > 2 and (e[-1] - e[0]).days <= 9]
-    plen = int(np.clip(round(float(np.median(lens))), 3, 8)) if lens else PERIOD_LENGTH_DEFAULT
+    lens = [(e[-1] - e[0]).days + 1 for e in eps if (len(e) >= 4 or (len(e) >= 2 and logged.get(e[-1] + pd.Timedelta(days=1), np.nan) == 0)) and (today - e[-1]).days > 2 and (e[-1] - e[0]).days <= 13]
+    plen = int(np.clip(round(float(np.median(lens))), 2, 14)) if lens else PERIOD_LENGTH_DEFAULT
     info["period_len"] = plen
     per = pd.Series(0.0, index=idx)
     est = pd.Series(False, index=idx)
@@ -1361,7 +1579,7 @@ def infer_cycle(idx, logged, disc=None, today=None):
         start, last = e[0], e[-1]
         end = max(last, start + pd.Timedelta(days=plen - 1))
         if (today - last).days <= 1:
-            end = max(end, min(today, start + pd.Timedelta(days=10)))
+            end = max(end, min(today, start + pd.Timedelta(days=13)))
         end = min(end, today)
         d = start
         while d <= end:
@@ -1442,6 +1660,12 @@ def build_frame(raw, start, end, visible=None):
     f["hrv"] = _series(raw["hrv"], "hrv", idx)
     f.attrs["hrv_src"] = "garmin"
     vd = visible["daily"] if visible else None
+    if visible and len(vd):                              # HRV typed into the check-in fills days the Visible export does not have yet
+        mh = load_manual_hrv()
+        if len(mh):
+            vd = vd.reindex(vd.index.union(mh.index))
+            vd["vis_hrv"] = vd["vis_hrv"].combine_first(mh)
+            visible = dict(visible, daily=vd)
     for c in VIS_COLS:                                   # Visible columns (all NaN when no file was imported)
         f[c] = vd[c].reindex(idx) if visible else np.nan
     wide = pd.date_range(min(idx[0], vd.index.min()), idx[-1], freq="D") if visible and len(vd) else idx
@@ -1562,9 +1786,10 @@ def build_frame(raw, start, end, visible=None):
         f[key + "_base"], f[key + "_lo"], f[key + "_hi"], f[key + "_z"] = z["base"], z["lo"], z["hi"], z["z"]
         f[key + "_sd"] = (z["hi"] - z["lo"]) / (2 * BAND_SD)
 
-    put("rhr", anchored_z(f["rhr"], 2.0, False))
+    put("rhr", anchored_z(f["rhr"], 2.0, False, adapt=0.03))
     if f["steps"].notna().sum() >= 14:
-        put("steps", anchored_z(f["steps"], 1500.0, True))
+        put("steps", anchored_z(f["steps"], 1500.0, True, robust=True, adapt=0.15))
+        f["steps_lo"] = f["steps_lo"].clip(lower=0)     # the spread floor follows how much you actually walk, so a low-step day is not hidden inside a huge band
         f.loc[f.index[-1], "steps_z"] = np.nan         # today is only partly over
     if visible:                                           # Visible's morning resting HR only fills days Garmin has none
         vr = anchored_z(vd["vis_rhr"].reindex(wide), 2.0, False)["z"].reindex(idx)
@@ -1577,12 +1802,20 @@ def build_frame(raw, start, end, visible=None):
     else:
         is_g = f.attrs["hrv_src"] == "garmin"
         put("hrv", anchored_z(f["hrv"], 0.05 if is_g else 4.0, True, log=is_g))
-    put("stress", anchored_z(f["stress"], 4.0, False))
-    f["sleep_z"] = anchored_z(f["sleep_score"], 5.0, True)["z"]
+    put("stress", anchored_z(f["stress"], 4.0, False, adapt=0.12))
+    f["sleep_z"] = anchored_z(f["sleep_score"], 5.0, True, adapt=0.06)["z"]
 
     # Strain starts from whichever signal looks most off today (higher resting HR, lower HRV, higher stress), plus a share of the others that
     # are also off. A normal signal can no longer cancel a bad one. It never goes below 0, so it cannot read as "room to do more".
-    f["strain_raw"], f["strain_why"] = strain_from_signals(f["rhr_z"], f["hrv_z"], f["stress_z"])
+    # Sudden HRV drop: today's real reading (not an estimate) against the middle of your last few real readings, in SD of your own HRV.
+    real_z = f["hrv_z"].where(f["hrv"].notna() & ~f["hrv_filled"].astype(bool)) if f.attrs.get("hrv_src") in ("visible", "garmin") else pd.Series(np.nan, index=f.index)
+    prior_z = real_z.shift(1).rolling(10, min_periods=2).median()
+    last_z = real_z.ffill(limit=2).shift(1)              # the most recent reading in the last 2 days: a fall from yesterday counts even after a run of low days
+    f["hrv_drop"] = pd.concat([prior_z - real_z, last_z - real_z], axis=1).max(axis=1).where(real_z.notna()).clip(lower=0)
+    f["strain_raw"], f["strain_why"] = strain_from_signals(f["rhr_z"], f["hrv_z"].rolling(3, min_periods=1).mean(), f["stress_z"])   # HRV as a 3-day average so one noisy morning does not swing strain
+    # A day with no resting heart rate, no sleep and no real HRV has nothing behind it: leave strain and stability blank so it can't read as a good day.
+    nothing = f["rhr"].isna() & f["sleep_h"].isna() & f["hrv"].isna() if "sleep_h" in f else pd.Series(False, index=f.index)
+    f["strain_raw"] = f["strain_raw"].mask(nothing)
     f["strain"] = f["strain_raw"]
     adv = adverse_score(f["hrv_z"], f["rhr_z"], f["stress_z"], f["sleep_z"])
     cuts, calibrated = DEFAULT_CUTS, False
@@ -1594,6 +1827,7 @@ def build_frame(raw, start, end, visible=None):
     has_v = f["vis_stab"].notna()
     f["stability"] = f["vis_stab"].where(has_v, f["stab_est"])
     f["stab_src"] = np.where(has_v, "visible", np.where(f["stab_est"].notna(), "estimate", ""))
+    f["stability"] = f["stability"].mask(f["rhr"].isna() & f["sleep_h"].isna() & f["hrv"].isna() & ~has_v)
     ov = f["stab_est"].notna() & has_v
     f.attrs["stab_calibrated"] = calibrated
     f.attrs["stab_match"] = (int(((f["stab_est"] - f["vis_stab"]).abs() <= 1)[ov].sum()), int(ov.sum()))
@@ -1631,22 +1865,22 @@ def build_frame(raw, start, end, visible=None):
     f["stand_hr_rise"], f["nap_logged"], f["flare_manual"] = man["stand_hr_rise"], man["nap"], man["flare"]
     sy = vd["vis_burden"].reindex(wide) if visible else f["symptoms"].copy()
     sy.update(f["symptoms"])
-    f["symptom_z"] = anchored_z(sy, 0.7, False)["z"].reindex(idx)
+    f["symptom_z"] = anchored_z(sy, 0.7, False, adapt=0.15)["z"].reindex(idx)
     if visible and len(visible["symptoms"]):               # your most-logged, varying symptoms become columns for the correlations
         m = visible["symptoms"].reindex(idx)
         keep = [c for c in m.columns if m[c].notna().sum() >= 15 and m[c].std() > 0]
         for c in sorted(keep, key=lambda c: -m[c].mean())[:8]:
             f["sym_" + c] = m[c]
     f["flare_score"], f["flare_day"], f["flare_status"], f["flare_why"] = detect_flares(f)
-    floor = f["flare_status"].map(STRAIN_FLARE_FLOOR)
-    f["strain_flare_held"] = floor.notna() & (f["strain"].fillna(0) < floor)
-    f["strain"] = np.maximum(f["strain"], floor.fillna(0)).where(f["strain"].notna() | floor.notna())
+    eff_status = f["flare_status"].where(~f["flare_limited"], "watch")      # limited-data flare signals still count for strain and the pace ceiling
+    floor = eff_status.map(STRAIN_FLARE_FLOOR)
+    f["strain_flare_held"] = floor.notna()              # flags a flare day for the strain note only; strain itself is no longer lifted by flare status
     # Daily pace ceiling: the upper end of your recent NON-flare days, lowered while flare signals are showing.
     usable = f["spoons"].where((~f["flare_day"]) & (f["pace_awake_min"] >= MIN_AWAKE_MINUTES))
     base = usable.shift(1).rolling(BASELINE_DAYS, min_periods=CEILING_MIN_DAYS).quantile(CEILING_QUANTILE)
     f["spoons_base"] = base
     adj = pd.Series(np.select([f["strain"] >= t for t, _ in CEILING_ADJUST], [a for _, a in CEILING_ADJUST], 1.0), index=f.index)
-    adj = np.minimum(adj, f["flare_status"].map(FLARE_CEILING).fillna(1.0))
+    adj = np.minimum(adj, eff_status.map(FLARE_CEILING).fillna(1.0))
     f["pace_ceiling"] = base * adj
     if f.attrs.get("pace_src") == "visible" and f["vis_pace_limit"].notna().any():
         f["pace_ceiling"] = f["vis_pace_limit"].where(f["vis_pace_limit"].notna(), f["pace_ceiling"])
@@ -1812,6 +2046,13 @@ def build_exertion_html(f):
                 "on your next Garmin pull.</div>")
     tv = f["imin"].iloc[-1]
     prev = f["imin"].iloc[:-1].dropna()
+    if len(prev) >= 7 and float(prev.max()) == 0 and (pd.isna(tv) or tv == 0):
+        return ("<div class='panel'><div style='font-size:16px;margin-bottom:8px'><b>No intensity minutes recorded</b> in the last "
+                f"{len(prev)} days, including today.</div>"
+                "<div class='muted' style='font-size:13px;line-height:1.5'>Garmin only counts a minute when your heart rate and movement stay in a moderate or vigorous range for a stretch, "
+                "so on very low-step days a zero is expected. It can also mean your watch is not sending the number. To check, open Garmin Connect and look at the Intensity Minutes card "
+                "on a day you were more active. If it shows a number there, tell me and I will look at the pull. "
+                "Your pace points above are separate and still work from your heart rate.</div></div>")
     usual = float(prev.median()) if len(prev) >= 7 else np.nan
     heavy = float(prev.quantile(0.75)) if len(prev) >= 7 else np.nan
     yv = f["imin"].iloc[-2] if len(f) > 1 else np.nan
@@ -1841,6 +2082,45 @@ def build_exertion_html(f):
             f"<div class='muted' style='margin-top:12px;font-size:12px;line-height:1.5'>Garmin's own count of moderate and vigorous activity from your wrist heart rate and movement "
             f"(a vigorous minute counts twice). It is separate from the pace points above: pace points are measured against your resting heart rate, intensity minutes against fixed thresholds, "
             f"so the two can disagree. Today is not finished, and Garmin updates after your watch syncs. A usual day is your median day; a heavy day is heavier than three quarters of your days.</div></div>")
+
+
+def build_pace_gauge(f):
+    """Half-circle gauge of today's pace points against the ceiling: blue under 80%, yellow 80 to 100%, red over. The needle sweeps in slowly."""
+    v, d = latest(f, "spoons", 1)
+    if pd.isna(v):
+        return ""
+    ceil = f.loc[d, "pace_ceiling"]
+    if pd.isna(ceil) or ceil <= 0:
+        return ""
+    scale = max(ceil * 1.5, v * 1.08)
+    cx, cy, r = 130, 124, 96
+
+    def pt(val, rad=r):
+        a = math.pi * (1 - min(max(val / scale, 0), 1))
+        return cx + rad * math.cos(a), cy - rad * math.sin(a)
+
+    def arc(a, b, col, w=18, op=1.0):
+        if b <= a:
+            return ""
+        (x1, y1), (x2, y2) = pt(a), pt(b)
+        large = 0
+        return f"<path d='M{x1:.1f} {y1:.1f} A{r} {r} 0 {large} 1 {x2:.1f} {y2:.1f}' fill='none' stroke='{col}' stroke-width='{w}' stroke-opacity='{op}'/>"
+    zones = [(0, 0.8 * ceil, BETTER), (0.8 * ceil, ceil, WATCH), (ceil, scale, ALERT)]
+    track = "".join(arc(a, b, c, op=0.28) for a, b, c in zones)
+    used = "".join(arc(a, min(b, v), c, w=18) for a, b, c in zones if v > a)
+    ang = 180 * min(v / scale, 1)
+    tx, ty = pt(ceil, r + 16)
+    ix, iy = pt(ceil, r - 14)
+    pct = v / ceil * 100
+    col = ALERT if v > ceil else WATCH if pct >= 80 else BETTER
+    return (f"<svg class='pgauge' viewBox='0 0 260 196' role='img' aria-label='Pace points {v:.0f} of {ceil:.0f}'>{track}{used}"
+            f"<line x1='{ix:.1f}' y1='{iy:.1f}' x2='{tx:.1f}' y2='{ty:.1f}' stroke='#e4e2dc' stroke-width='2.5'/>"
+            f"<g class='pg-needle' style='--a:{ang:.1f}deg'><line x1='{cx}' y1='{cy}' x2='{cx - r + 22}' y2='{cy}' stroke='#e4e2dc' stroke-width='3.5' stroke-linecap='round'/></g>"
+            f"<circle cx='{cx}' cy='{cy}' r='7' fill='#e4e2dc'/>"
+            f"<text x='{cx}' y='{cy + 42}' text-anchor='middle' font-size='30' font-weight='700' fill='{col}'>{v:.0f}</text>"
+            f"<text x='{cx}' y='{cy + 62}' text-anchor='middle' font-size='12' fill='#9aa5b4'>of {ceil:.0f} points ({pct:.0f}%)</text>"
+            f"<text x='{pt(0)[0]:.0f}' y='{cy + 18}' text-anchor='middle' font-size='11' fill='#9aa5b4'>0</text>"
+            f"<text x='{tx:.0f}' y='{ty - 6:.0f}' text-anchor='middle' font-size='11' fill='#e4e2dc'>ceiling</text></svg>")
 
 
 def build_pace_figure(f):
@@ -1888,7 +2168,7 @@ def sleep_label(v):
 def build_figure(f):
     panels = []
     if f["strain"].notna().any():
-        panels.append(("strain", "Daily strain: 0 is your usual; higher means your body is working harder (held up during flares). Orange bars are 1.5 or more (clearly off)"))
+        panels.append(("strain", "Daily strain: 0 is your usual; higher means your body is working harder (from your body signals only; flare status is shown separately). Orange bars are 1.5 or more (clearly off)"))
     if f["stability"].notna().any():
         panels.append(("stability", "Stability (1 to 5, higher is steadier). Solid = Visible's own score, striped = estimated by the app. Orange = 2 or lower"))
     ev_any = bool(f["flare_day"].any() or (f["period"] == 1).any() or (f["p_change"] < PRESSURE_DROP_HPA).any())
@@ -1903,7 +2183,7 @@ def build_figure(f):
     if f["stress"].notna().any():
         panels.append(("stress", "Average stress (0 to 100)"))
     if f["steps"].notna().sum() >= 14 and "steps_z" in f:
-        panels.append(("steps", "Steps per day (higher is better; grey band = your usual range; today is only partly counted)"))
+        panels.append(("steps", "Steps per day (grey band = your usual range; a day far above it can be a flare trigger, so it is coloured as a caution; today is only partly counted)"))
     if f["nap_min"].fillna(0).gt(0).any():
         panels.append(("nap", "Possible daytime naps (minutes of resting-level heart rate between 9 am and 7:30 pm)"))
     if f["p_change"].notna().any():
@@ -1936,7 +2216,7 @@ def build_figure(f):
     for row, (key, _) in enumerate(panels, start=1):
         if key == "strain":
             cols = [MUTED if pd.isna(v) else ALERT if v >= 2.5 else WARN if v >= 1.5 else "#7F90A8" for v in f["strain"]]
-            add(go.Bar(x=x, y=f["strain"], marker_color=cols, name="Strain", hovertemplate="%{y:+.1f}",
+            add(go.Bar(x=x, y=f["strain"], marker_color=cols, name="Strain", hovertemplate="%{y:+.1f} SD",
                        showlegend=False), row)
             fig.add_hline(y=1.5, line=dict(color=WARN, width=1, dash="dot"), row=row, col=1)
             fig.update_yaxes(zeroline=True, zerolinecolor=TEXT, zerolinewidth=1, row=row, col=1)
@@ -1956,7 +2236,7 @@ def build_figure(f):
                        hovertemplate="%{y:.0f} min, from about %{customdata}", name="Nap", showlegend=False), row)
         elif key in ("rhr", "hrv", "stress", "steps"):
             sign = -1 if key in ("hrv", "steps") else 1
-            cols = [zone(sign * v)[1] if not pd.isna(v) else MUTED for v in f[key + "_z"]]
+            cols = [(zone(abs(v) if key == "steps" else sign * v)[1]) if not pd.isna(v) else MUTED for v in f[key + "_z"]]     # steps: a much bigger day than usual is a caution too, not a win
             band(row, f[key + "_base"], f[key + "_lo"], f[key + "_hi"])
             hollow = f["hrv_filled"].values if key == "hrv" and "hrv_filled" in f else np.zeros(len(f), dtype=bool)
             if key == "rhr" and "imin" in f and f["imin"].notna().sum() >= 7:
@@ -2041,101 +2321,145 @@ def build_figure(f):
 
 
 # ----------------------------------------------------------------- html pieces
-def _spark_data(series):
+def _flare_col(a):
+    """Flare score colours: 2 or more is a flare day (orange), 1 is a sign (yellow), 0 is quiet (grey)."""
+    return WARN if a >= 2 else WATCH if a >= 1 else "#c3cad3"
+
+
+def _spark_data(series, fixed=None):
     ser = pd.Series(series, dtype=float) if not isinstance(series, pd.Series) else series.astype(float)
     t = ser.iloc[-14:]
     if t.notna().sum() < 2:
         return None
+    if fixed:
+        return t.to_numpy(), fixed[0], fixed[1]
     prior = ser.iloc[:-1].dropna().iloc[-30:]
     base = float(prior.median()) if len(prior) >= 3 else float(t.dropna().median())
     sd = float(prior.std()) if len(prior) >= 3 and prior.std() > 0 else (float(t.dropna().std()) or 1.0)
     return t.to_numpy(), base, sd
 
 
-def _spark_bars(series, color):
-    """Style A: the last 14 days as bars, today in the card colour, a dashed line for your usual."""
-    d = _spark_data(series)
+def _spark_bars(series, color, hb=None):
+    flare = hb == "flare"
+    if flare:
+        hb = False
+    """Alternative style: bars grow away from a solid line (your usual). Up is better than usual and down is worse; for resting heart rate
+    and stress (lower is better) the direction is flipped, so a bar going down always means a harder day. For HRV and sleep (hb == "both")
+    near your usual is healthy, so up simply means higher and orange means far from usual either way. Grey is within your normal range."""
+    d = _spark_data(series, (1.0, 1.0) if flare else None)
     if d is None:
         return ""
     t, base, sd = d
-    v = t[~np.isnan(t)]
-    lo = v.min() - (v.max() - v.min()) * 0.3
-    r = (v.max() - lo) or 1.0
-    w = 230.0 / len(t)
-    out = ["<svg viewBox='0 0 230 44' preserveAspectRatio='none' class='spark'><title>Last 14 days. Bars are each day, the coloured bar is today, the dashed line is your usual.</title>"]
-    for k, a in enumerate(t):
-        if np.isnan(a):
-            continue
-        h = max(2.0, (a - lo) / r * 38)
-        out.append(f"<rect x='{k * w + w * 0.1:.1f}' y='{42 - h:.1f}' width='{w * 0.8:.1f}' height='{h:.1f}' rx='1.5' fill='{color if k == len(t) - 1 else '#3a4658'}'/>")
-    y = 42 - (base - lo) / r * 38
-    out.append(f"<line x1='0' x2='230' y1='{y:.1f}' y2='{y:.1f}' stroke='#8d96a3' stroke-dasharray='2 3' stroke-width='1' vector-effect='non-scaling-stroke'/></svg>")
-    return "".join(out)
-
-
-def _spark_dots(series, color, hb):
-    """Style C: each of the last 14 days as a dot on a shaded band of your usual range. Unusual days are coloured
-    (blue better, orange worse; grey if neither applies); today is ringed."""
-    d = _spark_data(series)
-    if d is None:
-        return ""
-    t, base, sd = d
-    v = t[~np.isnan(t)]
-    lo = min(v.min(), base - sd) - 0.3 * sd
-    hi = max(v.max(), base + sd) + 0.3 * sd
-    r = (hi - lo) or 1.0
-    Y = lambda a: 40 - (a - lo) / r * 36
-    w = 230.0 / len(t)
-    out = ["<svg viewBox='0 0 230 44' class='spark'><title>Last 14 days. The shaded band is your usual range. Blue dots are better than usual, orange worse. The ringed dot is today.</title>"
-           f"<rect x='0' y='{Y(base + sd):.1f}' width='230' height='{max(Y(base - sd) - Y(base + sd), 2):.1f}' rx='3' fill='#ffffff' opacity='.09'/>"]
+    W, H, cap = 230.0, 52.0, 2.0
+    mid, half = H / 2, H / 2 - 4
+    w = W / len(t)
+    out = [f"<svg viewBox='0 0 230 52' preserveAspectRatio='none' class='spark'><title>Last 14 days. The line is your usual and the faint band your normal range. "
+           f"Orange bars are days that were worse than usual, blue better, grey normal. Today is outlined.</title>"
+           f"<rect x='0' y='{mid - half / cap:.1f}' width='{W:.0f}' height='{2 * half / cap:.1f}' rx='3' fill='#ffffff' opacity='.08'/>"]
     last = len(t) - 1
     for k, a in enumerate(t):
         if np.isnan(a):
             continue
-        if abs(a - base) <= sd or hb is None:
-            col = "#8d96a3"
+        z = (a - base) / sd
+        if hb is False:
+            z = -z                                       # up = better for "lower is better" measures
+        zc = max(-cap, min(cap, z))
+        h = max(1.5, abs(zc) / cap * half)
+        inside = abs(a - base) <= sd or hb is None
+        col = "#8d96a3" if inside else (WARN if hb == "both" else (BETTER if ((a > base) == bool(hb)) else WARN))
+        if flare:
+            col = _flare_col(a)
+        y = mid - h if zc >= 0 else mid
+        out.append(f"<rect x='{k * w + w * 0.12:.1f}' y='{y:.1f}' width='{w * 0.76:.1f}' height='{h:.1f}' rx='1.5' fill='{col}'/>")
+        if k == last:
+            out.append(f"<rect x='{k * w + w * 0.12 - 1.5:.1f}' y='{y - 1.5:.1f}' width='{w * 0.76 + 3:.1f}' height='{h + 3:.1f}' rx='2.5' fill='none' stroke='#e6edf3' stroke-width='1.3'/>")
+    out.append(f"<line x1='0' x2='{W:.0f}' y1='{mid}' y2='{mid}' stroke='#e6edf3' stroke-opacity='.55' stroke-width='1' vector-effect='non-scaling-stroke'/></svg>")
+    return "".join(out)
+
+
+def _spark_dots(series, color, hb):
+    flare = hb == "flare"
+    if flare:
+        hb = False
+    """Style C: each of the last 14 days as a dot on a shaded band of your usual range. Usual days are light grey,
+    unusual days are coloured (blue better, orange worse); today is the large dot."""
+    d = _spark_data(series, (0.75, 0.75) if flare else None)       # flare score: the shaded zone is "below the flare-day line (2)"
+    if d is None:
+        return ""
+    t, base, sd = d
+    v = t[~np.isnan(t)]
+    lo = min(v.min(), base - sd) - 0.4 * sd
+    hi = max(v.max(), base + sd) + 0.4 * sd
+    r = (hi - lo) or 1.0
+    H = 64.0
+    Y = lambda a: H - 6 - (a - lo) / r * (H - 12)
+    W = 320.0
+    w = W / len(t)
+    pts = [(k * w + w / 2, Y(a)) for k, a in enumerate(t) if not np.isnan(a)]
+    out = [f"<svg viewBox='0 0 {W:.0f} {H:.0f}' class='spark spd'><title>Last 14 days. The shaded band is your usual range. Blue dots are better than usual, orange worse (for HRV and sleep, far from usual either way is orange). The large dot is today.</title>"
+           f"<rect x='0' y='{Y(base + sd):.1f}' width='{W:.0f}' height='{max(Y(base - sd) - Y(base + sd), 2):.1f}' rx='4' fill='#ffffff' opacity='.08'/>"]
+    last = len(t) - 1
+    for k, a in enumerate(t):
+        if np.isnan(a):
+            continue
+        if flare:
+            col = _flare_col(a)
+        elif abs(a - base) <= sd or hb is None:
+            col = "#c3cad3"
+        elif hb == "both":      # near your usual is the healthy place: far from it either way is orange
+            col = WARN
         else:
             col = BETTER if ((a > base) == bool(hb)) else WARN
-        out.append(f"<circle cx='{k * w + w / 2:.1f}' cy='{Y(a):.1f}' r='{4.6 if k == last else 3.6}' fill='{col}'/>")
-        if k == last:
-            out.append(f"<circle cx='{k * w + w / 2:.1f}' cy='{Y(a):.1f}' r='7.5' fill='none' stroke='#e6edf3' stroke-width='1.4'/>")
+        out.append(f"<circle cx='{k * w + w / 2:.1f}' cy='{Y(a):.1f}' r='{6.5 if k == last else 5.0}' " + (f"fill='none' stroke='{col}' stroke-width='2.6'" if k == last else f"fill='{col}'") + "/>")
     return "".join(out) + "</svg>"
 
 
 def spark(series, color, hb=None):
     """Both graph styles are drawn; a Settings choice (saved in the browser) shows one: C (dots on your usual band) or A (bars)."""
-    a, c = _spark_bars(series, color), _spark_dots(series, color, hb)
+    a, c = _spark_bars(series, color, hb), _spark_dots(series, color, hb)
     if not a:
         return ""
-    return f"<span class='spA'>{a}</span><span class='spC'>{c}</span>"
+    return (f"<span class='spA'>{a}</span><span class='spC'>{c}</span>"
+            f"<div class='spc'><span>14 days ago</span><span>{'shaded = no flare day' if hb == 'flare' else 'shaded = your usual'}</span><span>today</span></div>")
 
 
 HRV_TIP = ("Tip: take your HRV with the Visible app first thing after waking, before you move around much or take medicine, "
            "with a warm, dry finger on the camera. The same routine every day makes readings comparable.")
 
 
-ALERT_LEVELS = {WATCH: (1, "\U0001F440", "WATCH", 3), WARN: (2, "\u26A0\uFE0F", "HIGH", 4), ALERT: (3, "\U0001F6D1", "ALERT", 5)}
+ALERT_LEVELS = {WATCH: (1, "\U0001F514", "CAUTION", 3), WARN: (2, "\u26A0\uFE0F", "HIGH", 4), ALERT: (3, "\U0001F6D1", "ALERT", 5)}
 
 
-def card(title, value, unit, sub, color, sp="", hint="", tip=""):
+# Clicking a Today card opens the tab that shows that signal in detail.
+CARD_TABS = [("Flare status", "timeline"), ("Pace points", "pace"), ("Sleep score", "sleep"), ("Last sleep", "sleep"),
+             ("HRV drop", "timeline"), ("Resting heart rate", "timeline"), ("Overnight HRV", "timeline"), ("HRV", "timeline"), ("Stability", "timeline"),
+             ("Strain", "timeline"), ("Stress", "timeline"), ("Cycle", "cycle"), ("Period", "cycle"), ("Daytime", "sleep"),
+             ("Symptom", "timeline"), ("Pressure", "timeline")]
+
+
+def card(title, value, unit, sub, color, sp="", hint="", tip="", badge=None):
     """Summary card. Short text stays on the card; explanations (tip and hint) appear when you hover, marked by an info symbol."""
     unit_html = f"<span class='unit'>{unit}</span>" if unit else ""
     tt = " ".join(x for x in (tip, hint) if x)
     tt_attr = f" title=\"{_esc(tt, quote=True)}\"" if tt else ""
     icon = "<span class='ci'>&#9432;</span>" if tt else ""
-    small = " style=\"font-size:19px;line-height:1.25\"" if len(str(value)) > 10 else ""
-    lv = ALERT_LEVELS.get(color)
+    lv = ((badge[0], badge[1], badge[2], 5) if badge else ALERT_LEVELS.get(color))
+    small = (("font-size:19px;line-height:1.25;" if len(str(value)) > 10 else "") + (f"color:{color};" if lv else ""))
+    small = f" style=\"{small}\"" if small else ""
     lvl_attr = f" data-lv='{lv[0]}'" if lv else ""
+    go = next((t for k, t in CARD_TABS if str(title).startswith(k)), None)
+    go_attr = f" data-go='{go}' tabindex='0' role='link'" if go else ""
     if lv:
         title = f"<span class='lve'>{lv[1]} </span>{title}<span class='lvt'>{lv[2]}</span>"
-    return (f"<div class='card'{lvl_attr}{tt_attr} style='border-top:{lv[3] if lv else 3}px solid {color}'>{icon}<div class='ct'>{title}</div>"
-            f"<div class='cv'{small}>{value}{unit_html}</div><div class='cs'>{sub}</div>{sp}</div>")
+    return (f"<div class='card{'' if sp else ' nosp'}'{lvl_attr}{go_attr}{tt_attr} style='border-left:{lv[3] if lv else 4}px solid {color}'>"
+            f"<div class='ct'>{title}{icon}</div>"
+            f"<div class='cv'{small}>{value}{unit_html}</div><div class='cs'>{sub}</div>" + (f"<div class='csp'>{sp}</div>" if sp else "") + "</div>")
 
 
-CARD_GROUPS = [("Right now", ("Flare status", "Pace points", "Sleep score", "Last sleep")),
+CARD_GROUPS = [("Right now", ("Flare status", "HRV drop", "Pace points", "Sleep score", "Last sleep")),
                ("Body", ("Resting heart rate", "Overnight HRV", "HRV", "Stability", "Strain today", "Stress")),
                ("Cycle and other signals", ("Cycle phase", "Cycle flare", "Period", None))]
-WIDE_CARDS = ("Flare status", "Sleep score")
+WIDE_CARDS = ()          # every card is the same size now
 
 
 def group_cards(cards):
@@ -2160,14 +2484,64 @@ def group_cards(cards):
             name = "Other signals"
         html = []
         for c in picked:
-            if title(c).startswith(WIDE_CARDS):
+            if WIDE_CARDS and title(c).startswith(WIDE_CARDS):
                 c = c.replace("<div class='card'", "<div class='card wide'", 1)
             html.append(c)
         out.append(f"<div class='tg'><div class='tgh'><h3>{name}</h3><i></i></div><div class='cards'>{''.join(html)}</div></div>")
     return "".join(out)
 
 
+HERO_BADGES = []     # filled by build_cards_and_story: game-style badges for the top banner (the matching sentences are not repeated as text)
+
+_BADGE_ICONS = {
+    "heart": ["01100110", "11111111", "11111111", "11111111", "01111110", "00111100", "00011000", "00000000"],
+    "pulse": ["00010000", "00010000", "00111000", "00101000", "11101001", "00000101", "00000101", "00000010"],
+    "moon": ["00111000", "01100000", "11000000", "11000000", "11000000", "01100010", "00111100", "00000000"],
+    "battery": ["00111100", "01111110", "01000010", "01000010", "01000010", "01000010", "01111110", "00000000"],
+    "zzz": ["11111100", "00001000", "00010000", "00100000", "01000000", "11111100", "00000000", "00000000"],
+    "cloud": ["00000000", "00111000", "01111100", "11111110", "11111111", "11111111", "01111110", "00000000"],
+    "clock": ["00111100", "01000010", "10010001", "10010001", "10011001", "10000001", "01000010", "00111100"],
+    "flame": ["00001000", "00011000", "01011100", "01111100", "11111110", "11111111", "11111111", "01111110"],
+    "shield": ["111111111111", "100000000001", "100000000001", "100000001001", "100100010001", "100010100001", "100001000001", "010000000010", "001000000100", "000100001000", "000011110000", "000001100000"],
+    "drop": ["00011000", "00011000", "00111100", "01111110", "11111111", "11111111", "01111110", "00111100"],
+    "wave": ["00000000", "01100110", "10011001", "00000000", "01100110", "10011001", "00000000", "00000000"],
+    "cross": ["00111100", "00111100", "11111111", "11111111", "11111111", "11111111", "00111100", "00111100"],
+    "cal": ["10100101", "11111111", "10000001", "10110101", "10000001", "10101101", "10000001", "11111111"],
+    "bolt": ["00001100", "00011000", "00110000", "01111110", "00001100", "00011000", "00110000", "00100000"],
+}
+_BADGE_ARROWS = {"up": ["0001000", "0011100", "0111110", "1111111", "0011100", "0011100", "0011100"],
+                 "down": ["0011100", "0011100", "0011100", "1111111", "0111110", "0011100", "0001000"],
+                 "flat": ["0000000", "0000000", "1111111", "0000000", "1111111", "0000000", "0000000"]}
+
+
+_BADGE_MARKS = {   # wide corner marks that stand in for the arrow: tired (ZZ) and feeling best (++)
+    "zz": (["00000000000", "11111011111", "00010000010", "00100000100", "01000001000", "11111011111", "00000000000"], "#BFC8FF"),
+    "down2": (["11000110", "01101100", "00111000", "00000000", "11000110", "01101100", "00111000"], "#E0563C"),
+    "egg": (["0000000000010000", "0000000000011000", "0000000000011000", "0000000000011000", "0001111110011110", "0011111111111111", "0111111111111111", "0111111111111110", "0111111111111000", "1111111111111000", "1111111111110000", "0111110000110000", "0011111000001000"], "#F5E9A0"),   # a rabbit in profile: ovulation and peak fertility
+    "plus": (["00000000000", "00100000100", "00100000100", "11111011111", "00100000100", "00100000100", "00000000000"], "#5FD3A8"),
+}
+
+
+def _pixels(bits, cls):
+    n = len(bits[0])
+    rects = "".join(f"<rect x='{i}' y='{j}' width='1' height='1'/>" for j, row in enumerate(bits) for i, ch in enumerate(row) if ch == "1")
+    return f"<svg class='{cls}' viewBox='0 0 {n} {len(bits)}' shape-rendering='crispEdges' fill='currentColor'>{rects}</svg>"
+
+
+def badge_html(b):
+    """One videogame-style badge: a framed pixel icon with an arrow in its corner, then a short label, value and plain-words line."""
+    return (f"<li class='bdg' style='--bc:{b['tone']}'><span class='bdg-slot'>{_pixels(_BADGE_ICONS[b['icon']], 'bdg-ic')}"
+            + (f"<span class='bdg-ar' style='--bc:{_BADGE_MARKS[b['mark']][1]};color:{_BADGE_MARKS[b['mark']][1]}'>{_pixels(_BADGE_MARKS[b['mark']][0], 'bdg-arw bdg-wide' + (' bdg-big' if b['mark'] == 'egg' else ''))}</span></span>"
+               if b.get("mark") else "</span>" if b["dir"] == "flat" else f"<span class='bdg-ar'>{_pixels(_BADGE_ARROWS[b['dir']], 'bdg-arw')}</span></span>") +
+            f"<span class='bdg-t'>{_esc(b['label'])}</span><span class='bdg-v'>{_esc(b['value'])}</span><span class='bdg-d'>{_esc(b['desc'])}</span></li>")
+
+
+def _add_badge(icon, label, value, desc, direction, tone, note, mark=None):
+    HERO_BADGES.append({"icon": icon, "label": label, "value": value, "desc": desc, "dir": direction, "tone": tone, "note": note, "mark": mark})
+
+
 def build_cards_and_story(f):
+    HERO_BADGES.clear()
     last = f.index[-1]
     strain, _ = latest(f, "strain", 1)
     label, zc = zone(strain)
@@ -2177,25 +2551,47 @@ def build_cards_and_story(f):
     s_txt = "no data" if pd.isna(strain) else f"{strain:+.1f}"
     why = str(f["strain_why"].iloc[-1]) if pd.notna(f["strain_why"].iloc[-1]) else ""
     if bool(f["strain_flare_held"].iloc[-1]):
-        why = (why + "; " if why else "") + "flare signals are showing"
+        why = (why + "; " if why else "") + "flare signs are showing (tracked separately from strain)"
     sub = label + (f"<br><span style='color:var(--muted)'>{_esc(why)}</span>" if why else "")
-    cards.append(card("Strain today", s_txt, "", sub, zc, spark(f["strain"], zc, False),
-                      tip="How hard your body is working compared with your own usual (the previous 60 days). It starts from the signal that looks most off today (resting heart rate, HRV or stress), so one normal reading can't hide a bad one. 0 is your usual, and it never goes below 0. While flare signals are showing it is held up, so a low reading is never a sign you can do more. Orange starts at 1.5."))
+    cards.append(card("Strain today", s_txt, "" if s_txt == "no data" else "SD", sub, zc, spark(f["strain"], zc, False),
+                      tip="How hard your body is working compared with your own usual (the previous 60 days). It starts from the signal that looks most off today (resting heart rate, HRV or stress), so one normal reading can't hide a bad one. 0 is your usual, and it never goes below 0. It comes from your body signals only; the flare status is shown separately. Orange starts at 1.5."))
+    if not pd.isna(strain):
+        _eff = ""
+        if "imin" in f and not pd.isna(f["imin"].iloc[-1]):
+            _tv, _pv = float(f["imin"].iloc[-1]), f["imin"].iloc[:-1].dropna()
+            _us, _hv = (float(_pv.median()), float(_pv.quantile(0.75))) if len(_pv) >= 7 else (np.nan, np.nan)
+            _w = ("heavy" if not pd.isna(_hv) and _hv > 0 and _tv > _hv else "usual" if not pd.isna(_us) and _us > 0 and _tv >= 0.5 * _us
+                  else "none so far" if _tv == 0 else "light")
+            _eff = f". Activity effort {_w} ({_tv:.0f} min)"
+        _add_badge("bolt", "Strain", f"{strain:+.1f} SD", label.lower() + _eff, "up" if strain >= 0.5 else "down" if strain <= -0.5 else "flat", zc,
+                   f"Strain is {strain:+.1f} SD, which is {label.lower()}.")
     fl = f["flare_status"].iloc[-1]
     flc = {"active": ALERT, "watch": WARN, "clear": BETTER}.get(fl, MUTED)
     watch_only = f["vis_stab"].iloc[-FLARE_WINDOW:].isna().all() and f["vis_hrv"].iloc[-FLARE_WINDOW:].isna().all() and f.attrs.get("hrv_src") != "garmin"
     why = ", ".join(dict.fromkeys(w for row in f["flare_why"].iloc[-FLARE_WINDOW:] for w in row.split(", ") if w))
+    limited = bool(f["flare_limited"].iloc[-1]) and fl == "unknown"
+    if limited:
+        fl, flc = "watch", WARN
     flsub = {"active": f"flare days on 2 of the last {FLARE_WINDOW} days", "watch": f"a flare day in the last {FLARE_WINDOW} days",
              "clear": "no flare pattern right now",
              "unknown": "needs your Visible export or your answer"}.get(fl, "not enough data")
+    if limited:
+        flsub += " | limited data: no recent HRV reading"
+    _lvh = f["vis_hrv"].last_valid_index()
+    if f.attrs.get("hrv_src") == "visible" and _lvh is not None and (last - _lvh).days > 2 and fl != "unknown":
+        flsub += f" | HRV reading is {(last - _lvh).days} days old"
     said = "you reported a flare" in f["flare_why"].iloc[-1]
     if fl == "active" and said:
         flsub, why = "you told the app you are in a flare", ""
     fl_tip = ("A day counts as a flare day with 2 or more signals: low HRV, high resting HR, low stability, a crash, a nap, high symptoms, or you saying you are in a flare (3 points). "
               "Active = flare days on 2 of the last 4 days." + (f" Signals right now: {why}." if why and fl in ("active", "watch") else "")
-              + (" Your watch has no HRV, so it can't see flares on its own: add your Visible export or answer the daily flare question." if fl == "unknown" else ""))
-    cards.append(card("Flare status", {"active": "Active", "watch": "Possible flare symptoms", "clear": "Clear", "unknown": "Not enough data"}.get(fl, "No data"), "",
-                      flsub, flc, spark(f["flare_score"], flc, False), tip=fl_tip))
+              + (" Your watch has no HRV, so it can't see flares on its own: add your Visible export or answer the daily flare question." if fl == "unknown" else "")
+              + (" These signals come from limited data (no recent HRV reading, Visible export or answer from you), so treat them as a hint." if limited else ""))
+    cards.append(card("Flare status", {"active": "Active flare", "watch": "Flare signs", "clear": "Clear", "unknown": "Not enough data"}.get(fl, "No data"), "",
+                      flsub, flc, spark(f["flare_score"], flc, "flare"), tip=fl_tip))
+    _add_badge("flame", "Flare", {"active": "Active", "watch": "Signs", "clear": "Clear", "unknown": "No data"}.get(fl, "No data"),
+               {"active": "likely in a flare", "watch": "flare signs showing", "clear": "no flare pattern", "unknown": "not enough data"}.get(fl, "not enough data"),
+               "up" if fl in ("active", "watch") else "flat", flc, "")
     st, sd_ = latest(f, "stability", 1)
     if not pd.isna(st):
         sc_ = TYPICAL if st >= 4 else WATCH if st == 3 else WARN if st == 2 else ALERT
@@ -2206,6 +2602,7 @@ def build_cards_and_story(f):
             sc_, sub = MUTED, "watch-only guess"
             st_tip = "A rough guess from watch data only, so it can miss flares. Import your Visible export for the real score."
         cards.append(card("Stability (1 to 5)", f"{st:.0f}", "/5", sub, sc_, spark(f["stability"], sc_, True), tip=st_tip))
+        _add_badge("shield", "Stability", f"{st:.0f} / 5", sub, "flat" if st >= 4 else "down", sc_, "")
 
     v, d = latest(f, "rhr", 1)
     vv = f["vis_rhr"].iloc[-2:].dropna()
@@ -2229,7 +2626,11 @@ def build_cards_and_story(f):
                + ("" if pd.isna(diff) else f" The big number is {abs(diff):.0f} bpm {'above' if diff > 0 else 'below'} your usual ({base:.0f})."))
         cards.append(card("Resting heart rate" + ("" if not pd.isna(v) else " (Visible)"), f"{main:.0f}", "bpm", sub, c, spark(f["rhr"], c, False), tip=tip))
         if not pd.isna(diff):
-            notes.append(f"Resting heart rate is {main:.0f} bpm, {abs(diff):.0f} {'above' if diff > 0 else 'below'} your usual {base:.0f}.")
+            note_ = f"Resting heart rate is {main:.0f} bpm, {abs(diff):.0f} {'above' if diff > 0 else 'below'} your usual {base:.0f}."
+            notes.append(note_)
+            _z = f.loc[dd, "rhr_z"]
+            _add_badge("heart", "Resting HR", f"{main:.0f} bpm", ("right at usual" if round(abs(diff)) == 0 else f"{abs(diff):.0f} {'above' if diff > 0 else 'below'} usual"),
+                       "flat" if round(abs(diff)) == 0 else ("up" if diff > 0 else "down"), zone(_z)[1] if not pd.isna(_z) else MUTED, note_)
 
     v, d = latest(f, "hrv", 2)
     if not pd.isna(v):
@@ -2239,24 +2640,55 @@ def build_cards_and_story(f):
         u = "pts" if est_ else "ms"
         if f.attrs.get("hrv_src") == "visible" and d != last:
             notes.append(f"Your latest Visible HRV reading is from {d:%b %d}.")
-        c = zone(-f.loc[d, "hrv_z"])[1] if not pd.isna(f.loc[d, "hrv_z"]) else MUTED
+        c = zone(abs(f.loc[d, "hrv_z"]))[1] if not pd.isna(f.loc[d, "hrv_z"]) else MUTED     # far from your usual either way is worth noticing
         filled = bool(f.loc[d, "hrv_filled"]) if "hrv_filled" in f else False
         sub = "no baseline yet" if pd.isna(diff) else f"{abs(diff):.0f} {u} {'above' if diff > 0 else 'below'} usual ({base:.0f})"
         if filled:
             sub = "estimated from overnight data | " + sub
-        cards.append(card("HRV estimate" if est_ else "Overnight HRV" if not filled else "HRV (estimated)", ("~" if filled else "") + f"{v:.0f}", u, sub, c, spark(f["hrv"], c, True), hint=HRV_TIP,
+        cards.append(card("HRV estimate" if est_ else "Overnight HRV" if not filled else "HRV (estimated)", ("~" if filled else "") + f"{v:.0f}", u, sub, c, spark(f["hrv"], c, "both"), hint=HRV_TIP,
                           tip=("A relative index (50 = your typical night), built from overnight stress and heart rate because the watch has no HRV." if est_ else
                                "No Visible reading for this day, so this is estimated from your overnight watch data and scaled to your own Visible readings. Take a Visible reading when you can for the real number." if filled else "")))
-        if not pd.isna(diff) and abs(diff) >= 0.5 * f.loc[d, "hrv_sd"]:
-            notes.append(f"{'HRV estimate' if est_ else 'Overnight HRV'} is {'down' if diff < 0 else 'up'} {abs(diff):.0f} {u} from usual.")
+        if not pd.isna(diff):
+            note_ = f"{'HRV estimate' if est_ else 'Overnight HRV'} is {'down' if diff < 0 else 'up'} {abs(diff):.0f} {u} from usual."
+            notes.append(note_)
+            _add_badge("pulse", "HRV", f"{v:.0f} {u}", f"{abs(diff):.0f} {'below' if diff < 0 else 'above'} usual", ("flat" if round(abs(diff)) == 0 else "down" if diff < 0 else "up"), c, note_)
+
+    _recent = f["hrv_drop"].iloc[-3:].dropna()      # the last 3 days: a drop from yesterday still counts even if today's reading bounced back a little
+    dv, dd = (float(_recent.max()), _recent.idxmax()) if len(_recent) else (np.nan, None)
+    if not pd.isna(dv) and dv >= HRV_DROP_SUDDEN and f.attrs.get("hrv_src") in ("visible", "garmin"):
+        major = dv >= HRV_DROP_MAJOR
+        real = f["hrv"].where(~f["hrv_filled"].astype(bool))
+        prior = real.shift(1).rolling(10, min_periods=2).median().get(dd, np.nan)
+        now_ = real.get(dd, np.nan)
+        ms = f"{now_:.0f} ms, down from about {prior:.0f} ms" if not (pd.isna(now_) or pd.isna(prior)) else "well below your recent readings"
+        cards.append(card("HRV drop", "Major drop" if major else "Sudden drop", "", f"{dd:%b %d}: {ms}", ALERT if major else WARN,
+                          tip="HRV fell sharply compared with your last few readings, measured in how much your own HRV normally varies. A fast fall is one of the strongest early signs that your body is under more strain, even if the number is not yet low.",
+                          badge=(3 if major else 2, "\U0001F4C9", "MAJOR DROP" if major else "SUDDEN DROP")))
+        note_ = f"Your HRV dropped {'sharply' if major else 'noticeably'} on {dd:%b %d}: {ms}."
+        notes.append(note_)
+        _add_badge("pulse", "HRV drop", "Major" if major else "Sudden", "possible flare incoming", "down", ALERT if major else WARN, "")
+
+    lvh = f["vis_hrv"].last_valid_index()
+    if f.attrs.get("hrv_src") == "visible" and lvh is not None and (last - lvh).days > 2:
+        age = (last - lvh).days
+        note_ = f"Your latest Visible HRV reading is {age} days old ({lvh:%b %d}), so a recent drop would not show here."
+        notes.append(note_)
+        _add_badge("clock", "HRV reading", f"{age} days old", f"last was {lvh:%b %d}", "flat", WATCH, note_)
 
     cn = cycle_now(f) if TRACK_PERIOD else None
     if cn:
         cards.append(card("Cycle phase", str(cn["phase"]), "", f"day {cn['day']} of about {cn['L']}", PHASE_COLORS.get(cn["phase"], TYPICAL),
                           tip=f"Next period expected {cn['range'][0]:%b %d} to {cn['range'][1]:%b %d}. A calendar estimate from your logged period starts, not measured hormones. See the Cycle tracker section for the wheel and what each phase usually means."))
+        _nx = cn.get("next")
+        _dn = (_nx - last).days if _nx is not None else (((cn["range"][0] - last).days) if cn.get("range") else None)
+        if _dn is not None:
+            _add_badge("cal", "Next period", ("due now" if _dn <= 0 else f"~{_dn} days" if _dn != 1 else "~1 day"),
+                       f"{cn['phase']}, day {cn['day']} of about {cn['L']}", "flat", PHASE_COLORS.get(str(cn["phase"]), PHASE_COLORS["Menstrual"]), "",
+                       mark={"Luteal": "zz", "Follicular": "plus", "Menstrual": "down2", "Ovulation window": "egg"}.get(str(cn["phase"])))
         ol = cycle_outlook(f, cn)
         if ol and ol[0] in ("elevated", "soon"):
             cards.append(card("Cycle flare heads-up", "Higher risk" if ol[0] == "elevated" else "Coming up", "", "from your history by phase", ol[1], tip=ol[2]))
+            _add_badge("flame", "Cycle risk", "Higher" if ol[0] == "elevated" else "Soon", "from your history by phase", "up", ol[1], "")
             notes.append(ol[2])
     elif f["period"].iloc[-1] == 1:
         cards.append(card("Period", "Today", "", "logged or carried forward from your last entry", PHASE_COLORS["Menstrual"]))
@@ -2266,10 +2698,19 @@ def build_cards_and_story(f):
         sc = f.loc[d, "sleep_score"]
         est = f.loc[d, "sleep_src"] == "est"
         c = BETTER if v >= 7 else WATCH if v >= 6 else WARN
+        long_ = v >= LONG_SLEEP_H
+        if long_:
+            c = WATCH
         sub = f"{f.loc[d, 'bed']} to {f.loc[d, 'wake']}" + ("" if pd.isna(sc) else f" | score {int(sc)}" + (" (est.)" if est else ""))
-        cards.append(card("Last sleep", f"{v:.1f}", "h", sub, c, spark(f["sleep_h"], c, True),
+        if long_:
+            sub = "you've been sleeping more than usual | " + sub
+        cards.append(card("Last sleep", f"{v:.1f}", "h", sub, c, spark(f["sleep_h"], c, "both"),
                           tip=("Estimated from heart rate because Garmin had no sleep record for this night. " if est else "") + "Hours asleep. Garmin's sleep times are not always right: you can correct them in the check-in popup."))
-        notes.append(f"You slept {v:.1f} hours" + ("." if pd.isna(sc) else f" (score {int(sc)})."))
+        note_ = f"You slept {v:.1f} hours" + ("." if pd.isna(sc) else f" (score {int(sc)}).") + (" That is more than usual." if long_ else "")
+        notes.append(note_)
+        _add_badge("moon", "Sleep", f"{v:.1f} h", ("more than usual" if long_ else "less than usual" if v < 6 else "a little short" if v < 7
+                                                    else ("score " + str(int(sc)) if not pd.isna(sc) else "last night")),
+                   "up" if long_ else ("down" if v < 7 else "flat"), c, note_)
     try:
         tbl_ = sleep_score_table(f)
         okv = tbl_["total"].dropna()
@@ -2286,12 +2727,15 @@ def build_cards_and_story(f):
     if not pd.isna(v):
         c = zone(f.loc[d, "stress_z"])[1]
         cards.append(card("Stress", f"{v:.0f}", "/100", "daily average", c, spark(f["stress"], c, False), tip="Garmin's average stress for the day, derived from heartbeat timing. Lower is calmer."))
+        _sz = f.loc[d, "stress_z"]
+        _add_badge("wave", "Stress", f"{v:.0f} / 100", "daily average", "up" if not pd.isna(_sz) and _sz >= 0.5 else "down" if not pd.isna(_sz) and _sz <= -0.5 else "flat", c, "")
 
     v, d = latest(f, "spoons", 1)
     if not pd.isna(v):
         ceil = f.loc[d, "pace_ceiling"]
         ratio = v / ceil if not pd.isna(ceil) and ceil > 0 else np.nan
         c = MUTED if pd.isna(ratio) else BETTER if ratio < 0.8 else WATCH if ratio <= 1.0 else ALERT
+        stale_ = False
         vis_p = f.attrs.get("pace_src") == "visible"
         live = d == last and f.loc[d, "pace_asof"]
         if pd.isna(ratio):
@@ -2301,6 +2745,10 @@ def build_cards_and_story(f):
             left = ceil - v
             unit_ = f" / {ceil:.0f}"
             sub = f"{ratio * 100:.0f}% of ceiling | " + (f"about {left:.0f} left" if left > 0 else f"over by {-left:.0f}, rest")
+            if d != last:      # today has no points yet, so this is an earlier day's total: say so and do not alert on it
+                sub = f"total from {d:%b %d}; today has not started | {ratio * 100:.0f}% of that day's ceiling"
+                c = MUTED
+                stale_ = True
             tip = ("Used so far / today's ceiling. " + ("Visible's own pace points. " if vis_p else "Estimated from time with your heart rate well above resting, counted since you woke"
                    + (f" (as of {f.loc[d, 'pace_asof']}). " if live else ". "))
                    + ("The ceiling is Visible's own limit." if vis_p and not pd.isna(f.loc[d, "vis_pace_limit"]) else
@@ -2309,8 +2757,10 @@ def build_cards_and_story(f):
                 tip += f" Latest value is from {d:%b %d}."
         pbar = "" if pd.isna(ratio) else f"<div class='pbar'><i style='width:{min(ratio, 1.0) * 100:.0f}%;background:{c}'></i></div>"
         cards.append(card("Pace points" + (" (Visible)" if vis_p else ""), f"{v:.1f}", unit_, sub, c, pbar or spark(f["spoons"], c), tip=tip))
-        if not pd.isna(ratio) and ratio > 1.0:
-            notes.append(f"You have used {ratio * 100:.0f}% of today's pace-point ceiling, so resting is reasonable.")
+        if not pd.isna(ratio) and ratio > 1.0 and not stale_:
+            note_ = f"You have used {ratio * 100:.0f}% of today's pace-point ceiling, so resting is reasonable."
+            notes.append(note_)
+            _add_badge("battery", "Pace", f"{ratio * 100:.0f}%", "of today's ceiling used, rest is reasonable", "up", c, note_)
 
     v, d = latest(f, "nap_logged", 1)
     if not pd.isna(v) and f["nap_min"].isna().all():
@@ -2318,18 +2768,22 @@ def build_cards_and_story(f):
                           spark(f["nap_logged"], WARN)))
         if v == 1:
             notes.append("You logged a daytime nap.")
+            _add_badge("zzz", "Nap", "Logged", "a daytime nap", "flat", WATCH, "You logged a daytime nap.")
     v, d = latest(f, "nap_min", 1)
     if not pd.isna(v):
         first = f.loc[d, "nap_first"]
         cards.append(card("Daytime rest", f"{v:.0f}", "min", f"possible nap from about {first}" if v > 0 and first else ("nap reported by Garmin" if v > 0 else "no nap detected"),
                           WARN if v >= NAP_MIN_MINUTES else BETTER, spark(f["nap_min"], WARN)))
         if v >= NAP_MIN_MINUTES:
-            notes.append(f"Your heart rate looked like a nap of about {v:.0f} minutes today.")
+            note_ = f"Your heart rate looked like a nap of about {v:.0f} minutes today."
+            notes.append(note_)
+            _add_badge("zzz", "Rest", f"{v:.0f} min", "looked like a daytime nap", "flat", WATCH, note_)
     v, d = latest(f, "symptoms", 7)
     if not pd.isna(v):
         c = BETTER if v <= 3 else WATCH if v <= 6 else ALERT
         cards.append(card("Symptom burden", f"{v:.1f}", "/10", f"logged {d:%b %d}",
                           c, spark(f["symptoms"], c, False), tip=(f.loc[d, "tip"] or "")))
+        _add_badge("cross", "Symptoms", f"{v:.1f} / 10", f"logged {d:%b %d}", "up" if v > 3 else "flat", c, "")
 
     v, d = latest(f, "p_change", 1)
     if not pd.isna(v):
@@ -2337,7 +2791,9 @@ def build_cards_and_story(f):
         cards.append(card("Pressure change", f"{v:+.1f}", "hPa", f"{f.loc[d, 'p_mean']:.0f} hPa today", c, spark(f["p_change"], c),
                           tip="Change from yesterday. Drops of 3 hPa or more are flagged because some people with POTS are sensitive to them."))
         if v < -2:
-            notes.append(f"Barometric pressure fell {abs(v):.1f} hPa since yesterday, which some people with POTS notice.")
+            note_ = f"Barometric pressure fell {abs(v):.1f} hPa since yesterday, which some people with POTS notice."
+            notes.append(note_)
+            _add_badge("cloud", "Pressure", f"{v:+.1f} hPa", "fell since yesterday", "down", WATCH, note_)
 
     if not notes:
         notes = ["Not enough recent data yet to compare with your baseline."]
@@ -2353,7 +2809,10 @@ def build_cards_and_story(f):
         headline, zc = "Your data points to an active flare. Resting is reasonable.", ALERT
         notes.insert(0, f"Flare signals: {why}." if why else f"Several flare signals have shown up over the last {FLARE_WINDOW} days.")
     elif fl == "watch":
-        notes.insert(0, f"Possible flare symptoms: {why}." if why else f"There was a flare day in the last {FLARE_WINDOW} days.")
+        if zc not in (WARN, ALERT):
+            zc = WARN                                       # a flare day in the last few days is at least orange, whatever strain says
+        headline = "Flare signs are showing. Go easy today."
+        notes.insert(0, f"Flare signals: {why}." if why else f"There was a flare day in the last {FLARE_WINDOW} days.")
     return headline, zc, " ".join(notes), group_cards(cards)
 
 
@@ -2383,8 +2842,8 @@ def signal_card(f, zcol, title, what, lit, color):
     if not shown:
         rows = (f"<div class='msg'>You have {n_low} {what} day{'s' if n_low != 1 else ''} in this window. To compare them with your flares, the app needs at least 4 such days and 8 other days "
                 "that have a Visible stability score or a flare answer. Keep importing your Visible export and answering the daily flare question, and the results will appear here.</div>")
-    return (f"<div class='card' style='border-top:3px solid {color};grid-column:1/-1'><div class='ct'><b style='color:var(--text);font-size:14px'>{title}</b> "
-            f"({n_low} days at or below {FLARE_HRV_Z:+.0f} SD of your usual)</div>{rows}<div class='lit'><b>Background</b>{lit}</div></div>")
+    return (f"<div class='card pc' style='border-top:3px solid {color};grid-column:1/-1'><div class='ct'><b style='color:var(--text);font-size:14px'>{title}</b> "
+            f"({n_low} days at or below {FLARE_HRV_Z:+.0f} SD of your usual)</div>{rows}<details class='lit'><summary>Why this matters</summary>{hl(lit)}</details></div>")
 
 
 AUTOIMMUNE_LINK = ("Why this applies across your conditions: the signal here is the inflammation-to-autonomic link, which autoimmune conditions share. In lupus, lower HRV went with higher "
@@ -2445,64 +2904,238 @@ def period_flare_card(f):
                 + f"</div>{lines}")
     lit = (" Many people with POTS, lupus and other autoimmune conditions report flares and symptoms that peak around menstruation. In POTS, lightheadedness was worst during menstruation (Peggs 2012), "
            "and resting heart rate and HRV shift with the cycle in wearable data (WHOOP; Schmalenberger 2020). This card checks your own history so you can see how consistent it is for you.")
-    return (f"<div class='card' style='border-top:3px solid {color};grid-column:1/-1'><div class='ct'><b style='color:var(--text);font-size:14px'>Period start and flares</b> "
-            f"(2 days before to 3 days after each period starts)</div>{body}<div class='lit'><b>Background</b>{lit}</div></div>")
+    return (f"<div class='card pc' style='border-top:3px solid {color};grid-column:1/-1'><div class='ct'><b style='color:var(--text);font-size:14px'>Period start and flares</b> "
+            f"(2 days before to 3 days after each period starts)</div>{body}<details class='lit'><summary>Why this matters</summary>{hl(lit)}</details></div>")
+
+
+RECOVER_DAYS = 2             # consecutive "back to normal" days before an episode counts as recovered
+
+
+def _recovery_ok(f):
+    """True on days your own signals look back to baseline, False when they clearly do not, NaN when there is nothing to judge from.
+    Uses 3-day averages so one noisy day does not reset recovery (HRV-guided training uses rolling averages against a personal normal range of about 0.75 SD).
+    Back to baseline = no flare day, 3-day HRV not below 0.75 SD under usual, 3-day resting HR not 0.75 SD over usual, 3-day stability 3 or better."""
+    sm = lambda s_: s_.rolling(3, min_periods=1).mean()
+    hz, rz, st = sm(f["hrv_z"]), sm(f["rhr_z"]), sm(f["stability"])
+    bad = (f["flare_day"].fillna(False) | (hz <= -0.75).fillna(False) | (rz >= 0.75).fillna(False) | (st < 3).fillna(False))
+    known = f["hrv_z"].notna() | f["stability"].notna() | f["flare_day"].notna()
+    ok = pd.Series(np.where(bad, 0.0, 1.0), index=f.index)
+    return ok.where(known)
+
+
+def _recovery_days(ok, start, stop=None):
+    """Days from `start` until RECOVER_DAYS good days in a row (unknown days are skipped). Returns (days, date) or (None, None) if not yet."""
+    run, first = 0, None
+    for k in range(start, len(ok) if stop is None else min(stop, len(ok))):
+        v = ok.iloc[k]
+        if pd.isna(v):
+            continue
+        if v == 1.0:
+            run += 1
+            first = first or ok.index[k]
+            if run >= RECOVER_DAYS:
+                return (ok.index.get_loc(first) - start), first
+        else:
+            run, first = 0, None
+    return None, None
+
+
+def recovery_episodes(f):
+    """Flare episodes (flare days no more than 2 days apart) with the exertion before them and how long it took to get back to baseline."""
+    day = f["flare_day"].fillna(False).to_numpy()
+    n = len(f)
+    eps, k = [], 0
+    while k < n:
+        if not day[k]:
+            k += 1
+            continue
+        s = e = k
+        j = k + 1
+        while j < n and j <= e + 3:          # gap of up to 2 quiet days stays in the same episode
+            if day[j]:
+                e = j
+            j += 1
+        eps.append((s, e))
+        k = e + 1
+    ok = _recovery_ok(f)
+    merged = []                              # flares at most 4 quiet days apart with no real recovery between them count as one flare
+    for ep in eps:
+        if merged and ep[0] - merged[-1][1] <= 5 and _recovery_days(ok, merged[-1][1] + 1, ep[0])[0] is None:
+            merged[-1] = (merged[-1][0], ep[1])
+        else:
+            merged.append(ep)
+    eps = merged
+    imin = f["imin"] if "imin" in f else pd.Series(np.nan, index=f.index)
+    heavy = float(imin.dropna().quantile(0.75)) if imin.notna().sum() >= 7 and imin.dropna().quantile(0.75) > 0 else np.nan
+    out = []
+    for i, (s, e) in enumerate(eps):
+        nxt = eps[i + 1][0] if i + 1 < len(eps) else None
+        before = f.iloc[max(0, s - 3):s]
+        trig = []
+        if (before["pace_over"].fillna(0) > 0).any():
+            trig.append("over your pace ceiling")
+        if "steps_z" in before and (before["steps_z"] >= 1.5).any():
+            trig.append("a big step day")
+        if not pd.isna(heavy) and (imin.iloc[max(0, s - 3):s] > heavy).any():
+            trig.append("heavy activity minutes")
+        pc = f["p_change"] if "p_change" in f else pd.Series(np.nan, index=f.index)
+        if (pc.iloc[max(0, s - 3):s + 1] < PRESSURE_DROP_HPA).any():
+            trig.append("a pressure drop")
+        d, when = _recovery_days(ok, e + 1, nxt)
+        stop_ = (e + 1 + d + 1) if d is not None else (nxt if nxt is not None else n)
+        pdrop = [f.index[q] for q in range(e + 1, min(stop_, n)) if pc.iloc[q] < PRESSURE_DROP_HPA]
+        out.append({"pdrop": pdrop, "start": f.index[s], "end": f.index[e], "len": e - s + 1, "trig": trig, "days": d, "back": when,
+                    "open": d is None and nxt is None, "relapse": d is None and nxt is not None, "span": (e - s + 1) + (d if d is not None else 0)})
+    return out
+
+
+def build_recovery_html(f):
+    try:
+        eps = recovery_episodes(f)
+    except Exception as ex:
+        log(f"Could not build the recovery section: {ex}")
+        return ""
+    head = ("<h2>Recovery after a flare</h2><p class='sub'>How many days it took to recover after each flare, and what came before it. "
+            "Recovered means two days in a row with no flare day and your 3-day averages back in your normal range: HRV not clearly low, resting heart rate not high, stability 3 or better. Averages are used so one noisy day does not undo your recovery.</p>")
+    if not eps:
+        return head + "<div class='panel muted'>No flare days found in this window yet, so there is nothing to time.</div>"
+    done = [e for e in eps if e["days"] is not None]
+    rows = ""
+    for e in eps[-8:][::-1]:
+        when = f"{e['start']:%b %d}" + ("" if e["start"] == e["end"] else f" to {e['end']:%b %d}")
+        rec = ("Still recovering" if e["open"] else "Flared again before recovering" if e["relapse"]
+               else f"{e['days'] + 1} day{'s' if e['days'] + 1 != 1 else ''}" + (f" <span class='muted' style='font-weight:400'>(recovered by {e['back']:%b %d})</span>" if e.get("back") is not None else ""))
+        col = ALERT if e["open"] else WARN if e["relapse"] else (WARN if e["days"] >= 4 else TYPICAL)
+        rows += (f"<tr><td>{when}</td><td>{e['len']} day{'s' if e['len'] != 1 else ''}</td><td>{', '.join(e['trig']) or '<span class=muted>nothing standing out</span>'}</td>"
+                 f"<td>{', '.join(f'{d:%b %d}' for d in e['pdrop']) or '<span class=muted>none</span>'}</td>"
+                 f"<td style='color:{col};font-weight:600'>{rec}</td></tr>")
+    summ = ""
+    if done:
+        spans = sorted(e["span"] for e in done)
+        med = spans[len(spans) // 2]
+        after_ex = [e["days"] + 1 for e in done if e["trig"]]
+        after_no = [e["days"] + 1 for e in done if not e["trig"]]
+        summ = f"<div style='margin-bottom:10px'>Typical flare, from start to recovered: <b>{med} days</b> ({len(done)} flare{'s' if len(done) != 1 else ''} timed)."
+        if after_ex and after_no:
+            summ += (f" After exertion it took about {int(np.median(after_ex))} days to recover, otherwise about {int(np.median(after_no))}.")
+        wp = [e["days"] + 1 for e in done if e["pdrop"]]
+        wn = [e["days"] + 1 for e in done if not e["pdrop"]]
+        if wp and wn:
+            summ += f" Flares with a pressure drop while recovering took about {int(np.median(wp))} days to clear, otherwise about {int(np.median(wn))}."
+        summ += "</div>"
+    else:
+        summ = "<div style='margin-bottom:10px'>None of the flares in this window has fully recovered yet, so there is no typical time to show.</div>"
+    return head + ("<div class='panel' style='overflow-x:auto'>" + summ +
+                   "<table class='tbl'><tr><th>Flare</th><th>Length</th><th>Exertion or pressure drop in the 3 days before</th><th>Pressure drops while recovering</th><th>Time to recover</th></tr>" + rows + "</table>"
+                   "<div class='muted' style='margin-top:6px'>Days with no HRV, stability or flare information are skipped. &ldquo;Time to recover&rdquo; counts the days from the end of the flare. &ldquo;Still recovering&rdquo; means your latest flare has not settled yet or is waiting on more readings. &ldquo;Flared again before recovering&rdquo; means the next flare began before you had two good days.</div></div>")
+
+
+def _plain_label(t):
+    t = t.capitalize()
+    for w in ("hrv", "rhr"):
+        t = re.sub(rf"\b{w}\b", w.upper(), t, flags=re.I)
+    return t
 
 
 def build_insights_html(f):
     cards, thin, notes = compute_insights(f)
     try:
-        hrv_card = hrv_outlier_card(f) + steps_outlier_card(f) + period_flare_card(f)
+        sig = [hrv_outlier_card(f), steps_outlier_card(f), period_flare_card(f)]
     except Exception as ex:
-        hrv_card = ""
+        sig = []
         log(f"Could not build the low-HRV comparison: {ex}")
-    if not cards:
-        return ("<div class='cards' style='grid-template-columns:1fr'>" + hrv_card + "</div><p class='muted'>Not enough days yet. Each comparison needs at least 4 days with the factor (a short night, a day over your ceiling, a pressure drop, a cycle phase) "
-                "and 10 without, with data on the other side. " + (" ".join(notes)) + "</p>")
-    html = "<div class='cards' style='grid-template-columns:repeat(auto-fill,minmax(300px,1fr))'>" + hrv_card
+    sig_html = "".join(x for x in sig if x)
+    CYC = ("Menstrual", "Follicular", "Luteal", "Last 5 days")
+    finds, groups = [], {"life": "", "cycle": ""}
     for c in cards:
-        body = ""
+        rows = ""
         for r in c["rows"][:6]:
             if r["worse"] == 0:
-                col, word = MUTED, "more" if r["diff"] > 0 else "less"
+                col, word = MUTED, "higher" if r["diff"] > 0 else "lower"
             else:
                 bad = (r["diff"] > 0) == (r["worse"] > 0)
                 col, word = (WARN, "worse") if bad else (BETTER, "better")
-            chip = "pattern" if r["verdict"] == "pattern" else "maybe"
-            body += (f"<div style='margin-top:8px'><div style='font-size:13px'><b>{r['label'].capitalize()}</b>: {r['a']} vs {r['b']} on other days "
-                     f"<span style='color:{col}'>({word}, {r['diff']:+.1f}{r['unit']})</span> <span class='chip' style='border-color:{col};color:{col}'>{chip}</span></div></div>")
-        if not body:
-            body = f"<div class='msg'>{c['n']} days with this factor are being tracked. Patterns will show here as more days are logged.</div>"
-        html += (f"<div class='card' style='border-top:3px solid {MUTED}'><div class='ct'><b style='color:var(--text);font-size:14px'>{c['title']}</b> "
-                 f"({c['n']} days)</div>{body}</div>")
-    html += "</div>"
+            conf = {"pattern": "Clear pattern", "maybe": "Maybe"}.get(r["verdict"], "Maybe")
+            lab = _plain_label(r["label"])
+            rows += (f"<tr><td>{lab}</td><td><b>{r['a']}</b></td><td>{r['b']}</td>"
+                     f"<td style='color:{col}'><b>{word}</b> ({r['diff']:+.1f}{r['unit']})</td>"
+                     f"<td><span class='chip' style='border-color:{col};color:{col}'>{conf}</span></td></tr>")
+            if r["verdict"] in ("pattern", "maybe"):
+                finds.append((0 if r["verdict"] == "pattern" else 1, -abs(r["t"]), col,
+                              f"<b>{c['title']}</b>: {lab[0].lower()+lab[1:] if not lab[:3].isupper() else lab} was {word} ({r['a']} vs {r['b']})", r["verdict"]))
+        if rows:
+            body = ("<table class='pt'><tr><th>Measure</th><th>On these days</th><th>Other days</th><th>Difference</th><th>How sure</th></tr>" + rows + "</table>")
+        else:
+            body = f"<div class='msg'>{c['n']} days with this factor are tracked. Results will show here as more days are logged.</div>"
+        card = (f"<div class='card pc' style='border-top:3px solid {MUTED}'><div class='ct'><b style='color:var(--text);font-size:14px'>{c['title']}</b> "
+                f"<span class='muted'>({c['n']} days)</span></div>{body}</div>")
+        groups["cycle" if c["title"].startswith(CYC) else "life"] += card
+    finds.sort(key=lambda x: (x[0], x[1]))
+    if finds:
+        items = "".join(f"<li><span class='chip' style='border-color:{col};color:{col}'>{'Clear' if v=='pattern' else 'Maybe'}</span> {txt}</li>"
+                        for _, _, col, txt, v in finds[:6])
+        summary = f"<div class='card pc' style='border-top:3px solid {BETTER}'><div class='ct'><b style='color:var(--text);font-size:15px'>What your data shows</b></div><ul class='bl'>{items}</ul></div>"
+    else:
+        summary = ("<div class='card pc' style='border-top:3px solid " + MUTED + "'><div class='ct'><b style='color:var(--text);font-size:15px'>What your data shows</b></div>"
+                   "<div class='msg'>Nothing stands out yet. That is normal early on: each comparison needs about 4 days with the factor and 10 without.</div></div>")
+    html = summary
+    if groups["life"]:
+        html += "<h3 class='ph'>Sleep, activity and weather</h3><div class='cards' style='grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))'>" + groups["life"] + "</div>"
+    if groups["cycle"]:
+        html += "<h3 class='ph'>Your cycle</h3><div class='cards' style='grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))'>" + groups["cycle"] + "</div>"
+    if sig_html:
+        html += "<h3 class='ph'>Early warning signs</h3><div class='cards' style='grid-template-columns:1fr'>" + sig_html + "</div>"
     if thin:
         html += f"<p class='muted' style='margin-top:10px'>Too few days to compare yet: {'; '.join(thin)}.</p>"
     for n_ in notes:
         html += f"<p class='muted'>{n_}</p>"
-    html += ("<p class='muted' style='margin-top:8px'>Each card compares the average on days with that factor against all other days (same day, or the next day where it says so). "
-             "<b>Pattern</b> means the difference is large compared with your normal day-to-day swings; <b>maybe</b> is an early hint that firms up as you log more days.</p>")
+    html += ("<p class='muted' style='margin-top:8px'>Each table compares the average on days with that factor against all other days. "
+             "<b>Clear pattern</b> means the difference is large compared with your normal day-to-day swings; <b>maybe</b> is an early hint that firms up as you log more days.</p>")
     return html
+
+
+def pct_color(p):
+    """Flare-share colour, same scale as severity: grey under 20%, blue 20-39, yellow 40-59, orange 60-79, red 80+."""
+    return TYPICAL if p < 20 else BETTER if p < 40 else WATCH if p < 60 else WARN if p < 80 else ALERT
+
+
+def pct_html(p):
+    return f"<b style='color:{pct_color(p)}'>{p:.0f}%</b>"
 
 
 PHASE_COLORS = {"Menstrual": "#CC79A7", "Follicular": "#56B4E9", "Ovulation window": "#F0E442", "Luteal": "#E69F00"}
 PHASE_ORDER = ["Menstrual", "Follicular", "Ovulation window", "Luteal"]
+_STUDY_RE = re.compile(r"\b(?!(?:In|Since|By|On|Until|After|Before|From|During|Over|Between|Of|At|For|To|Early|Late)\b)"
+                      r"([A-Z][A-Za-z\-]+(?: et al\.)? (?:19|20)\d\d(?: review| preprint| abstract)?|WHOOP|PMC\d+|Visible's study of [\d,]+ users)")
+
+
+def hl(text):
+    """Puts a light highlight on study names (for example Peggs 2012) so they stand out in the research text. Bold and a tinted background, not colour alone."""
+    return _STUDY_RE.sub(lambda m: f"<span class='study'>{m.group(1)}</span>", text)
+
+
 PHASE_INFO = {
     "Menstrual": ("Estrogen and progesterone are at their lowest and the uterine lining sheds. Cramps come from prostaglandins, and blood loss can leave some people low on iron.",
-                  "Often the hardest days. In the one POTS study I found (Peggs 2012), lightheadedness was worst during menstruation, in patients and in healthy controls. "
-                  "Wearable data (WHOOP) shows the opposite for the numbers: resting heart rate is lowest and HRV highest around days 2 to 7, so your watch can look fine on a day you feel bad. "
-                  "Histamine: estrogen makes mast cells more reactive, so more histamine can be released around your period (see the histamine note below)."),
+                  "Often the hardest days. Your watch can look fine on a day you feel bad, because resting heart rate tends to be lowest and HRV highest around days 2 to 7. "
+                  "Histamine may also play a part (see the histamine note below).",
+                  "In the one POTS study I found (Peggs 2012), lightheadedness was worst during menstruation, in patients and in healthy controls. "
+                  "Wearable data (WHOOP) shows resting heart rate lowest and HRV highest around days 2 to 7. "
+                  "Estrogen makes mast cells more reactive, so more histamine can be released around your period."),
     "Follicular": ("Estrogen climbs toward ovulation as a follicle matures.",
-                   "Many people feel more energy and a steadier mood. In the same POTS study this was the best phase, with the least lightheadedness. "
-                   "A reasonable time to use more of your pace-point ceiling, as long as today's stability and strain agree."),
+                   "Many people feel more energy and a steadier mood. "
+                   "A reasonable time to use more of your pace-point ceiling, as long as today's stability and strain agree.",
+                   "In the same POTS study (Peggs 2012) this was the best phase, with the least lightheadedness."),
     "Ovulation window": ("A surge of LH triggers the egg's release roughly a day later. Estrogen peaks, then dips. Discharge is often clear and stretchy.",
                          "Some people feel a one-sided lower-belly twinge or ache (mittelschmerz) for hours to a day or two, plus a bump in libido. "
-                         "Counting days can't pinpoint ovulation, and with cycles that vary it can be off by several days, so treat this as a window, not a date."),
+                         "Counting days can't pinpoint ovulation, and with cycles that vary it can be off by several days, so treat this as a window, not a date.",
+                         ""),
     "Luteal": ("Progesterone takes over. Resting body temperature rises a few tenths of a degree, and if there is no pregnancy the hormones fall again before the period.",
-               "Often the weaker, more sluggish phase. In wearable data resting heart rate runs about 2 to 3 bpm higher and HRV about 4 to 5 ms lower than in the follicular phase (WHOOP), "
-               "and in lab studies higher-than-usual progesterone goes with lower HRV (Schmalenberger 2020). Sleep, mood and energy often dip, and PMS-type symptoms peak in the last days before the period. "
-               "Some people with POTS or lupus report feeling worse premenstrually. Histamine is one proposed reason: the enzyme that breaks it down (DAO) is higher in the luteal phase in one study, but estrogen also makes mast cells release more, "
-                "and flushing, itching, headaches, hives or a racing heart before a period are the kind of symptoms people link to it (see the histamine note below). Your own table below shows whether the pattern holds for you."),
+               "Often the weaker, more sluggish phase. Sleep, mood and energy often dip, and PMS-type symptoms peak in the last days before the period. "
+               "Some people with POTS or lupus report feeling worse premenstrually. Your own table below shows whether the pattern holds for you.",
+               "In wearable data (WHOOP) resting heart rate runs about 2 to 3 bpm higher and HRV about 4 to 5 ms lower than in the follicular phase, "
+               "and in lab studies higher-than-usual progesterone goes with lower HRV (Schmalenberger 2020). "
+               "Histamine is one proposed reason: the enzyme that breaks it down (DAO) is higher in the luteal phase in one study, but estrogen also makes mast cells release more, "
+               "and flushing, itching, headaches, hives or a racing heart before a period are the kind of symptoms people link to it (see the histamine note below)."),
 }
 
 
@@ -2639,14 +3272,24 @@ def build_cycle_html(f):
         right = (f"<div><div style='font-size:15px;margin-bottom:8px'><b>{cn['phase']}</b>, day {cn['day']} of about {cn['L']}</div>"
                  f"<div class='muted' style='margin-bottom:4px'>Next period expected: <b style='color:var(--text)'>{rng[0]:%b %d} to {rng[1]:%b %d}</b> (most likely about {cn['next']:%b %d}).</div>"
                  f"<div class='muted' style='margin-bottom:4px'>Ovulation, {ov_note}: around <b style='color:var(--text)'>{ovd:%b %d}</b>. Fertile window about {fert} (pale outer arc).</div>"
-                 + (f"<div style='margin-top:10px;padding:10px 12px;border-left:4px solid {ol[1]};background:#1a2029;border-radius:4px;font-size:13.5px'>{ol[2]}</div>" if ol else "")
-                 + "<div class='legend' style='margin-top:10px'>" + "".join(f"<span><i style='background:{PHASE_COLORS[p]}'></i>{p}</span>" for p in PHASE_ORDER) + "</div></div>")
+                 + (f"<div style='margin-top:10px;padding:10px 12px;border-left:4px solid {ol[1]};background:#1a2029;border-radius:4px;font-size:13.5px'>{ol[2]}</div>" if ol and ol[0] != "general" else "")
+                 + "<div class='legend' style='margin-top:10px'>" + "".join(f"<span><i style='background:{PHASE_COLORS[p]}'></i>{p}</span>" for p in PHASE_ORDER) + "</div>"
+                 + (f"<div class='lit'><b>Research</b>{hl(ol[2])}</div>" if ol and ol[0] == "general" else "") + "</div>")
         top = f"<div class='panel cyc'>{build_wheel_svg(cn)}{right}</div>"
     # how long between periods
     hist = ""
     if st:
         irregular = (st["max"] - st["min"]) > 9
-        rows = "".join(f"<tr><td>{a_:%b %d, %Y}</td><td>{b_:%b %d, %Y}</td><td>{d_} days</td></tr>" for a_, b_, d_ in ci["gaps"][-8:])
+        _st = ci["starts"]
+        _rows = []
+        for a_, b_ in zip(_st, _st[1:]):                    # every logged period start, including the ones whose gap is too long to count
+            d_ = (b_ - a_).days
+            _rows.append(f"<tr><td>{a_:%b %d, %Y}</td><td>{b_:%b %d, %Y}</td><td>{d_} days</td></tr>" if 18 <= d_ <= 60 else
+                         f"<tr style='color:var(--muted)'><td>{a_:%b %d, %Y}</td><td>{b_:%b %d, %Y}</td><td>{d_} days, not counted (a period was probably not logged)</td></tr>")
+        if _st:
+            _t = f.index[-1]
+            _rows.append(f"<tr><td>{_st[-1]:%b %d, %Y}</td><td>now</td><td>day {(_t - _st[-1]).days + 1} so far (latest logged period)</td></tr>")
+        rows = "".join(_rows[-8:])
         hist = ("<h3 style='font-size:14px;margin:18px 0 6px'>Time between periods</h3><div class='panel' style='overflow-x:auto'>"
                 f"<div style='margin-bottom:8px'>{st['n']} logged cycle{'s' if st['n'] != 1 else ''}: usually <b>{st['median']:.0f} days</b> "
                 f"(shortest {st['min']}, longest {st['max']}, average {st['mean']:.0f}).</div>"
@@ -2657,21 +3300,27 @@ def build_cycle_html(f):
     # phase descriptions
     res, base, nb = _grp_stats(f)
     cards = ""
+    def _bul(t):
+        parts = [x for x in re.split(r"(?<=[.!?])\s+(?=[A-Z])", t.strip()) if x]
+        return "<ul class='bl'>" + "".join(f"<li>{x}</li>" for x in parts) + "</ul>"
     for ph in PHASE_ORDER:
-        what, feel = PHASE_INFO[ph]
+        what, feel, study = PHASE_INFO[ph]
         mine = ""
         if ph in res and res[ph]["n"] >= 3:
             r_ = res[ph]
-            mine = (f"<div class='ch'>Your data: {r_['n']} days over {r_['cycles']} cycle{'s' if r_['cycles'] != 1 else ''}, in a flare {r_['flare']:.0f}% of days"
+            mine = (f"<div class='ch' style='border-top:0;font-size:12.5px'>Your data: {r_['n']} days over {r_['cycles']} cycle{'s' if r_['cycles'] != 1 else ''}, in a flare {pct_html(r_['flare'])} of days"
                     + ("" if np.isnan(r_["sym"]) else f", symptoms {r_['sym']:.1f}/10") + ".</div>")
         here = cn is not None and cn["phase"] == ph
-        cards += (f"<div class='card' style='border-top:3px solid {PHASE_COLORS[ph]};{'outline:2px solid #fff;' if here else ''}'>"
+        cards += (f"<div class='card pc' style='border-top:3px solid {PHASE_COLORS[ph]};{'outline:2px solid #fff;' if here else ''}'>"
                   f"<div class='ct'><b style='color:var(--text);font-size:14px'>{ph}</b>{' (you are here)' if here else ''}</div>"
-                  f"<div class='cs' style='margin-top:6px'>{what}</div><div class='cs' style='margin-top:6px'>{feel}</div>{mine}</div>")
-    phases = ("<h3 style='font-size:18px;margin:22px 0 8px'>What each phase usually means</h3><div class='cards' style='grid-template-columns:repeat(auto-fill,minmax(250px,1fr))'>" + cards + "</div>"
-              + HISTAMINE_HTML)
+                  f"{mine}"
+                  f"<div style='margin-top:10px'><b class='bh'>What happens</b>{_bul(what)}</div>"
+                  f"<div style='margin-top:10px'><b class='bh'>How it may feel</b>{_bul(feel)}</div>"
+                  + (f"<details class='lit'><summary>Research behind this</summary>{_bul(hl(study))}</details>" if study else "") + "</div>")
+    phases = ("<h3 style='font-size:18px;margin:22px 0 8px'>What each phase usually means</h3><div class='cards' style='grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));align-items:stretch'>" + cards + "</div>"
+              + hl(HISTAMINE_HTML))
     # by phase table
-    cols = [("symptoms", "Symptoms", "{:.1f}"), ("strain", "Strain", "{:+.1f}"), ("mood", "Mood (1-5)", "{:.1f}"), ("hrv", "HRV", "{:.0f}"),
+    cols = [("symptoms", "Symptoms", "{:.1f}"), ("strain", "Strain", "{:+.1f} SD"), ("mood", "Mood (1-5)", "{:.1f}"), ("hrv", "HRV", "{:.0f}"),
             ("rhr", "Resting HR", "{:.0f}"), ("spoons", "Pace points", "{:.1f}"), ("sleep_h", "Sleep (h)", "{:.1f}")]
     cols = [c for c in cols if f[c[0]].notna().sum() >= 5]
     th = "".join(f"<th>{n}</th>" for _, n, _ in cols)
@@ -2682,7 +3331,7 @@ def build_cycle_html(f):
         sub = res[k]["sub"]
         cells = "".join(f"<td>{fmt.format(sub[c].mean()) if sub[c].notna().any() else '-'}</td>" for c, _, fmt in cols)
         lab = k if k != "Premenstrual" else "Last 5 days before a period"
-        body += f"<tr><td>{lab}</td><td>{res[k]['n']} ({res[k]['cycles']})</td><td>{res[k]['flare']:.0f}%</td>{cells}</tr>"
+        body += f"<tr><td>{lab}</td><td>{res[k]['n']} ({res[k]['cycles']})</td><td>{pct_html(res[k]['flare'])}</td>{cells}</tr>"
     tbl = ""
     if body:
         tbl = ("<h3 style='font-size:14px;margin:18px 0 6px'>Your numbers by phase</h3><div class='panel' style='overflow-x:auto'><table class='tbl'>"
@@ -2730,10 +3379,10 @@ def build_calendar_html(f):
             drop = (not pd.isna(r["p_change"])) and r["p_change"] < PRESSURE_DROP_HPA
             est = r["stab_src"] != "visible"
             big = "-" if pd.isna(stab) else f"{'~' if est else ''}{int(stab)}"
-            small = "" if pd.isna(strain) else f"strain {strain:+.1f}"
+            small = "" if pd.isna(strain) else f"strain {strain:+.1f} SD"
             word = "" if pd.isna(stab) else {1: "lowest", 2: "low", 3: "mid", 4: "good", 5: "great"}.get(int(stab), "")
             bits = [f"{d:%a %b %d}", "Stability " + ("no data" if pd.isna(stab) else f"{int(stab)}/5 ({'estimated' if est else 'Visible'})")]
-            if not pd.isna(strain): bits.append(f"strain {strain:+.1f}")
+            if not pd.isna(strain): bits.append(f"strain {strain:+.1f} SD")
             if flare: bits.append(f"FLARE DAY ({r['flare_why']})")
             for nm, col, fm in (("HRV", "hrv", "{:.0f}"), ("resting HR", "rhr", "{:.0f}"), ("sleep h", "sleep_h", "{:.1f}"), ("symptoms", "symptoms", "{:.1f}/10"), ("mood", "mood", "{:.0f}/5")):
                 if not pd.isna(r[col]): bits.append(f"{nm} {fm.format(r[col])}")
@@ -2767,28 +3416,34 @@ font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5}
 section.tab h2:first-child{margin-top:26px}
 .wrap{max-width:1040px;margin:0 auto}h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:52px 0 6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .sub{color:var(--muted);font-size:14px;line-height:1.55;max-width:90ch;margin:10px 0 16px}.muted{color:var(--muted);font-size:12.5px}
-.hero{background:linear-gradient(135deg,var(--panel),#161b22);border:1px solid var(--line);border-left:5px solid var(--hc);border-radius:12px;padding:20px 24px 18px;margin:0 0 14px}
-.hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hero{background:linear-gradient(135deg,var(--panel),#161b22);border:1px solid var(--line);border-left:5px solid var(--hc);border-radius:12px;padding:14px 20px 12px;margin:0 0 12px}
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin:12px 0 10px;font-size:12.5px;color:var(--muted)}.tb-d{font-size:14px;font-weight:700;color:var(--text)}.tb-s{display:inline-flex;align-items:center;white-space:normal}.tb-s i{width:8px;height:8px;border-radius:2px;margin-right:7px;flex:none}.tb-s em{font-style:normal;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;margin-right:6px;color:var(--text)}.tb-v{margin-left:auto;font-size:11px}.hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.topbar{margin:14px 0 4px}
 .pill{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12.5px;color:var(--muted)}
 .pill.big{color:var(--text);font-weight:600;font-size:13px}
 .ver{margin-left:auto;font-size:12px;color:var(--muted);opacity:.8}
 .hero-main{display:flex;gap:22px;align-items:center;margin-top:16px}
 .dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--hc);margin-top:15px;box-shadow:0 0 0 5px color-mix(in srgb,var(--hc) 25%,transparent)}
-.hero h1{font-family:'Segoe UI',system-ui,sans-serif;font-weight:650;font-size:32px;letter-spacing:-.015em;line-height:1.2;margin:0;color:var(--text)}
+.hero h1{font-family:'Segoe UI',system-ui,sans-serif;font-weight:650;font-size:32px;letter-spacing:-.015em;line-height:1.2;margin:0;color:var(--hc)}
 .hero p.lead{font-size:15.5px;color:var(--muted);margin:4px 0 0;max-width:70ch}
+.badges{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 0;padding:0}
+.bdg{display:flex;flex-direction:column;align-items:center;width:124px;text-align:center;color:var(--bc);font-family:Consolas,'Cascadia Mono','Courier New',monospace}
+.bdg-slot{position:relative;display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;background:#161c26;border:3px solid var(--bc);border-radius:4px;box-shadow:0 4px 0 #0b0f15,inset 0 0 0 2px #0b0f15}
+.bdg-ic{width:27px;height:27px}.bdg-ar{position:absolute;right:-9px;bottom:-9px;display:inline-flex;background:#0b0f15;border:2px solid var(--bc);border-radius:3px;padding:2px}.bdg-arw{width:22px;height:18px}
+.bdg-t{margin-top:9px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.bdg-v{font-size:15px;font-weight:700;color:var(--text);margin-top:1px}.bdg-d{font-size:10.5px;line-height:1.25;color:var(--muted);margin-top:1px}
+.pill-old{border:1px solid #F0E442;color:#F0E442}.pill-new{border:1px solid #5FD3A8;color:#5FD3A8}
 .facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0}
 .facts li{background:rgba(255,255,255,.05);border-radius:8px;padding:6px 12px;font-size:13.5px;line-height:1.35}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:760px){.cards{grid-template-columns:1fr}}
 
 .tg{margin-top:22px}.tg:first-child{margin-top:20px}.tgh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.tgh h3{margin:0;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}.tgh i{flex:1;height:1px;background:var(--line)}
 .pbar{height:9px;background:#232c39;border-radius:6px;margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:6px}
 
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;position:relative}.ci{position:absolute;top:8px;right:10px;color:var(--muted);font-size:13px;cursor:help}.ct{color:var(--muted);font-size:13px}
-.card[data-lv='1']{background:linear-gradient(rgba(240,228,66,.10),rgba(240,228,66,.10)),var(--panel)}.card[data-lv='2']{background:linear-gradient(rgba(224,138,0,.11),rgba(224,138,0,.11)),var(--panel)}.card[data-lv='3']{background:linear-gradient(rgba(209,67,44,.13),rgba(209,67,44,.13)),var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto auto 1fr;column-gap:18px;align-items:start}.card .ct,.card .cv,.card .cs{grid-column:1}.card .csp{grid-column:2;grid-row:1 / span 3;align-self:center}.card.nosp .ct,.card.nosp .cv,.card.nosp .cs{grid-column:1 / span 2}.card[data-go]{cursor:pointer}.card[data-go]:hover,.card[data-go]:focus-visible{border-color:var(--muted);outline:none}.ci{color:var(--muted);font-size:13px;cursor:help;margin-left:8px}.ct{color:var(--muted);font-size:13px}
+.spc{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:.03em;margin-top:2px;opacity:.8}
 .lvt{font-size:10px;letter-spacing:.08em;border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
 html.nolv .card[data-lv]{background:var(--panel)}html.nolv .lve{display:none}
-.cv{font-size:30px;font-weight:600;margin-top:2px}.unit{font-size:13px;color:var(--muted);margin-left:4px;font-weight:400}
-.cs{color:var(--muted);font-size:12px;min-height:18px}.spark{width:100%;height:46px;margin-top:6px;display:block}
+.cv{font-size:26px;font-weight:600;margin-top:2px}.unit{font-size:13px;color:var(--muted);margin-left:4px;font-weight:400}
+.cs{color:var(--muted);font-size:12px;min-height:18px}.spark{width:100%;height:52px;margin-top:0;display:block}.spark.spd{height:auto}
 html.spA-on .spC{display:none}html:not(.spA-on) .spA{display:none}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .howbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
@@ -2810,7 +3465,7 @@ details.how[open] summary::after{content:"\\2212"}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:560px}.dow{text-align:center;color:var(--muted);font-size:12px}
 .drop{vertical-align:-2px}.day{aspect-ratio:1/1;overflow:hidden;border:1px solid var(--line);border-radius:4px;padding:3px 6px;display:flex;flex-direction:column;justify-content:space-between}.dt{display:flex;justify-content:space-between;align-items:center;line-height:1}.dt .dp{white-space:nowrap}
 .day.empty{border:none}.day.today{border-width:2px}.dn{font-size:11px;color:var(--muted)}.dv{font-size:18px;font-weight:600}.dw{font-size:10px;font-weight:400;color:var(--muted);margin-left:4px;white-space:nowrap}
-.msg{font-size:14px;line-height:1.5;color:var(--text);margin-top:8px}.lit{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:12px;padding-left:10px;border-left:3px solid var(--line)}.lit b{display:block;color:var(--text);font-size:12.5px;margin-bottom:2px}.chip{font-size:10.5px;border:1px solid;border-radius:9px;padding:0 6px;margin-left:4px}.cyc{display:flex;gap:26px;flex-wrap:wrap;align-items:center}.cyc>div{flex:1;min-width:260px}.cyc>svg{flex:none}
+.msg{font-size:14px;line-height:1.5;color:var(--text);margin-top:8px}.study{color:var(--text);font-weight:600;background:rgba(86,180,233,.16);border-radius:3px;padding:0 3px}.bl{margin:4px 0 0;padding-left:18px}.bl li{margin:0 0 5px;line-height:1.5}.bh{display:block;color:var(--text);font-size:12px;letter-spacing:.04em;text-transform:uppercase}.card.pc{display:block}.pt .chip{white-space:nowrap}.pt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.pt th{text-align:left;font-size:11px;color:var(--muted);font-weight:600;padding:3px 6px;border-bottom:1px solid var(--line)}.pt td{padding:5px 6px;border-bottom:1px solid var(--line)}.ph{margin:18px 0 8px;font-size:15px}details.lit summary{cursor:pointer;color:var(--text);font-weight:600}details.lit[open] summary{margin-bottom:4px}.lit{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:12px;padding-left:10px;border-left:3px solid var(--line)}.lit b{display:block;color:var(--text);font-size:12.5px;margin-bottom:2px}.chip{font-size:10.5px;border:1px solid;border-radius:9px;padding:0 6px;margin-left:4px}.cyc{display:flex;gap:26px;flex-wrap:wrap;align-items:center}.cyc>div{flex:1;min-width:260px}.cyc>svg{flex:none}
 .dp{font-size:10px;color:#CC79A7}.ch{color:#8d96a3;font-size:11.5px;margin-top:6px;line-height:1.35;border-top:1px solid #2a323d;padding-top:5px}.sl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px}
 .big{font-size:40px;font-weight:600;line-height:1.1}.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:13px;font-weight:600;margin-left:8px;vertical-align:6px}
 .st{display:grid;grid-template-columns:62px 1fr 150px;gap:10px;align-items:center;margin:9px 0;font-size:13.5px}
@@ -2841,7 +3496,7 @@ def score_band(v):
 
 def sleep_score_table(f):
     """The dashboard's own 0-100 sleep score, for watches that give none. It blends Fitbit's duration-first layout with the
-    factors Garmin says it uses. Parts: duration 35 (full at 8 h), recovery 30 (overnight stress, resting heart rate and
+    factors Garmin says it uses. Parts: duration 35 (full at 8 h, easing off after 9 h), recovery 30 (overnight stress, resting heart rate and
     Visible HRV against your own usual), restfulness 25 (movement and time awake), sleep depth 10 (deep-sleep share against your own usual, since a wrist watch's stage split is rough).
     A part with no data is left out of the total (the rest is scaled up to 100) and the night is flagged approx. It never feeds the flare score.
     Returns a DataFrame: points per part (dur, recov, rest, depth), total, approx, and the fractions behind them."""
@@ -2865,7 +3520,7 @@ def sleep_score_table(f):
         h = r["sleep_h"]
         if pd.isna(h) or h <= 0:
             continue
-        fr = {"dur": min(1.0, h / 8.0)}
+        fr = {"dur": min(1.0, h / 8.0) if h <= LONG_SLEEP_H else max(0.5, 1.0 - 0.5 * (h - LONG_SLEEP_H) / 3.0)}
         rec = {}
         if not pd.isna(z_stress.get(d, np.nan)):
             rec["f_stress"] = float(np.clip(0.7 - 0.25 * z_stress[d], 0, 1))
@@ -2945,7 +3600,7 @@ def sleep_score_card_html(f):
         ds = row["deep_h"] / h * 100
         fd = r["f_depth"]
         deep = f"deep sleep {ds:.0f}% of the night, " + ("above" if fd >= 0.85 else "near" if fd >= 0.6 else "below") + " your usual"
-    parts = (part("Duration", "dur", f"{int(h)} h {int(round((h % 1) * 60)):02d} m asleep, full marks at about 8 h", "")
+    parts = (part("Duration", "dur", f"{int(h)} h {int(round((h % 1) * 60)):02d} m asleep, " + ("full marks at about 8 h" if h <= LONG_SLEEP_H else f"longer than about {LONG_SLEEP_H:.0f} h, so the duration points ease off"), "")
              + part("Recovery", "recov", _uc("; ".join(bits)) if bits else "", "needs overnight stress or heart-rate data")
              + part("Restfulness", "rest", _uc(", ".join(rbits)) if rbits else "", "needs movement or awake time")
              + part("Sleep depth", "depth", _uc(deep), "this watch gave no stages for the night"))
@@ -2987,7 +3642,7 @@ SCORE_CSS = """
 .sc-wk{display:flex;gap:12px;margin-top:20px}.sc-d{flex:1;text-align:center;font-size:12px;color:var(--muted)}
 .sc-b{height:70px;background:#202835;border-radius:6px;display:flex;align-items:flex-end;margin:3px 0}.sc-b i{display:block;width:100%;border-radius:6px}
 .sc-n{color:var(--text);font-weight:600;min-height:16px}
-.ex-bar{position:relative;height:14px;background:#232c39;border-radius:8px}.ex-fill{position:absolute;left:0;top:0;height:100%;border-radius:8px}
+.pgp{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.pgt{flex:1;min-width:260px}.pgauge{width:300px;max-width:100%;flex:none}.pg-needle{transform-origin:130px 124px;animation:pgsweep 2.6s ease-out both}@keyframes pgsweep{from{transform:rotate(0deg)}to{transform:rotate(var(--a))}}@media (prefers-reduced-motion:reduce){.pg-needle{animation:none;transform:rotate(var(--a))}}.ex-bar{position:relative;height:14px;background:#232c39;border-radius:8px}.ex-fill{position:absolute;left:0;top:0;height:100%;border-radius:8px}
 .ex-mk{position:absolute;top:-4px;height:22px;border-left:2px solid}
 """
 
@@ -3092,12 +3747,13 @@ def build_evidence_html(f):
     """Turns the explanation list into collapsible cards so the page is easy to scan."""
     raw_html = _evidence_ul(f)
     items = re.findall(r"<li>(.*?)</li>", raw_html, flags=re.S)
+    items = [x for x in items if not re.match(r"\s*<b>Research used", x)] + [x for x in items if re.match(r"\s*<b>Research used", x)]   # the studies come last
     cards = ""
     for n, it in enumerate(items, 1):
         m = re.match(r"\s*<b>(.*?)</b>(.*)", it, flags=re.S)
         title, body = (m.group(1).strip().rstrip("."), m.group(2).strip()) if m else (f"Note {n}", it)
         cards += (f"<details class='how'><summary><span class='hn'>{n:02d}</span><span class='ht'>{title}</span></summary>"
-                  f"<div class='hb'>{body}</div></details>")
+                  f"<div class='hb'>{hl(body)}</div></details>")
     if not cards:
         return raw_html
     return ("<div class='howbar'><span class='muted'>How each number is worked out, and the research behind it.</span>"
@@ -3116,8 +3772,9 @@ def _evidence_ul(f):
             "lower-is-better ones (resting HR, stress). That keeps a multi-day flare from turning into your new normal, which is what made "
             "v2 read 5/5 while you felt awful. HRV is log-transformed first (lnRMSSD), the usual scale in HRV research. The window and "
             "percentile are a design choice, not a published standard, and are set at the top of the script.</li>"
-            "<li><b>Strain</b> compares resting heart rate, overnight HRV and stress with that baseline "
-            "(weights 0.5 / 0.3 / 0.2). 0 is your normal; higher means your body is working harder than usual.</li>"
+            "<li><b>Strain</b> compares resting heart rate, overnight HRV (as a 3-day average) and stress with that baseline. It starts from the signal that is "
+            "most off and adds 0.35 times each of the others that are also off, and it never goes below 0. 0 is your normal; higher means your body is working harder than usual. "
+            "It does not depend on the flare status, which is tracked separately.</li>"
             "<li><b>Stability (1 to 5)</b> is Visible's own score on days you have one. Otherwise it is estimated: worse-than-usual HRV (0.45), "
             "resting HR (0.35), stress (0.10) and sleep score (0.10) raise a strain-like number, while better-than-usual readings only lower it a little. "
             + ("The cut-offs between 1 to 5 are matched to the spread of your own Visible stability history. " if f.attrs.get("stab_calibrated")
@@ -3144,7 +3801,7 @@ def _evidence_ul(f):
             "Your day starts when you wake (from Garmin's sleep record), so it works for any sleep schedule, and time recorded as sleep is not counted. "
             f"The ceiling is the {int(CEILING_QUANTILE * 100)}th percentile of your recent days that were not flare days and had enough heart-rate data "
             f"(a median would be passed on half of ordinary days), kept to {int(FLARE_CEILING['active'] * 100)}% while the flare status is Active and "
-            f"{int(FLARE_CEILING['watch'] * 100)}% on Possible flare symptoms, and also lowered on high-strain days. These percentages are my starting guesses. "
+            f"{int(FLARE_CEILING['watch'] * 100)}% on Flare signs, and also lowered on high-strain days. These percentages are my starting guesses. "
             "This is an approximation of Visible-style pacing, not Visible's own formula, and a watch cannot tell whether a high heart rate came from "
             "activity or from sitting up or standing, which in POTS can raise it by itself.</li>"
             + ("<li><b>HRV estimate.</b> HRV is the variation in time between heartbeats. The Garmin feed has no beat-to-beat intervals, so this is a relative "
@@ -3295,10 +3952,10 @@ def backtest_flares(f, horizon=None):
 def build_backtest_html(f):
     r = backtest_flares(f)
     H = r["H"]
-    intro = (f"<h2>Can your own data predict a flare? (backtest)</h2><p class='sub'>Modeled on the rheumatoid arthritis wearable preprint, which used steps and heart rate to predict flares ahead of time. "
+    intro = (f"<h2>Can your data predict a flare?</h2><details class='lit'><summary>How this test works</summary><p class='sub'>Modeled on the rheumatoid arthritis wearable preprint, which used steps and heart rate to predict flares ahead of time. "
              f"Here the same idea is tested honestly on you: for each past day, a small model sees only your steps, resting heart rate and HRV up to that day (as 7-day averages against your usual) and "
              f"guesses whether a flare starts in the next {H} days. It is refit as time goes on using only days that were already over, then scored against what really happened. "
-             "That is called a walk-forward test, and it is why the numbers can be trusted more than the ones a model reports about the data it learned from.</p>")
+             "That is called a walk-forward test, and it is why the numbers can be trusted more than the ones a model reports about the data it learned from.</p></details>")
     def row(k, v): return f"<tr><td>{k}</td><td>{v}</td></tr>"
     if not r["ready"]:
         need = []
@@ -3572,6 +4229,8 @@ def pet_state(f):
     """Picks the mascot's pose and a caption from today's data. Rest comes first, then strain, then a good day, otherwise he walks."""
     last = f.index[-1]
     fl = f["flare_status"].iloc[-1] if "flare_status" in f else "unknown"
+    if fl == "unknown" and "flare_limited" in f and bool(f["flare_limited"].iloc[-1]):
+        fl = "watch"
     ceil = f["pace_ceiling"].iloc[-1] if "pace_ceiling" in f else np.nan
     sp = f["spoons"].iloc[-1] if "spoons" in f else np.nan
     over = (not pd.isna(sp)) and (not pd.isna(ceil)) and ceil > 0 and sp > ceil
@@ -3647,6 +4306,7 @@ _TAB_ICONS = {
     "pace": ["00001110", "00011100", "00111000", "01111110", "00011100", "00111000", "01110000", "11100000"],
     "timeline": ["00000000", "00000010", "00000101", "10001000", "01010000", "00100000", "11111111", "00000000"],
     "patterns": ["11100111", "10000001", "10000001", "11100111", "11100111", "10000001", "10000001", "11100111"],
+    "recovery": ["00011000", "00011000", "00011000", "11111111", "11111111", "00011000", "00011000", "00011000"],
     "notes": ["01111110", "11000011", "11011011", "11011011", "11011011", "11011011", "11000011", "01111110"],
     "settings": ["00100100", "01111110", "11000011", "10011001", "10011001", "11000011", "01111110", "00100100"],
 }
@@ -3666,8 +4326,8 @@ def build_settings_html():
             "Animate the mascot</label><div class='muted' style='margin-top:4px'>Turn this off for a still picture. "
             "This setting is remembered in this browser only.</div>"
             "<div style='margin-top:12px'><label style='font-size:15px;cursor:pointer'><input type='checkbox' id='lv-toggle' checked style='margin-right:8px'>Emoji and tint on alert cards</label>"
-            "<div class='muted' style='margin-top:4px'>Turn this off to keep only the WATCH / HIGH / ALERT word tag and the thicker border. Remembered in this browser only.</div></div>"
-            "<div style='margin-top:12px'><label style='font-size:15px'>Graph on the Today cards: <select id='sp-style' style='margin-left:6px'><option value='C'>Dots on your usual range</option><option value='A'>Bars</option></select></label>"
+            "<div class='muted' style='margin-top:4px'>Turn this off to keep only the CAUTION / HIGH / ALERT word tag and the thicker border. Remembered in this browser only.</div></div>"
+            "<div style='margin-top:12px'><label style='font-size:15px'>Graph on the Today cards: <select id='sp-style' style='margin-left:6px'><option value='C'>Dots on your usual range</option><option value='A'>Bars from your usual (up is better, down is worse)</option></select></label>"
             "<div class='muted' style='margin-top:4px'>Remembered in this browser only.</div></div></div>")
     return (f"<h2>Settings</h2>{anim}<p class='sub'>A web page cannot change settings or delete files on your computer, so the controls live in the PotsZilla app window. "
             f"Open the app and click <b>Settings</b> on the first window (or start it with <code>--settings</code>).</p>"
@@ -3684,17 +4344,24 @@ def build_settings_html():
 TAB_JS = """
 (function(){
   var btns=[].slice.call(document.querySelectorAll('.tabs button')), secs=[].slice.call(document.querySelectorAll('section.tab'));
-  function show(k){
+  function show(k,push){
     if(!secs.some(function(s){return s.id==='tab-'+k;})) k='today';
     secs.forEach(function(s){s.style.display=(s.id==='tab-'+k)?'block':'none';});
     btns.forEach(function(b){b.classList.toggle('on',b.dataset.tab===k);});
-    try{history.replaceState(null,'','#'+k);}catch(e){}
+    try{if(push&&location.hash!=='#'+k)history.pushState(null,'','#'+k);else if(!push)history.replaceState(null,'','#'+k);}catch(e){}
     setTimeout(function(){
       if(window.Plotly){[].slice.call(document.querySelectorAll('#tab-'+k+' .js-plotly-plot')).forEach(function(g){try{Plotly.Plots.resize(g);}catch(e){}});}
       window.dispatchEvent(new Event('resize'));
     },30);
   }
-  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab);window.scrollTo(0,0);});});
+  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab,true);window.scrollTo(0,0);});});
+  [].slice.call(document.querySelectorAll('.card[data-go]')).forEach(function(c){
+    var k=c.dataset.go;
+    if(!secs.some(function(s){return s.id==='tab-'+k;})){c.removeAttribute('data-go');c.removeAttribute('tabindex');c.removeAttribute('role');return;}
+    function go(){show(k,true);window.scrollTo(0,0);}
+    c.addEventListener('click',go);
+    c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+  });
   var at=document.getElementById('anim-toggle');
   function setAnim(on){document.documentElement.classList.toggle('noanim',!on);if(at)at.checked=on;}
   try{if(localStorage.getItem('pz_anim')==='off')setAnim(false);}catch(e){}
@@ -3707,6 +4374,7 @@ TAB_JS = """
   function setLv(on){document.documentElement.classList.toggle('nolv',!on);if(lt)lt.checked=on;}
   try{if(localStorage.getItem('pz_lv')==='off')setLv(false);}catch(e){}
   if(lt)lt.addEventListener('change',function(){setLv(lt.checked);try{localStorage.setItem('pz_lv',lt.checked?'on':'off');}catch(e){}});
+  window.addEventListener('popstate',function(){show((location.hash||'#today').slice(1));});
   show((location.hash||'#today').slice(1));
 })();
 """
@@ -3730,14 +4398,19 @@ def build_page(f, fig, loc, raw_sleep, sleep_fig=None, pace_fig=None):
                       f"<div class='panel'>{sleep_fig.to_html(full_html=False, include_plotlyjs=inc(), config=cfg)}</div>")
     if pace_fig is not None:
         lvl, head_, det_, col_ = pace_status(f)
+        _om = f["min_over"].iloc[-1] if "min_over" in f else np.nan
+        _ov_sentence = f" About {_om:.0f} minutes were in the over-exertion zone, which costs {OVEREXERT_MULT:.0f}x." if not pd.isna(_om) and _om >= 10 else ""
+        det_ = det_.replace(_ov_sentence, "") if _ov_sentence else det_
+        ov_line_ = (f"<div style='font-size:19px;font-weight:700;margin-top:8px;color:{WARN}'>About <span style='font-size:24px'>{_om:.0f} minutes</span> "
+                    f"in the over-exertion zone <span style='color:{ALERT}'>(costs {OVEREXERT_MULT:.0f}x)</span></div>") if _ov_sentence else ""
         pace_intro = ("These are the pace points from your Visible export, which replace the app's own heart-rate estimate. The dashed line is today's ceiling: "
                       if f.attrs.get("pace_src") == "visible" else
                       f"Your activity budget, counted from when you wake: time with your heart rate well above your resting rate, "
                       f"similar in spirit to Visible's pacing. Blue is the activity zone, red is over-exertion (costs {OVEREXERT_MULT:.0f}x). The dashed line is today's ceiling: ")
         pace_html = (f"<h2>Pace points</h2><p class='sub'>{pace_intro}"
                      f"the upper end of your usual non-flare days, lowered during flares. The dot above each bar shows how that day went: blue under 80% of the ceiling, yellow 80 to 100%, pink-purple over it.</p>"
-                     f"<div class='panel' style='border-left:6px solid {col_};margin-bottom:12px'><div style='font-size:22px;font-weight:700;color:{col_}'>{head_}</div>"
-                     f"<div style='font-size:14px;margin-top:4px'>{det_}</div></div>"
+                     f"<div class='panel pgp' style='border-left:6px solid {col_};margin-bottom:12px'><div class='pgt'><div style='font-size:22px;font-weight:700;color:{col_}'>{head_}</div>"
+                     f"{ov_line_}<div style='font-size:14px;margin-top:8px'>{det_}</div></div>{build_pace_gauge(f)}</div>"
                      f"<div class='panel'>{pace_fig.to_html(full_html=False, include_plotlyjs=inc(), config=cfg)}</div>"
                      f"<h2>How much you actually exerted</h2><p class='sub'>Garmin's intensity minutes today, to set beside the pace points above.</p>{build_exertion_html(f)}")
     fig_html = fig.to_html(full_html=False, include_plotlyjs=inc(), config=cfg)
@@ -3756,30 +4429,63 @@ def build_page(f, fig, loc, raw_sleep, sleep_fig=None, pace_fig=None):
     vl = f["vis_hrv"].last_valid_index() or f["vis_stab"].last_valid_index()
     vis_line = (f"Visible data loaded, latest reading {vl:%b %d}." if vl is not None else
                 "No Visible data loaded, so flare tracking is limited. Run again and choose your Visible export.")
+    vis_stale = vl is not None and (f.index[-1] - vl).days >= 2
+    vis_cls = " pill-old" if (vl is None or vis_stale) else " pill-new"
+    pt = last_pull_time()
+    gcols = [c for c in ("rhr", "steps", "stress") if c in f]
+    gday = f[gcols].notna().any(axis=1)
+    gsleep = f["sleep_h"].where(f["sleep_src"] != "est") if "sleep_src" in f else f["sleep_h"]
+    g_last = gday[gday].index.max() if gday.any() else None
+    s_last = gsleep.last_valid_index()
+    bits = []
+    if pt:
+        bits.append(f"pulled {pt:%b %d, %I:%M %p}")
+    if g_last is not None:
+        bits.append(f"newest data {g_last:%b %d}" + (f", sleep {s_last:%b %d}" if s_last is not None and s_last != g_last else ""))
+    stale_pull = bool(pt) and (dt.datetime.now() - pt).total_seconds() > 24 * 3600
+    if stale_pull:
+        _d = (dt.datetime.now() - pt).days
+        bits[0] += f" ({_d} day{'s' if _d != 1 else ''} ago)"
+    garmin_line = ("Garmin: " + " | ".join(bits) + ".") if bits else ""
     tabs = [("today", "Today"), ("cycle", "Cycle"), ("sleep", "Sleep")]
     if pace_html:
         tabs.append(("pace", "Pace"))
-    tabs += [("timeline", "Timeline"), ("patterns", "Patterns"), ("notes", "How it works"), ("settings", "Settings")]
+    tabs += [("timeline", "Timeline"), ("patterns", "Patterns"), ("recovery", "Recovery"), ("notes", "How it works"), ("settings", "Settings")]
     if not TRACK_PERIOD:
         tabs = [t for t in tabs if t[0] != "cycle"]
     tab_bar = "<nav class='tabs'>" + "".join(f"<button type='button' data-tab='{k}'>{tab_icon(k)}<span>{n}</span></button>" for k, n in tabs) + "</nav>"
     pace_tab = f"<section class='tab' id='tab-pace'>{pace_html}</section>" if pace_html else ""
     facts = [x.strip() for x in re.split(r"(?<=\.)\s+(?=[A-Z])", story) if x.strip()]
     lead = facts[0] if facts else ""
-    chips = "".join(f"<li>{_esc(x)}</li>" for x in facts[1:])
+    _ord = ["Flare", "HRV", "HRV drop", "HRV reading", "Resting HR", "Stability", "Strain", "Cycle risk", "Stress", "Symptoms", "Sleep", "Next period"]
+    HERO_BADGES.sort(key=lambda b: _ord.index(b["label"]) if b["label"] in _ord else len(_ord) - 1)
+    HERO_BADGES[:] = [b for b in HERO_BADGES if b["label"] in ("Sleep", "Next period") or (b["tone"] in (WATCH, WARN, ALERT) and b["dir"] != "flat")]     # warnings only, plus sleep and cycle timing
+    done = {b["note"] for b in HERO_BADGES if b["note"]}
+    chips = "".join(f"<li>{_esc(x)}</li>" for x in facts[1:] if not any(x in n for n in done))
+    _top = ["Flare", "Sleep", "Next period"]
+    badges = "".join(badge_html(b) for t_ in _top for b in HERO_BADGES if b["label"] == t_)           # first line: flare, sleep, period
+    badges2 = "".join(badge_html(b) for b in HERO_BADGES if b["label"] not in _top)                  # second line: everything else
+    _vdot = MUTED if vl is None else (WATCH if vis_stale else "#5FD3A8")
+    _gdot = MUTED if not bits else (WATCH if stale_pull else "#5FD3A8")
+    _caut = lambda on: ("<span class='lvt' style='margin-left:6px'>CAUTION</span>" if on else "")
+    _vtxt = f"latest reading {vl:%b %d}" if vl is not None else "no data loaded"
+    _gl = " &middot; ".join(_esc(b_) for b_ in bits) or "no data yet"
+    top_html = ("<header class='tb'>"
+                f"<b class='tb-d'>{f.index[-1]:%A, %B %d, %Y}</b>" + (f"<span class='tb-p'>&#128205; {_esc(place)}</span>" if place else "")
+                + f"<span class='tb-s'><i style='background:{_vdot}'></i><em>Visible</em> {_esc(_vtxt)}{_caut(vis_stale)}</span>"
+                f"<span class='tb-s'><i style='background:{_gdot}'></i><em>Garmin</em> {_gl}{_caut(stale_pull)}</span>"
+                f"<span class='tb-v'>PotsZilla v{VERSION}</span></header>")
     hero_html = (f"<div class='hero' style='--hc:{zc}'>"
-                 f"<div class='hero-top'><span class='pill big'>{f.index[-1]:%A, %B %d, %Y}</span>"
-                 + (f"<span class='pill'>&#128205; {_esc(place)}</span>" if place else "")
-                 + f"<span class='pill'>{_esc(vis_line)}</span><span class='ver'>PotsZilla v{VERSION}</span></div>"
                  f"<div class='hero-main'>{pet_html(*pet_state(f))}<div><h1>{headline}</h1>"
                  + (f"<p class='lead'>{_esc(lead)}</p>" if lead else "") + "</div></div>"
-                 + (f"<ul class='facts'>{chips}</ul>" if chips else "") + "</div>")
+                 + (f"<ul class='badges'>{badges}</ul>" if badges else "")
+                 + (f"<ul class='badges'>{badges2}</ul>" if badges2 else "")
+                 + "</div>")
     warn = ("<div class='foot'><b>Data notes:</b><br>" + "<br>".join(LOG[:8]) + "</div>") if LOG else ""
     return (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<title>POTS dashboard v{VERSION}</title><style>{CSS}{MASCOT_CSS}{SCORE_CSS}</style></head><body><div class='wrap'>"
-            f"{hero_html}"
-            f"{tab_bar}"
-            f"<section class='tab' id='tab-today'>{cards}"
+            f"{top_html}{tab_bar}"
+            f"<section class='tab' id='tab-today'>{hero_html}{cards}"
             f"<h2 style='margin-top:30px'>Last 8 weeks</h2><p class='sub'>Each day is colored by stability and flares. Hover a day for details.</p><div class='panel'>{build_calendar_html(f)}</div></section>"
             f"<section class='tab' id='tab-cycle'>{build_cycle_html(f)}</section>"
             f"<section class='tab' id='tab-sleep'><h2>Last night's sleep</h2><p class='sub'>Stages, score and the last week at a glance.</p>{build_sleep_panel(f, raw_sleep)}<h2>Sleep score</h2><p class='sub'>The dashboard's own 0 to 100 estimate, built like Fitbit's from duration, recovery, restfulness and depth. Your watch does not give a score.</p>{sleep_score_card_html(f)}"
@@ -3790,6 +4496,7 @@ def build_page(f, fig, loc, raw_sleep, sleep_fig=None, pace_fig=None):
             f"<div class='panel'>{fig_html}</div></section>"
             f"<section class='tab' id='tab-patterns'><h2>What seems linked to what</h2><p class='sub'>Before-and-after comparisons from your own days: what tends to be different after a short night, a day over your ceiling, a pressure drop, or in a cycle phase.</p>"
             f"<div class='panel'>{build_insights_html(f)}</div>{backtest_html}</section>"
+            f"<section class='tab' id='tab-recovery'>{build_recovery_html(f)}</section>"
             f"<section class='tab' id='tab-settings'>{build_settings_html()}</section>"
             f"<section class='tab' id='tab-notes'><h2>How the numbers are calculated</h2><div class='panel'>{build_evidence_html(f)}</div></section>"
             f"<div class='foot'><b>A friendly note:</b> PotsZilla is a personal tracking tool. It is not designed to diagnose, treat or manage any medical condition, "
@@ -4319,7 +5026,8 @@ def ask_flare_checkin(parent, force=False):
         return
     ask_flare = force or not flare_answered_today()
     ask_period = not period_question_off() and (force or not answered_today("period"))
-    if not (ask_flare or ask_period):
+    ask_hrv = force or not answered_today("hrv")
+    if not (ask_flare or ask_period or ask_hrv):
         return
     win = tk.Toplevel(parent)
     win.title("Change today's answers" if force else "How are you today?")
@@ -4336,6 +5044,7 @@ def ask_flare_checkin(parent, force=False):
     mood_v = tk.StringVar(value=today_value("mood") if force else "")
     disc_v = tk.StringVar(value=today_value("discharge") if force else "")
     sym_v = tk.StringVar(value=today_value("period_symptoms") if force else "")
+    hrv_v = tk.StringVar(value=today_value("hrv") if force else "")
 
     def radios(parent_, var, items):
         r = tk.Frame(parent_, bg=BG_)
@@ -4347,6 +5056,9 @@ def ask_flare_checkin(parent, force=False):
     if ask_flare:
         tk.Label(win, text="Are you in a flare today?", bg=BG_, fg=FG_, font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=20)
         radios(win, flare_v, [("Yes", "1"), ("No", "0"), ("Skip", "")])
+    if ask_hrv:
+        tk.Label(win, text="Optional: your HRV from Visible this morning (ms)", bg=BG_, fg=MU_, font=("Segoe UI", 9)).pack(anchor="w", padx=20)
+        tk.Entry(win, textvariable=hrv_v, width=10, font=("Segoe UI", 11)).pack(anchor="w", padx=20, pady=(0, 8))
     if ask_period:
         tk.Label(win, text="Is your period happening today? (spotting counts)", bg=BG_, fg=FG_, font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=20)
         radios(win, period_v, [("Yes", "1"), ("No", "0"), ("Skip", "")])
@@ -4365,6 +5077,15 @@ def ask_flare_checkin(parent, force=False):
     def save():
         today = date.today()
         try:
+            if ask_hrv and hrv_v.get().strip():
+                try:
+                    hv_ = float(hrv_v.get().strip())
+                except ValueError:
+                    hv_ = None
+                if hv_ is None or not (5 <= hv_ <= 300):
+                    messagebox.showwarning("HRV", "Please type your HRV as a number of milliseconds, like 54.", parent=win)
+                    return
+                save_symptom_fields(today.isoformat(), {"hrv": f"{hv_:g}"})
             if ask_flare and flare_v.get() != "":
                 save_symptom_fields(today.isoformat(), {"flare": flare_v.get()})
             if ask_period and period_v.get() == "1":
