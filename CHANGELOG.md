@@ -1,6 +1,10 @@
 # Changelog
 
-Current version: **4.10.0**. The version number lives in `POTSzilla_dashboard_4.10.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.10.1**. The version number lives in `POTSzilla_dashboard_4.10.1.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.10.1
+- A second copy of the app no longer starts while one is already open: it says PotsZilla is already open and exits. The check uses a local-only marker on your computer that is released when the app closes.
+- The intensity-minutes panel's message (shown when every day is zero) points to the project's GitHub page instead of talking to the developer.
 
 ## 4.10.0
 - Top banner (Today tab only): game-style badges for every warning plus Sleep and Next period. Flare, Sleep and Next period are the top line, the rest sit on a second line, all centred and sized to fit a 1366 x 768 screen. New pixel icons: flame (flare), shield (stability), bolt (strain), wave (stress), cross (symptoms) and a calendar with a phase mark (ZZ luteal, green ++ follicular, red double chevron menstrual, rabbit ovulation), coloured like the Cycle tab. Badges that read "=" are hidden. An HRV drop badge says "possible flare incoming", and the strain badge shows "Activity effort".
