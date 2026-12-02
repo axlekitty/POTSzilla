@@ -1,7 +1,13 @@
 """
-POTS dashboard (PotsZilla) - version 4.10.0   <- bump VERSION below and add a line here whenever the script changes
+POTS dashboard (PotsZilla) - version 4.10.1   <- bump VERSION below and add a line here whenever the script changes
 
 Changelog (newest first; one heading per version)
+
+  4.10.1
+    - A second copy of the app no longer starts while one is already open: it says PotsZilla is already open and
+      exits. The check uses a local-only marker on your computer that is released when the app closes.
+    - The intensity-minutes panel's message (shown when every day is zero) points to the project's GitHub page instead
+      of talking to the developer.
 
   4.10.0
     - Top banner (Today tab only): game-style badges for every warning plus Sleep and Next period. Flare, Sleep and
@@ -297,7 +303,7 @@ BACKTEST_HORIZON = 7         # the flare backtest asks: will a flare start withi
 BACKTEST_MIN_LABELED = 50    # labeled days needed before the backtest reports accuracy
 BACKTEST_MIN_FLARES = 8      # separate flares (a flare day after a non-flare day) needed
 CACHE_FRESH_HOURS = 12        # if the Garmin data was pulled this recently, offer to skip the login and use the saved data (0 = never ask)
-VERSION = "4.10.0"
+VERSION = "4.10.1"
 VISIBLE_PACE_MIN_DAYS = 5    # use Visible's own pace points once at least this many days of them are in the export
 TRACK_PERIOD = True          # set False here to switch cycle tracking off for good; otherwise use the Settings window (saved in garmin_cache/settings.json)
 TRACK_PERIOD_DEFAULT = TRACK_PERIOD
@@ -5194,8 +5200,43 @@ def ask_sleep_correction(parent, raw):
     parent.wait_window(win)
 
 
+SINGLE_INSTANCE_PORT = 47931          # local-only port used as a "this app is already running" marker (nothing is sent over it)
+_instance_lock = None
+
+
+def already_running():
+    """True if another copy of the app is already open. The first copy keeps a local-only socket bound for as long as it runs; a second copy cannot
+    bind it. The socket is released automatically when the app closes or crashes, so there is no stale lock file. If the check itself fails for
+    any other reason, the app just carries on."""
+    global _instance_lock
+    import errno
+    import socket
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        sock.bind(("127.0.0.1", SINGLE_INSTANCE_PORT))
+    except OSError as ex:
+        sock.close()
+        return ex.errno in (errno.EADDRINUSE, 10048)        # 10048 = Windows' "address already in use"; any other error means the check cannot tell, so carry on
+    _instance_lock = sock
+    return False
+
+
 def main():
     apply_settings()
+    if "--settings" not in sys.argv and already_running():
+        msg = "PotsZilla is already open. Switch to its window instead of starting a second copy. If you cannot find it, close it from the taskbar and start the app again."
+        log("A second copy was started while PotsZilla was already running, so it exited.")
+        try:
+            if tk:
+                _r = tk.Tk()
+                _r.withdraw()
+                messagebox.showinfo("PotsZilla is already open", msg, parent=_r)
+                _r.destroy()
+            else:
+                print(msg)
+        except Exception:
+            print(msg)
+        sys.exit(0)
     if "--settings" in sys.argv and tk:
         settings_window()
         apply_settings()
