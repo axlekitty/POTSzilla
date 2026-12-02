@@ -13,13 +13,15 @@ All pictures use made-up demo data.
 
 | A flare day | A good day |
 |---|---|
-| <img src="screenshots/today-flare-day.png" alt="Today tab on a flare day: the dino under a blanket, red alert cards with ALERT tags" width="320"> | <img src="screenshots/today-good-day.png" alt="Today tab on a good day" width="320"> |
+| <img src="screenshots/today-flare-day.png" alt="Today tab on a flare day: warning badges in the banner and red alert cards with ALERT tags" width="320"> | <img src="screenshots/today-good-day.png" alt="Today tab on a good day" width="320"> |
 
 <img src="screenshots/sleep.png" alt="Sleep tab: sleep stages with a movement line and the estimated sleep score" width="480">
 
 <img src="screenshots/calendar.png" alt="Eight-week calendar" width="320">
 
-<img src="screenshots/intensity-minutes.png" alt="Intensity minutes gauge" width="480">
+<img src="screenshots/pace-gauge.png" alt="Pace tab: pace-points gauge with the minutes spent in the over-exertion zone" width="480">
+
+<img src="screenshots/intensity-minutes.png" alt="Intensity minutes" width="480">
 
 **Version 4.10.0** (see [CHANGELOG.md](CHANGELOG.md))
 
