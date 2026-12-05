@@ -1,6 +1,9 @@
 # Changelog
 
-Current version: **4.12.0**. The version number lives in `POTSzilla_dashboard_4.12.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.12.1**. The version number lives in `POTSzilla_dashboard_4.12.1.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.12.1
+- The start-up tidy no longer empties your main folder when a renamed copy of the script (a test copy, say) is run. A renamed copy keeps the highest official POTSzilla_dashboard_x.y.z.pyw already in the folder and moves only lower versions, and moves nothing if there is none. A script with the official name still keeps itself and moves every lower version. Nothing is ever deleted.
 
 ## 4.12.0
 - The Today tab's Last 8 weeks calendar is reworked. Each flare is one orange strip from its first to its last day, including any better days in between (the same span the Recovery tab uses). Each day is shaded and given a bar by its stability: lower is taller and redder, the number sits beside the bar, and a ~ with a faded bar means estimated. A 3 inside a flare is yellow. Period days show a droplet, large pressure drops show a bright triangle, and the legend sits on the right so the whole calendar fits on one screen. Hover a day for the details.
