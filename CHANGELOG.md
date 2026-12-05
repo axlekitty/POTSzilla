@@ -1,6 +1,9 @@
 # Changelog
 
-Current version: **4.11.1**. The version number lives in `POTSzilla_dashboard_4.11.1.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.11.2**. The version number lives in `POTSzilla_dashboard_4.11.2.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.11.2
+- When you press Update, the app now moves the old script into an old_versions folder next to it, opens the new version by itself and closes the old copy, so only one version is left in the main folder.
 
 ## 4.11.1
 - Flare status: when the flare rule still says Active but today has no flare signals at all and is lower than the worst of the last 4 days, the card, badge, headline and mascot say "looking better, don't push, take it easy. Your data shows you are recovering" in orange instead of a red Active flare. The flare rule, strain and pace ceiling are unchanged; telling the app you are in a flare turns it red again.

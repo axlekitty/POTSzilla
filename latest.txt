@@ -1,2 +1,2 @@
-4.11.1
-POTSzilla_dashboard_4.11.1.pyw
+4.11.2
+POTSzilla_dashboard_4.11.2.pyw
