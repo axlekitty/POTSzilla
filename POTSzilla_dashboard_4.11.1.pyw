@@ -1,7 +1,24 @@
 """
-POTS dashboard (PotsZilla) - version 4.11.0   <- bump VERSION below and add a line here whenever the script changes
+POTS dashboard (PotsZilla) - version 4.11.1   <- bump VERSION below and add a line here whenever the script changes
 
 Changelog (newest first; one heading per version)
+
+  4.11.1
+    - Flare status: when the flare rule still says Active but today has no flare signals at all and is lower than the
+      worst of the last 4 days, the card, badge, headline and mascot say "looking better, don't push, take it easy.
+      Your data shows you are recovering" in orange instead of a red Active flare. The flare rule, strain and pace
+      ceiling are unchanged; telling the app you are in a flare turns it red again.
+    - The HRV drop badge now says when the drop happened (today, yesterday or N days ago, with the date) and only says
+      "possible flare incoming" when it was today.
+    - The Symptoms badge only appears when you logged symptoms today or yesterday; an older entry stays on its card,
+      greyed out and marked "not used today".
+    - The check-in's period start date is filled in from your logged period if it is still going, otherwise today, and
+      is labelled as the day the period started.
+    - Fixed Yes, No and Skip all looking ticked in the check-in questions: only Skip shows as chosen until you answer.
+    - New in the app's Settings window: "Change an earlier day..." (any of the last 7 days: flare, sleep times,
+      period, mood, HRV, with what Garmin has for that day and a Use Garmin data button per section) and "Correct a
+      night..." for sleep times.
+    - The dashboard's Settings tab points to where earlier days can be changed.
 
   4.11.0
     - Update check at start-up: the app asks GitHub for one small file (latest.txt) to see whether a newer version exists.
@@ -309,7 +326,7 @@ BACKTEST_HORIZON = 7         # the flare backtest asks: will a flare start withi
 BACKTEST_MIN_LABELED = 50    # labeled days needed before the backtest reports accuracy
 BACKTEST_MIN_FLARES = 8      # separate flares (a flare day after a non-flare day) needed
 CACHE_FRESH_HOURS = 12        # if the Garmin data was pulled this recently, offer to skip the login and use the saved data (0 = never ask)
-VERSION = "4.11.0"
+VERSION = "4.11.1"
 VISIBLE_PACE_MIN_DAYS = 5    # use Visible's own pace points once at least this many days of them are in the export
 TRACK_PERIOD = True          # set False here to switch cycle tracking off for good; otherwise use the Settings window (saved in garmin_cache/settings.json)
 TRACK_PERIOD_DEFAULT = TRACK_PERIOD
@@ -1884,6 +1901,12 @@ def build_frame(raw, start, end, visible=None):
         for c in sorted(keep, key=lambda c: -m[c].mean())[:8]:
             f["sym_" + c] = m[c]
     f["flare_score"], f["flare_day"], f["flare_status"], f["flare_why"] = detect_flares(f)
+    # "Easing": the flare window still holds flare days (so the status says Active), but today is NOT a flare day, nothing was reported today and
+    # today has no flare signals at all (a score of 0, so a one-day uptick with HRV still down does not count) and is lower than the worst recent day. It only changes how the status is shown: the rolling status
+    # itself, strain and the pace ceiling stay cautious until the flare days drop out of the window.
+    _said = (f["flare_manual"] == 1).fillna(False)
+    f["flare_easing"] = ((f["flare_status"] == "active") & (~f["flare_day"].fillna(False).astype(bool)) & (~_said)
+                         & (f["flare_score"] <= 0) & (f["flare_score"] < f["flare_score"].rolling(FLARE_WINDOW, min_periods=1).max())).fillna(False)
     eff_status = f["flare_status"].where(~f["flare_limited"], "watch")      # limited-data flare signals still count for strain and the pace ceiling
     floor = eff_status.map(STRAIN_FLARE_FLOOR)
     f["strain_flare_held"] = floor.notna()              # flags a flare day for the strain note only; strain itself is no longer lifted by flare status
@@ -2578,7 +2601,10 @@ def build_cards_and_story(f):
         _add_badge("bolt", "Strain", f"{strain:+.1f} SD", label.lower() + _eff, "up" if strain >= 0.5 else "down" if strain <= -0.5 else "flat", zc,
                    f"Strain is {strain:+.1f} SD, which is {label.lower()}.")
     fl = f["flare_status"].iloc[-1]
+    easing = bool(fl == "active" and f["flare_easing"].iloc[-1])
     flc = {"active": ALERT, "watch": WARN, "clear": BETTER}.get(fl, MUTED)
+    if easing:
+        flc = WARN
     watch_only = f["vis_stab"].iloc[-FLARE_WINDOW:].isna().all() and f["vis_hrv"].iloc[-FLARE_WINDOW:].isna().all() and f.attrs.get("hrv_src") != "garmin"
     why = ", ".join(dict.fromkeys(w for row in f["flare_why"].iloc[-FLARE_WINDOW:] for w in row.split(", ") if w))
     limited = bool(f["flare_limited"].iloc[-1]) and fl == "unknown"
@@ -2595,14 +2621,16 @@ def build_cards_and_story(f):
     said = "you reported a flare" in f["flare_why"].iloc[-1]
     if fl == "active" and said:
         flsub, why = "you told the app you are in a flare", ""
+    if easing:
+        flsub, why = "looking better, don't push, take it easy. Your data shows you are recovering", ""
     fl_tip = ("A day counts as a flare day with 2 or more signals: low HRV, high resting HR, low stability, a crash, a nap, high symptoms, or you saying you are in a flare (3 points). "
               "Active = flare days on 2 of the last 4 days." + (f" Signals right now: {why}." if why and fl in ("active", "watch") else "")
               + (" Your watch has no HRV, so it can't see flares on its own: add your Visible export or answer the daily flare question." if fl == "unknown" else "")
               + (" These signals come from limited data (no recent HRV reading, Visible export or answer from you), so treat them as a hint." if limited else ""))
-    cards.append(card("Flare status", {"active": "Active flare", "watch": "Flare signs", "clear": "Clear", "unknown": "Not enough data"}.get(fl, "No data"), "",
+    cards.append(card("Flare status", {"active": "Easing: looking better" if easing else "Active flare", "watch": "Flare signs", "clear": "Clear", "unknown": "Not enough data"}.get(fl, "No data"), "",
                       flsub, flc, spark(f["flare_score"], flc, "flare"), tip=fl_tip))
-    _add_badge("flame", "Flare", {"active": "Active", "watch": "Signs", "clear": "Clear", "unknown": "No data"}.get(fl, "No data"),
-               {"active": "likely in a flare", "watch": "flare signs showing", "clear": "no flare pattern", "unknown": "not enough data"}.get(fl, "not enough data"),
+    _add_badge("flame", "Flare", {"active": "Easing" if easing else "Active", "watch": "Signs", "clear": "Clear", "unknown": "No data"}.get(fl, "No data"),
+               {"active": "looking better, don't push, take it easy. Your data shows you are recovering" if easing else "likely in a flare", "watch": "flare signs showing", "clear": "no flare pattern", "unknown": "not enough data"}.get(fl, "not enough data"),
                "up" if fl in ("active", "watch") else "flat", flc, "")
     st, sd_ = latest(f, "stability", 1)
     if not pd.isna(st):
@@ -2678,7 +2706,11 @@ def build_cards_and_story(f):
                           badge=(3 if major else 2, "\U0001F4C9", "MAJOR DROP" if major else "SUDDEN DROP")))
         note_ = f"Your HRV dropped {'sharply' if major else 'noticeably'} on {dd:%b %d}: {ms}."
         notes.append(note_)
-        _add_badge("pulse", "HRV drop", "Major" if major else "Sudden", "possible flare incoming", "down", ALERT if major else WARN, "")
+        _age = (last - dd).days
+        _when = "today" if _age <= 0 else "yesterday" if _age == 1 else f"{_age} days ago"
+        _add_badge("pulse", "HRV drop", "Major" if major else "Sudden",
+                   (f"{_when} ({dd:%b %d})" + (": possible flare incoming" if _age <= 0 else ": HRV has not recovered fully yet" if not easing else ": HRV is back up now")),
+                   "down", ALERT if major else WARN, f"HRV dropped on {dd:%b %d} ({_when}): {ms}.")
 
     lvh = f["vis_hrv"].last_valid_index()
     if f.attrs.get("hrv_src") == "visible" and lvh is not None and (last - lvh).days > 2:
@@ -2793,9 +2825,13 @@ def build_cards_and_story(f):
     v, d = latest(f, "symptoms", 7)
     if not pd.isna(v):
         c = BETTER if v <= 3 else WATCH if v <= 6 else ALERT
-        cards.append(card("Symptom burden", f"{v:.1f}", "/10", f"logged {d:%b %d}",
+        _sage = (last - d).days
+        if _sage > 1:
+            c = MUTED          # an old entry is shown for reference only: nothing logged today, so it is not used for today
+        cards.append(card("Symptom burden", f"{v:.1f}", "/10", (f"logged {d:%b %d}" if _sage <= 1 else f"last logged {d:%b %d} ({_sage} days ago), not used today"),
                           c, spark(f["symptoms"], c, False), tip=(f.loc[d, "tip"] or "")))
-        _add_badge("cross", "Symptoms", f"{v:.1f} / 10", f"logged {d:%b %d}", "up" if v > 3 else "flat", c, "")
+        if _sage <= 1:
+            _add_badge("cross", "Symptoms", f"{v:.1f} / 10", f"logged {d:%b %d}", "up" if v > 3 else "flat", c, "")
 
     v, d = latest(f, "p_change", 1)
     if not pd.isna(v):
@@ -2817,6 +2853,10 @@ def build_cards_and_story(f):
         headline, zc = "Not enough data to judge how you are doing today.", MUTED
         notes.insert(0, "Your watch can't measure HRV, so on its own it can't tell whether you are in a flare. "
                         "Add your Visible export, or tell the app how you feel, to get flare tracking.")
+    elif fl == "active" and easing:
+        headline, zc = "Looking better: today shows no flare signs yet. Don't push, take it easy. Your data shows you are recovering.", WARN
+        notes.insert(0, "Flare days earlier this week, but none today and today's signals are lower. The flare rule still counts the last "
+                        f"{FLARE_WINDOW} days, so it will keep showing for a day or two; strain and pace stay cautious until then.")
     elif fl == "active":
         headline, zc = "Your data points to an active flare. Resting is reasonable.", ALERT
         notes.insert(0, f"Flare signals: {why}." if why else f"Several flare signals have shown up over the last {FLARE_WINDOW} days.")
@@ -4252,6 +4292,8 @@ def pet_state(f):
     st = float(strain.iloc[-1]) if len(strain) and strain.index[-1] >= last - pd.Timedelta(days=1) else np.nan
     stab = f["stability"].dropna()
     sb = float(stab.iloc[-1]) if len(stab) and stab.index[-1] >= last - pd.Timedelta(days=1) else np.nan
+    if fl == "active" and "flare_easing" in f and bool(f["flare_easing"].iloc[-1]):
+        return "rest", "Looking better: take it easy, you are recovering"
     if fl == "active":
         return "blanket", "Flare signals: time to rest"
     if over:
@@ -4345,6 +4387,8 @@ def build_settings_html():
             f"Open the app and click <b>Settings</b> on the first window (or start it with <code>--settings</code>).</p>"
             f"<div class='panel'><div class='msg'>Cycle data is currently <b>{state}</b>.</div>"
             f"<div class='lit'><b>In the app's Settings window</b>"
+            f"<b style='display:inline;font-weight:600;color:var(--text)'>Change an earlier day</b>: missed a few days? Open the app, click <b>Settings</b>, then <b>Change an earlier day...</b> "
+            f"to fix the flare, sleep times, period, mood or HRV for any of the last 7 days. Each section shows what Garmin has for that day, with a <b>Use Garmin data</b> button.<br><br>"
             f"<b style='display:inline;font-weight:600;color:var(--text)'>Turn off cycle data</b>: for people who do not have periods or do not want them tracked. When it is on, nothing about periods is requested from Garmin, "
             f"read from saved files, asked in the daily check-in or shown here.<br><br>"
             f"<b style='display:inline;font-weight:600;color:var(--text)'>Delete period data</b>: permanently erases the period, cycle, mood, discharge and cycle-symptom information this app saved on your computer "
@@ -4706,6 +4750,56 @@ def settings_window(parent=None):
         except Exception as ex:
             messagebox.showerror("Check-in", f"Could not open the check-in: {ex}", parent=win)
     tk.Button(win, text="Change today's answers...", command=change_today, font=("Segoe UI", 10, "bold"), padx=14, pady=5).pack(padx=24, pady=(0, 10), anchor="w")
+
+    def change_earlier():
+        try:
+            edit_past_day(win)
+        except Exception as ex:
+            messagebox.showerror("Change an earlier day", f"Could not open this: {ex}", parent=win)
+    tk.Button(win, text="Change an earlier day...", command=change_earlier, font=("Segoe UI", 10, "bold"), padx=14, pady=5).pack(padx=24, pady=(0, 10), anchor="w")
+    tk.Frame(win, bg="#2a323d", height=1).pack(fill="x", padx=24, pady=6)
+    tk.Label(win, text="Correct a night's sleep", font=("Segoe UI", 11, "bold"), bg=BG_, fg=FG_).pack(padx=24, anchor="w")
+    tk.Label(win, text="The watch sometimes counts lying awake in bed as sleep, or misses a night. Pick any of the last 7 nights Garmin recorded and "
+                       "give the times or hours that are right. The dashboard picks the change up the next time you run it.",
+             bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=430).pack(padx=24, pady=(0, 8), anchor="w")
+
+    def correct_night():
+        try:
+            nights = []
+            sp = CACHES["sleep"]
+            raw_s = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
+            for dk in sorted(raw_s)[-7:]:
+                r_ = raw_s[dk]
+                if r_ and r_.get("onset_ms") and r_.get("offset_ms"):
+                    nights.append((dk, r_))
+            if not nights:
+                messagebox.showinfo("Correct a night's sleep", "No saved Garmin sleep yet. Run the dashboard once first.", parent=win)
+                return
+            nights.reverse()
+            names = []
+            for dk, r_ in nights:
+                a_ = dt.datetime.fromtimestamp(r_["onset_ms"] / 1000, tz=dt.timezone.utc).replace(tzinfo=None)
+                b_ = dt.datetime.fromtimestamp(r_["offset_ms"] / 1000, tz=dt.timezone.utc).replace(tzinfo=None)
+                names.append(f"{b_:%a %b %d}: {a_:%I:%M %p} to {b_:%I:%M %p} ({(r_.get('asleep_s') or 0) / 3600.0:.1f} h asleep)")
+            pick = tk.Toplevel(win)
+            pick.title("Correct a night's sleep")
+            pick.configure(bg=BG_)
+            pick.resizable(False, False)
+            tk.Label(pick, text="Which night?", bg=BG_, fg=FG_, font=("Segoe UI", 10, "bold")).pack(padx=20, pady=(14, 4), anchor="w")
+            sel = tk.StringVar(value=names[0])
+            tk.OptionMenu(pick, sel, *names).pack(padx=20, anchor="w")
+
+            def go():
+                i_ = names.index(sel.get())
+                pick.destroy()
+                sleep_popup(win, nights[i_][0], nights[i_][1], later=False)
+            tk.Button(pick, text="Next", command=go, font=("Segoe UI", 10, "bold"), padx=14, pady=4).pack(padx=20, pady=14, anchor="w")
+            pick.transient(win)
+            pick.grab_set()
+            win.wait_window(pick)
+        except Exception as ex:
+            messagebox.showerror("Correct a night's sleep", f"Could not open this: {ex}", parent=win)
+    tk.Button(win, text="Correct a night...", command=correct_night, font=("Segoe UI", 10, "bold"), padx=14, pady=5).pack(padx=24, pady=(0, 10), anchor="w")
     tk.Frame(win, bg="#2a323d", height=1).pack(fill="x", padx=24, pady=6)
     tk.Label(win, text="Re-pull recent days from Garmin", font=("Segoe UI", 11, "bold"), bg=BG_, fg=FG_).pack(padx=24, anchor="w")
     tk.Label(win, text="If recent days look wrong or empty here but fine in the Garmin app, choose how many days to ask Garmin for again. "
@@ -5042,6 +5136,24 @@ def parse_date_text(txt):
         return None
 
 
+def ongoing_period_start():
+    """The day a period you logged here began, if it is still going (logged as a period day yesterday or today with no gap): that is the
+    sensible start date to offer. Otherwise today, since a new period starting today is what a Yes now means."""
+    try:
+        if SYMPTOMS_CSV.exists():
+            d = pd.read_csv(SYMPTOMS_CSV, dtype=str, keep_default_na=False)
+            if "period" in d:
+                on = {dt.datetime.strptime(x.strip(), "%Y-%m-%d").date() for x, p_ in zip(d["date"], d["period"]) if p_.strip() == "1" and x.strip()}
+                day = date.today() if date.today() in on else date.today() - timedelta(days=1)
+                if day in on:
+                    while day - timedelta(days=1) in on:
+                        day -= timedelta(days=1)
+                    return day
+    except Exception as ex:
+        log(f"Could not look up an ongoing period start: {ex}")
+    return date.today()
+
+
 def period_question_off():
     return (not TRACK_PERIOD) or PERIOD_OFF.exists()
 
@@ -5067,7 +5179,7 @@ def ask_flare_checkin(parent, force=False):
              bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=420).pack(padx=20, pady=(14, 6), anchor="w")
     flare_v = tk.StringVar(value=today_value("flare") if force else "")
     period_v = tk.StringVar(value=today_value("period") if force else "")
-    start_v = tk.StringVar(value=date.today().isoformat())
+    start_v = tk.StringVar(value=ongoing_period_start().isoformat())
     off_v = tk.IntVar(value=0)
     mood_v = tk.StringVar(value=today_value("mood") if force else "")
     disc_v = tk.StringVar(value=today_value("discharge") if force else "")
@@ -5078,8 +5190,10 @@ def ask_flare_checkin(parent, force=False):
         r = tk.Frame(parent_, bg=BG_)
         r.pack(anchor="w", padx=20, pady=(0, 8))
         for text, val in items:
-            tk.Radiobutton(r, text=text, variable=var, value=val, bg=BG_, fg=FG_, selectcolor="#1a2029", activebackground=BG_,
-                           activeforeground=FG_, font=("Segoe UI", 10)).pack(side="left", padx=(0, 12))
+            # tristatevalue: Tk draws every button in "mixed" state when the variable is empty (its default tristate value is ""), which made
+            # Yes, No and Skip all look ticked. A value that never occurs turns that off, so only Skip shows as chosen.
+            tk.Radiobutton(r, text=text, variable=var, value=val, tristatevalue="__never__", bg=BG_, fg=FG_, selectcolor="#1a2029",
+                           activebackground=BG_, activeforeground=FG_, font=("Segoe UI", 10)).pack(side="left", padx=(0, 12))
 
     if ask_flare:
         tk.Label(win, text="Are you in a flare today?", bg=BG_, fg=FG_, font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=20)
@@ -5090,7 +5204,7 @@ def ask_flare_checkin(parent, force=False):
     if ask_period:
         tk.Label(win, text="Is your period happening today? (spotting counts)", bg=BG_, fg=FG_, font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=20)
         radios(win, period_v, [("Yes", "1"), ("No", "0"), ("Skip", "")])
-        tk.Label(win, text="If yes, it started on (YYYY-MM-DD or MM/DD). Change this if it began earlier:", bg=BG_, fg=MU_,
+        tk.Label(win, text="If yes: the day this period STARTED (YYYY-MM-DD or MM/DD). It is filled in from your last logged period day if it is still going, otherwise today:", bg=BG_, fg=MU_,
                  font=("Segoe UI", 9)).pack(anchor="w", padx=20)
         tk.Entry(win, textvariable=start_v, width=14, font=("Segoe UI", 11)).pack(anchor="w", padx=20, pady=(0, 6))
         tk.Label(win, text="Optional: mood today (1 low to 5 great)", bg=BG_, fg=MU_, font=("Segoe UI", 9)).pack(anchor="w", padx=20)
@@ -5146,6 +5260,262 @@ def ask_flare_checkin(parent, force=False):
     parent.wait_window(win)
 
 
+def day_value(col, key):
+    """The saved answer for one symptoms.csv column on one date (YYYY-MM-DD), or '' if there is none."""
+    try:
+        if not SYMPTOMS_CSV.exists():
+            return ""
+        d = pd.read_csv(SYMPTOMS_CSV, dtype=str, keep_default_na=False)
+        if col not in d:
+            return ""
+        v = d.loc[d["date"].str.strip() == key, col].astype(str).str.strip()
+        return v[v != ""].iloc[-1] if (v != "").any() else ""
+    except Exception:
+        return ""
+
+
+def period_run_start(day):
+    """First day of the run of logged period days that includes `day` (or the day before it), else `day`."""
+    try:
+        if SYMPTOMS_CSV.exists():
+            d = pd.read_csv(SYMPTOMS_CSV, dtype=str, keep_default_na=False)
+            if "period" in d:
+                on = {dt.datetime.strptime(x.strip(), "%Y-%m-%d").date() for x, p_ in zip(d["date"], d["period"]) if p_.strip() == "1" and x.strip()}
+                cur = day if day in on else day - timedelta(days=1)
+                if cur in on:
+                    while cur - timedelta(days=1) in on:
+                        cur -= timedelta(days=1)
+                    return cur
+    except Exception as ex:
+        log(f"Could not look up a period start: {ex}")
+    return day
+
+
+def garmin_day_facts(key):
+    """What Garmin's saved data says for one date: {'sleep': record or None, 'period': text or '', 'hrv': number or None}. All read from the cache files."""
+    out = {"sleep": None, "period": "", "hrv": None}
+    try:
+        sp = CACHES["sleep"]
+        r = (json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}).get(key)
+        if r and r.get("onset_ms") and r.get("offset_ms"):
+            out["sleep"] = r
+    except Exception:
+        pass
+    try:
+        hp = CACHES["hrv"]
+        v = ((json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}).get(key) or {}).get("hrv")
+        out["hrv"] = float(v) if v not in (None, "") else None
+    except Exception:
+        pass
+    try:
+        mp = CACHES["menstrual"]
+        ds = (((json.loads(mp.read_text(encoding="utf-8")) if mp.exists() else {}).get("days") or {}).get(key) or {}).get("daySummary") or {}
+        if ds.get("startDate"):
+            a = dt.datetime.strptime(ds["startDate"], "%Y-%m-%d").date()
+            k = dt.datetime.strptime(key, "%Y-%m-%d").date()
+            ln = int(ds.get("periodLength") or 0)
+            inside = ln > 0 and 0 <= (k - a).days < ln
+            out["period"] = (f"period day {(k - a).days + 1} (started {a:%b %d})" if inside
+                             else f"not a period day (cycle day {ds.get('dayInCycle', '?')}, last period started {a:%b %d})")
+    except Exception:
+        pass
+    return out
+
+
+def edit_past_day(parent):
+    """Settings: pick one of the last 7 days, then change that day's flare, sleep times, period/mood and HRV answers. Each section shows what Garmin
+    has for that day and a button to go back to it (this clears your own answer for that section)."""
+    if not tk:
+        return
+    BG_, FG_, MU_ = "#12161c", "white", "#8d96a3"
+    today = date.today()
+    days = [today - timedelta(days=i) for i in range(7)]
+    names = [f"{x:%a %b %d}" + (" (today)" if x == today else "") for x in days]
+    pick = tk.Toplevel(parent)
+    pick.title("Change an earlier day")
+    pick.configure(bg=BG_)
+    pick.resizable(False, False)
+    tk.Label(pick, text="Which day?", bg=BG_, fg=FG_, font=("Segoe UI", 10, "bold")).pack(padx=20, pady=(14, 4), anchor="w")
+    sel = tk.StringVar(value=names[1])
+    tk.OptionMenu(pick, sel, *names).pack(padx=20, anchor="w")
+    chosen = {}
+
+    def nxt():
+        chosen["day"] = days[names.index(sel.get())]
+        pick.destroy()
+    tk.Button(pick, text="Next", command=nxt, font=("Segoe UI", 10, "bold"), padx=14, pady=4).pack(padx=20, pady=14, anchor="w")
+    pick.transient(parent)
+    pick.grab_set()
+    parent.wait_window(pick)
+    if "day" not in chosen:
+        return
+    D = chosen["day"]
+    key = D.isoformat()
+    G = garmin_day_facts(key)
+    win = tk.Toplevel(parent)
+    win.title(f"Change {D:%a %b %d}")
+    win.configure(bg=BG_)
+    win.resizable(False, False)
+    tk.Label(win, text=f"{D:%A, %B %d}", font=("Segoe UI", 13, "bold"), bg=BG_, fg=FG_).pack(padx=20, pady=(14, 2), anchor="w")
+    tk.Label(win, text="Your answers are filled in. Under each question is what Garmin has for that day; Use Garmin data drops your answer for that section.",
+             bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=430).pack(padx=20, pady=(0, 6), anchor="w")
+    state = tk.Label(win, text="", bg=BG_, fg="#7bd88f", font=("Segoe UI", 9))
+
+    def sect(title):
+        tk.Frame(win, bg="#2a323d", height=1).pack(fill="x", padx=20, pady=6)
+        tk.Label(win, text=title, bg=BG_, fg=FG_, font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=20)
+
+    def note(txt):
+        tk.Label(win, text=txt, bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=430).pack(anchor="w", padx=20, pady=(0, 3))
+
+    def radios(var, items):
+        r = tk.Frame(win, bg=BG_)
+        r.pack(anchor="w", padx=20, pady=(0, 4))
+        for text, val in items:
+            tk.Radiobutton(r, text=text, variable=var, value=val, tristatevalue="__never__", bg=BG_, fg=FG_, selectcolor="#1a2029", activebackground=BG_,
+                           activeforeground=FG_, font=("Segoe UI", 10)).pack(side="left", padx=(0, 12))
+
+    def entry(var, width):
+        tk.Entry(win, textvariable=var, width=width, font=("Segoe UI", 11)).pack(anchor="w", padx=20, pady=(0, 4))
+
+    saved = {c: day_value(c, key) for c in ("flare", "period", "mood", "discharge", "period_symptoms", "hrv", "bed", "wake", "sleep_h")}
+    # flare
+    sect("Were you in a flare?")
+    flare_v = tk.StringVar(value=saved["flare"])
+    radios(flare_v, [("Yes", "1"), ("No", "0"), ("Not answered", "")])
+    note("Garmin has no flare data; the dashboard works it out from your HRV, resting heart rate and what you log.")
+    # sleep
+    sect("Sleep (the night that ended this morning)")
+    gs = G["sleep"]
+    on = off = None
+    if gs:
+        on = dt.datetime.fromtimestamp(gs["onset_ms"] / 1000, tz=dt.timezone.utc).replace(tzinfo=None)
+        off = dt.datetime.fromtimestamp(gs["offset_ms"] / 1000, tz=dt.timezone.utc).replace(tzinfo=None)
+        note(f"Garmin: {on:%I:%M %p} to {off:%I:%M %p}, {(gs.get('asleep_s') or 0) / 3600.0:.1f} h asleep.")
+    else:
+        note("Garmin has no sleep saved for this night.")
+    has_fix = bool(saved["bed"] or saved["wake"] or saved["sleep_h"])
+    bed_v = tk.StringVar(value=saved["bed"] or (f"{on:%H:%M}" if on else ""))
+    wake_v = tk.StringVar(value=saved["wake"] or (f"{off:%H:%M}" if off else ""))
+    hrs_v = tk.StringVar(value=saved["sleep_h"])
+    init_sleep = (bed_v.get(), wake_v.get(), hrs_v.get())
+    tk.Label(win, text="Went to bed (24-hour, e.g. 19:00)   |   Woke up   |   Hours actually slept (optional)", bg=BG_, fg=MU_, font=("Segoe UI", 9)).pack(anchor="w", padx=20)
+    rw = tk.Frame(win, bg=BG_)
+    rw.pack(anchor="w", padx=20, pady=(0, 4))
+    for v_, w_ in ((bed_v, 8), (wake_v, 8), (hrs_v, 8)):
+        tk.Entry(rw, textvariable=v_, width=w_, font=("Segoe UI", 11)).pack(side="left", padx=(0, 10))
+
+    def use_garmin_sleep():
+        save_sleep_correction(key, "", "", "")
+        bed_v.set(f"{on:%H:%M}" if on else "")
+        wake_v.set(f"{off:%H:%M}" if off else "")
+        hrs_v.set("")
+        init = (bed_v.get(), wake_v.get(), "")
+        init_sleep_box[:] = [init]
+        state.config(text="Sleep: using Garmin's times again.")
+    init_sleep_box = [init_sleep]
+    if gs or has_fix:
+        tk.Button(win, text="Use Garmin data", command=use_garmin_sleep, padx=10, pady=2).pack(anchor="w", padx=20, pady=(0, 4))
+    # period and mood
+    sect("Period, mood and cycle notes")
+    note("Garmin: " + (G["period"] if G["period"] else "no cycle information saved for this day."))
+    period_v = tk.StringVar(value=saved["period"])
+    radios(period_v, [("Period day", "1"), ("Not a period day", "0"), ("Not answered", "")])
+    tk.Label(win, text="If a period day: the day it STARTED (YYYY-MM-DD or MM/DD)", bg=BG_, fg=MU_, font=("Segoe UI", 9)).pack(anchor="w", padx=20)
+    start_v = tk.StringVar(value=period_run_start(D).isoformat())
+    entry(start_v, 14)
+    tk.Label(win, text="Mood (1 low to 5 great)", bg=BG_, fg=MU_, font=("Segoe UI", 9)).pack(anchor="w", padx=20)
+    mood_v = tk.StringVar(value=saved["mood"])
+    radios(mood_v, [("1", "1"), ("2", "2"), ("3", "3"), ("4", "4"), ("5", "5"), ("None", "")])
+    tk.Label(win, text="Cycle symptoms (cramps, bloating, headache...)", bg=BG_, fg=MU_, font=("Segoe UI", 9)).pack(anchor="w", padx=20)
+    sym_v = tk.StringVar(value=saved["period_symptoms"])
+    entry(sym_v, 36)
+
+    def use_garmin_period():
+        save_symptom_fields(key, {"period": ""})
+        period_v.set("")
+        state.config(text="Period: your answer for this day was removed, so Garmin's cycle data is used.")
+    if G["period"] or saved["period"]:
+        tk.Button(win, text="Use Garmin data", command=use_garmin_period, padx=10, pady=2).pack(anchor="w", padx=20, pady=(0, 4))
+    # hrv
+    sect("HRV from Visible (ms)")
+    note("Garmin: " + (f"{G['hrv']:.0f} ms" if G["hrv"] is not None else "your watch has no HRV for this day."))
+    hrv_v = tk.StringVar(value=saved["hrv"])
+    entry(hrv_v, 10)
+
+    def use_garmin_hrv():
+        save_symptom_fields(key, {"hrv": ""})
+        hrv_v.set("")
+        state.config(text="HRV: your number was removed, so Garmin's reading is used.")
+    if G["hrv"] is not None:
+        tk.Button(win, text="Use Garmin data", command=use_garmin_hrv, padx=10, pady=2).pack(anchor="w", padx=20, pady=(0, 4))
+    state.pack(anchor="w", padx=20, pady=(6, 0))
+
+    def save():
+        try:
+            hv = hrv_v.get().strip()
+            if hv:
+                try:
+                    hvf = float(hv)
+                except ValueError:
+                    hvf = None
+                if hvf is None or not (5 <= hvf <= 300):
+                    messagebox.showwarning("HRV", "Please type your HRV as a number of milliseconds, like 54.", parent=win)
+                    return
+            bed, wake, hrs = bed_v.get().strip(), wake_v.get().strip(), hrs_v.get().strip()
+            sleep_changed = (bed, wake, hrs) != init_sleep_box[0]
+            if sleep_changed:
+                if bed and wake and not (parse_clock(bed) and parse_clock(wake)):
+                    messagebox.showwarning("Sleep times", "Please type times like 02:30 or 19:00.", parent=win)
+                    return
+                if bool(bed) != bool(wake):
+                    messagebox.showwarning("Sleep times", "Enter both a bed time and a wake time, or clear both and enter only the hours.", parent=win)
+                    return
+                if hrs:
+                    try:
+                        if not 0 < float(hrs) <= 24:
+                            raise ValueError
+                    except ValueError:
+                        messagebox.showwarning("Sleep hours", "Hours slept should be a number such as 4.5.", parent=win)
+                        return
+            sd = None
+            if period_v.get() == "1" and saved["period"] != "1":
+                sd = parse_date_text(start_v.get())
+                if sd is None or sd > D or (D - sd).days > 20:
+                    messagebox.showwarning("Period start", "Please type the start date like 2026-11-02 or 11/02 (up to 20 days before this day).", parent=win)
+                    return
+            fields = {}
+            if flare_v.get() != saved["flare"]:
+                fields["flare"] = flare_v.get()
+            if hv != saved["hrv"]:
+                fields["hrv"] = f"{float(hv):g}" if hv else ""
+            if mood_v.get() != saved["mood"]:
+                fields["mood"] = mood_v.get()
+            if sym_v.get().strip() != saved["period_symptoms"]:
+                fields["period_symptoms"] = sym_v.get().strip()
+            if period_v.get() != saved["period"] and period_v.get() != "1":
+                fields["period"] = period_v.get()
+            if fields:
+                save_symptom_fields(key, fields)
+            if sd is not None:
+                for k in range((D - sd).days + 1):
+                    save_symptom_fields((sd + timedelta(days=k)).isoformat(), {"period": "1"})
+            if sleep_changed:
+                save_sleep_correction(key, bed, wake, hrs)
+        except Exception as ex:
+            log(f"Could not save the earlier day: {ex}")
+            messagebox.showerror("Change an earlier day", f"Could not save: {ex}", parent=win)
+            return
+        win.destroy()
+    row = tk.Frame(win, bg=BG_)
+    row.pack(pady=(8, 16))
+    tk.Button(row, text="Save", command=save, bg="#4a90d9", fg="white", relief="flat", padx=14, pady=4).pack(side="left", padx=6)
+    tk.Button(row, text="Cancel", command=win.destroy, padx=12, pady=4).pack(side="left", padx=6)
+    win.transient(parent)
+    win.grab_set()
+    parent.wait_window(win)
+
+
 def ask_sleep_correction(parent, raw):
     """Optional popup about the most recent night: Garmin's sleep times are not always right, so you can replace them."""
     if not tk:
@@ -5160,18 +5530,27 @@ def ask_sleep_correction(parent, raw):
         done = set()
     if d in done or d in load_sleep_overrides():
         return
+    sleep_popup(parent, d, r, later=True)
+
+
+def sleep_popup(parent, d, r, later=True):
+    """The sleep-times popup for one night (d = the day you woke up, r = Garmin's record). later=False is the Settings version for any past
+    night: your saved correction, if there is one, is filled in instead of Garmin's times, and there is no 'Ask me later' button."""
     utc = dt.timezone.utc
     on = dt.datetime.fromtimestamp(r["onset_ms"] / 1000, tz=utc).replace(tzinfo=None)
     off = dt.datetime.fromtimestamp(r["offset_ms"] / 1000, tz=utc).replace(tzinfo=None)
     asleep = (r.get("asleep_s") or 0) / 3600.0
     win = tk.Toplevel(parent)
-    win.title("Check last sleep")
+    win.title("Check last sleep" if later else "Correct a night's sleep")
     win.configure(bg="#12161c")
     win.resizable(False, False)
     tk.Label(win, text=f"Garmin recorded your sleep ending {off:%a %b %d} as {on:%I:%M %p} to {off:%I:%M %p}, "
                        f"{asleep:.1f} hours asleep.\nWatch sleep times are not always right. Is that about right?",
              bg="#12161c", fg="white", font=("Segoe UI", 10), justify="left").pack(padx=20, pady=(16, 8))
-    vals = {"bed": tk.StringVar(value=f"{on:%H:%M}"), "wake": tk.StringVar(value=f"{off:%H:%M}"), "hrs": tk.StringVar(value="")}
+    _ov = {} if later else load_sleep_overrides().get(d, {})
+    _t = lambda c: c.strftime("%H:%M") if hasattr(c, "strftime") else (str(c) if c else "")
+    vals = {"bed": tk.StringVar(value=_t(_ov.get("bed")) or f"{on:%H:%M}"), "wake": tk.StringVar(value=_t(_ov.get("wake")) or f"{off:%H:%M}"),
+            "hrs": tk.StringVar(value=(f"{_ov['sleep_h']:g}" if _ov.get("sleep_h") else ""))}
     for key, label in (("bed", "Went to bed (24-hour, e.g. 02:30)"), ("wake", "Woke up (24-hour, e.g. 10:00)"),
                        ("hrs", "Hours you actually slept (optional, e.g. 4.5)")):
         tk.Label(win, text=label, bg="#12161c", fg="#8d96a3", font=("Segoe UI", 9)).pack(anchor="w", padx=20)
@@ -5215,8 +5594,9 @@ def ask_sleep_correction(parent, raw):
     row = tk.Frame(win, bg="#12161c")
     row.pack(pady=(6, 16))
     tk.Button(row, text="Save my correction", command=save, bg="#4a90d9", fg="white", relief="flat", padx=12, pady=4).pack(side="left", padx=6)
-    tk.Button(row, text="Garmin is right", command=keep, padx=12, pady=4).pack(side="left", padx=6)
-    tk.Button(row, text="Ask me later", command=win.destroy, padx=12, pady=4).pack(side="left", padx=6)
+    if later:
+        tk.Button(row, text="Garmin is right", command=keep, padx=12, pady=4).pack(side="left", padx=6)
+    tk.Button(row, text="Ask me later" if later else "Cancel", command=win.destroy, padx=12, pady=4).pack(side="left", padx=6)
     win.transient(parent)
     win.grab_set()
     parent.wait_window(win)

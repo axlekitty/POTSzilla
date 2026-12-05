@@ -1,6 +1,15 @@
 # Changelog
 
-Current version: **4.11.0**. The version number lives in `POTSzilla_dashboard_4.11.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.11.1**. The version number lives in `POTSzilla_dashboard_4.11.1.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.11.1
+- Flare status: when the flare rule still says Active but today has no flare signals at all and is lower than the worst of the last 4 days, the card, badge, headline and mascot say "looking better, don't push, take it easy. Your data shows you are recovering" in orange instead of a red Active flare. The flare rule, strain and pace ceiling are unchanged; telling the app you are in a flare turns it red again.
+- The HRV drop badge now says when the drop happened (today, yesterday or N days ago, with the date) and only says "possible flare incoming" when it was today.
+- The Symptoms badge only appears when you logged symptoms today or yesterday; an older entry stays on its card, greyed out and marked "not used today".
+- The check-in's period start date is filled in from your logged period if it is still going, otherwise today, and is labelled as the day the period started.
+- Fixed Yes, No and Skip all looking ticked in the check-in questions: only Skip shows as chosen until you answer.
+- New in the app's Settings window: "Change an earlier day..." (any of the last 7 days: flare, sleep times, period, mood, HRV, with what Garmin has for that day and a Use Garmin data button per section) and "Correct a night..." for sleep times.
+- The dashboard's Settings tab points to where earlier days can be changed.
 
 ## 4.11.0
 - Update check at start-up: the app asks GitHub for one small file (latest.txt) to see whether a newer version exists. If so, a window offers Update, Not now or Skip this version. Update saves the new script as a new file next to this one; your old script, saved data and settings are not touched. Nothing about you is sent.
