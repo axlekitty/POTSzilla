@@ -23,7 +23,7 @@ All pictures use made-up demo data.
 
 <img src="screenshots/intensity-minutes.png" alt="Intensity minutes" width="480">
 
-**Version 4.11.2** (see [CHANGELOG.md](CHANGELOG.md))
+**Version 4.12.0** (see [CHANGELOG.md](CHANGELOG.md))
 
 **Who it might help:** people managing chronic illness who need to pace their energy, such as ME/CFS, POTS, lupus, or other autoimmune conditions that can benefit from self-monitoring biometric data. It shows when your body is under strain and when to rest. It is not specific to any one condition.
 
@@ -31,18 +31,19 @@ All pictures use made-up demo data.
 
 ## What it does
 
-- **Today:** a banner of badges for every warning (flare, HRV, resting heart rate, stability, strain and more) plus sleep and your next period, then a list of cards: flare status first, then pace points, sleep, resting heart rate, overnight HRV, stability and strain. Cards that need attention get an emoji, a CAUTION / HIGH / ALERT tag and a thicker border, so the level never depends on colour alone. Each card shows the last 14 days against your own usual range.
-- **Flare detection:** your own 60-day, flare-resistant baseline for HRV, resting heart rate, stress and sleep, with a stability score from 1 to 5 (calibrated to your Visible history when you have one), flare signs, active-flare and nap detection, and strain that comes only from your body signals.
-- **Sleep:** Garmin's sleep stages with a movement overlay, plus a dashboard-estimated sleep score (duration, overnight stress and recovery, restfulness, depth), since older watches report no score.
+- **Today:** an eight-week calendar where each flare is one strip and each day shows its stability, a banner of badges for every warning (flare, HRV, resting heart rate, stability, strain and more) plus sleep and your next period, then a list of cards: flare status first, then pace points, sleep, resting heart rate, overnight HRV, stability and strain. Cards that need attention get a CAUTION / WARNING / ALERT tag and a thicker border, so the level never depends on colour alone. Each card shows the last 14 days against your own usual range.
+- **Flare detection:** your own 60-day, flare-resistant baseline for HRV, resting heart rate, stress and sleep, with a stability score from 1 to 5 (calibrated to your Visible history when you have one), flare signs, active-flare detection, and strain that comes only from your body signals.
+- **Sleep:** a sleep timing chart (bed to wake, disrupted nights flagged), how your sleep looks around flares, Garmin's sleep stages with a movement overlay, plus a dashboard-estimated sleep score (duration, overnight stress and recovery, restfulness, depth), since older watches report no score.
 - **Pace:** a daily pace-point budget with a gauge and a "REST!" verdict, the minutes spent in the over-exertion zone, and the intensity minutes you actually used.
 - **Cycle (optional):** phase, wheel, flare-by-phase patterns and period markers. It can be switched off entirely, and every cycle-related file can be deleted from Settings.
+- **Visible (only if you use it):** your Visible PDF reports and Visible's own HRV, stability and pace-point graphs.
 - **Recovery:** how many days each flare took to recover, and what came before it (exertion, pressure drops).
-- **Timeline, Patterns and How it works:** shared-axis charts, what seems linked to what (grouped and summarised in plain language), a flare-prediction backtest, and the reasoning behind every number.
+- **Timeline, Patterns and How it works:** shared-axis charts, what seems linked to what (grouped and summarised in plain language), what tends to set off your flares (pressure drops, disrupted nights, big step or strain days), a flare-prediction backtest, and the reasoning behind every number.
 - **Accessibility:** a colourblind-safe palette, slow animation (nothing flashes faster than about 2 to 3 changes per second), and a Settings switch to turn the mascot animation off.
 
 ## Download
 
-* **[Download POTSzilla_dashboard_4.11.2.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_4.11.2.pyw)** *(Right-click and choose **Save link as...**)*
+* **[Download POTSzilla_dashboard_4.12.0.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_4.12.0.pyw)** *(Right-click and choose **Save link as...**)*
 * **[Download requirements.txt](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/requirements.txt)** *(Right-click and choose **Save link as...**)*
 * **[Download the full repository (.zip)](https://github.com/axlekitty/POTSzilla/archive/refs/heads/main.zip)** *(One-click download of all files)*
 
@@ -73,7 +74,7 @@ pip install pandas numpy plotly garminconnect
 (On Mac/Linux use `pip3`. If `pip` is not found on Windows, try `python -m pip install ...`.)
 
 **3. Run it**
-Put `POTSzilla_dashboard_4.11.2.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_4.11.2.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
+Put `POTSzilla_dashboard_4.12.0.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_4.12.0.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
 
 If a window does not appear, check `garmin_error_log.txt` in the same folder; the app writes its errors there.
 

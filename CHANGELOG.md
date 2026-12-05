@@ -1,6 +1,25 @@
 # Changelog
 
-Current version: **4.11.2**. The version number lives in `POTSzilla_dashboard_4.11.2.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.12.0**. The version number lives in `POTSzilla_dashboard_4.12.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.12.0
+- The Today tab's Last 8 weeks calendar is reworked. Each flare is one orange strip from its first to its last day, including any better days in between (the same span the Recovery tab uses). Each day is shaded and given a bar by its stability: lower is taller and redder, the number sits beside the bar, and a ~ with a faded bar means estimated. A 3 inside a flare is yellow. Period days show a droplet, large pressure drops show a bright triangle, and the legend sits on the right so the whole calendar fits on one screen. Hover a day for the details.
+- Two flares are now counted as one when the quiet days between them number 3 or fewer and none has any HRV data, since missing data cannot show recovery.
+- New Visible tab (only when Visible data or monthly PDF reports exist): your Visible PDF reports are shown there, monthly reports found in the main folder are moved into their own folder, and Visible's own HRV, stability score and pace points graphs are copied in (hidden when Visible does not provide them).
+- Patterns tab: new What tends to set off a flare panel. For a big pressure drop, a disrupted night, a high-step day and a high-strain day it shows how many flares started on that day or the next compared with ordinary days, and how often stability fell in the next 2 days. It is worded as a lean, not proof, and notes that stability is partly estimated from the same watch data.
+- Patterns tab: a comparison card that finds no difference now says so, instead of saying results will show as more days are logged.
+- Sleep tab: new Sleep timing chart (bed to wake for every night, your usual bedtime, disrupted nights flagged) and a Sleep around your flares panel. A night counts as disrupted when it is under 5 hours or the bedtime is far from your usual; a night with 0 hours counts too. Naps are no longer tracked because the watch does not detect them.
+- Pressure card: the graph shows the deviation from your normal pressure, highlights sudden drops, and is larger. Hovering a small graph shows that day's value.
+- Crashes no longer count toward flare signs; a separate panel shows the crashes you or Visible logged and what happened around them. The daily check-in and Change an earlier day both have optional nap and crash questions.
+- The stability estimate for days without a Visible score is calibrated against your own Visible history when you have at least 14 rated days, and a Visible score always wins. A stability field is in the check-in.
+- Pace card: shows a clear message when the day has not started, and a burn-rate line comparing the pace points you have used with the rate you are using, so you can see if you will run out.
+- The top flare level that said High now says Warning. The tab row is one justified line on a wider page, emojis were removed from the Right now cards and their setting, the header is toned down and the badges are smaller and sit on one row.
+- Today tab colours: good values are teal and typical values light blue on the Today tab only; every other tab keeps its blue and grey. High resting heart rate is red and strain is orange. Long sleep keeps its dark blue and purple.
+- Every clock time is shown as AM/PM with no leading zero, including the sleep-stage chart and the Garmin sleep lines in the pop-ups.
+- Typing 0 for hours slept in a sleep correction is accepted (no sleep that night); the bed and wake boxes are ignored then.
+- The Settings window now scrolls and keeps its Close button in view; check-in and Change an earlier day windows are scrollable and centred.
+- The Cycle tab and cycle questions are hidden when cycle tracking is off. Period start, end, prediction and confirmation handling was improved.
+- Start-up tidy: older POTSzilla_dashboard_x.y.z.pyw files next to the running script are moved into an old_versions folder (or your existing Old Scripts folder). A garmin_cache folder inside garmin_cache is folded into the outer one, with duplicates kept in Old duplicates. A Visible_Data_Export*.csv whose rows are all confirmed in the saved history is moved into a Visible exports (imported) folder.
 
 ## 4.11.2
 - When you press Update, the app now moves the old script into an old_versions folder next to it, opens the new version by itself and closes the old copy, so only one version is left in the main folder.
