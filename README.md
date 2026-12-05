@@ -23,7 +23,7 @@ All pictures use made-up demo data.
 
 <img src="screenshots/intensity-minutes.png" alt="Intensity minutes" width="480">
 
-**Version 4.11.1** (see [CHANGELOG.md](CHANGELOG.md))
+**Version 4.11.2** (see [CHANGELOG.md](CHANGELOG.md))
 
 **Who it might help:** people managing chronic illness who need to pace their energy, such as ME/CFS, POTS, lupus, or other autoimmune conditions that can benefit from self-monitoring biometric data. It shows when your body is under strain and when to rest. It is not specific to any one condition.
 
@@ -42,7 +42,7 @@ All pictures use made-up demo data.
 
 ## Download
 
-* **[Download POTSzilla_dashboard_4.11.1.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_4.11.1.pyw)** *(Right-click and choose **Save link as...**)*
+* **[Download POTSzilla_dashboard_4.11.2.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_4.11.2.pyw)** *(Right-click and choose **Save link as...**)*
 * **[Download requirements.txt](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/requirements.txt)** *(Right-click and choose **Save link as...**)*
 * **[Download the full repository (.zip)](https://github.com/axlekitty/POTSzilla/archive/refs/heads/main.zip)** *(One-click download of all files)*
 
@@ -73,7 +73,7 @@ pip install pandas numpy plotly garminconnect
 (On Mac/Linux use `pip3`. If `pip` is not found on Windows, try `python -m pip install ...`.)
 
 **3. Run it**
-Put `POTSzilla_dashboard_4.11.1.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_4.11.1.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
+Put `POTSzilla_dashboard_4.11.2.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_4.11.2.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
 
 If a window does not appear, check `garmin_error_log.txt` in the same folder; the app writes its errors there.
 
