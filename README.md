@@ -25,6 +25,16 @@ All pictures use made-up demo data.
 
 <img src="screenshots/intensity-minutes.png" alt="Intensity minutes" width="480">
 
+<img src="screenshots/timeline.png" alt="Everything on one timeline: strain, stability, events, resting heart rate, HRV and steps on shared dates (redrawn with made-up demo data)" width="720">
+
+<img src="screenshots/cycle.png" alt="Cycle tab: phase wheel, next period and time between periods (made-up demo data)" width="640">
+
+<img src="screenshots/patterns.png" alt="Patterns tab: what seems linked to what, from made-up demo data" width="640">
+
+<img src="screenshots/triggers.png" alt="What tends to set off a flare (made-up demo data)" width="640">
+
+<img src="screenshots/recovery.png" alt="Recovery tab: how long each flare took to settle (made-up demo data)" width="640">
+
 **Version 4.12.1** (see [CHANGELOG.md](CHANGELOG.md))
 
 **Who it might help:** people managing chronic illness who need to pace their energy, such as ME/CFS, POTS, lupus, or other autoimmune conditions that can benefit from self-monitoring biometric data. It shows when your body is under strain and when to rest. It is not specific to any one condition.
