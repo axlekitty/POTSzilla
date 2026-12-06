@@ -21,7 +21,20 @@ Click any picture to see it full size. The Sleep history, Pace points and Timeli
 
 **Version 4.12.1** (see [CHANGELOG.md](CHANGELOG.md))
 
-**Who it might help:** people managing chronic illness who need to pace their energy, such as ME/CFS, POTS, lupus, or other autoimmune conditions that can benefit from self-monitoring biometric data. It shows when your body is under strain and when to rest. It is not specific to any one condition.
+**Who it might help:** people managing a chronic illness where energy, symptoms and flares don't follow a schedule, such as ME/CFS, POTS, lupus and other autoimmune or dysautonomia conditions. It is not specific to any one condition, and it only compares you with your own normal.
+
+## Why it helps in daily life
+
+Living with a fluctuating illness means making the same guess every morning: *is today a day I can do things, or a day I pay for later?* Your watch gives you numbers, but a number on its own doesn't tell you what it means for you. PotsZilla turns that data into answers you can act on.
+
+- **Know before you crash, not after.** Your own baseline shows when resting heart rate, HRV, stress or sleep are drifting away from your normal, so a rough day can be spotted early enough to rest.
+- **A budget instead of guilt.** Pace points give you a daily ceiling that moves with how your body is doing, a gauge that shows how much is left, and a clear "REST!" when you've gone over. Pacing becomes something you can see, not something you second-guess.
+- **A calendar that shows how your weeks really went.** Each flare is one strip, each day shaded by how steady you were. It is easy to show a doctor, and it replaces trying to remember how last month went.
+- **Find your own triggers.** It lines up flares with pressure drops, disrupted nights, big step days and heavy-strain days, and says plainly when the pattern is clear, only a maybe, or not clear at all.
+- **See how long recovery really takes.** After each flare you can see how many days it took to settle and what came before it, which helps with planning around events and with setting expectations for yourself and other people.
+- **Cycle patterns, if you want them.** Optional and fully deletable: see whether your symptoms and flares line up with the phases of your cycle.
+- **Gentle and accessible.** A colourblind-safe palette, slow animation, and warnings that never rely on colour alone. It works from the data you already collect, so there is nothing new to log on bad days, though you can add a quick check-in or correct a night when the watch gets it wrong.
+- **Yours alone.** It runs on your own computer. Your data stays in files on your machine. There is no PotsZilla account or server (the few network calls it makes are listed under "Your data stays on your computer" below).
 
 > **Not medical advice.** PotsZilla compares you with your own recent normal. It is not a diagnosis, and nothing in it replaces your doctor.
 
