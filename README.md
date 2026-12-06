@@ -1,4 +1,7 @@
 # PotsZilla
+> ## ⚠️ Early alpha: a very crude work in progress
+> PotsZilla is **early alpha software**. It is rough, unfinished and changing quickly. Expect bugs, awkward screens, numbers that are wrong or confusing, and changes from one version to the next. Features may break, move or disappear. Please do not rely on it for anything important, and check what it tells you against how you actually feel and what your doctors say.
+
 The mascot reacts to your day:
 
 | Steady | Strained | Short night | Flare | Good day |
