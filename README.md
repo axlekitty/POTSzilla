@@ -21,7 +21,7 @@ All pictures use made-up demo data.
 
 <img src="screenshots/calendar.png" alt="Eight-week calendar: each flare is one orange strip, each day shaded and given a bar by its stability" width="640">
 
-<img src="screenshots/pace-gauge.png" alt="Pace tab: pace-points gauge with the minutes spent in the over-exertion zone" width="480">
+<img src="screenshots/pace-points.png" alt="Pace tab: pace-points gauge and the daily pace points chart with the ceiling line (made-up demo data)" width="640">
 
 <img src="screenshots/intensity-minutes.png" alt="Intensity minutes" width="480">
 
