@@ -17,7 +17,7 @@ All pictures use made-up demo data.
 
 <img src="screenshots/sleep.png" alt="Sleep tab: sleep stages with a movement line and the estimated sleep score" width="480">
 
-<img src="screenshots/calendar.png" alt="Eight-week calendar" width="320">
+<img src="screenshots/calendar.png" alt="Eight-week calendar: each flare is one orange strip, each day shaded and given a bar by its stability" width="640">
 
 <img src="screenshots/pace-gauge.png" alt="Pace tab: pace-points gauge with the minutes spent in the over-exertion zone" width="480">
 
