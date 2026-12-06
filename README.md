@@ -11,7 +11,7 @@ A personal health dashboard that turns your Garmin watch data (and, optionally, 
 
 All pictures use made-up demo data.
 
-Click any picture to see it full size. Pace points and Timeline charts are redrawn illustrations, not screenshots.
+Click any picture to see it full size. The Sleep history, Pace points and Timeline charts are redrawn illustrations, not screenshots.
 
 | | | |
 |---|---|---|
