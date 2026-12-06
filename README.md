@@ -11,29 +11,14 @@ A personal health dashboard that turns your Garmin watch data (and, optionally, 
 
 All pictures use made-up demo data.
 
-| A flare day | A good day |
-|---|---|
-| <img src="screenshots/today-flare-day.png" alt="Today tab on a flare day: warning badges in the banner and red alert cards with ALERT tags" width="320"> | <img src="screenshots/today-good-day.png" alt="Today tab on a good day" width="320"> |
+Click any picture to see it full size. Pace points and Timeline charts are redrawn illustrations, not screenshots.
 
-<img src="screenshots/sleep.png" alt="Sleep tab: sleep stages with a movement line and the estimated sleep score" width="480">
-
-<img src="screenshots/sleep-history.png" alt="Sleep history: hours slept each night split by stage, with flare days marked (made-up demo data)" width="640">
-
-<img src="screenshots/calendar.png" alt="Eight-week calendar: each flare is one orange strip, each day shaded and given a bar by its stability" width="640">
-
-<img src="screenshots/pace-points.png" alt="Pace tab: pace-points gauge and the daily pace points chart with the ceiling line (made-up demo data)" width="640">
-
-<img src="screenshots/intensity-minutes.png" alt="Intensity minutes" width="480">
-
-<img src="screenshots/timeline.png" alt="Everything on one timeline: strain, stability, events, resting heart rate, HRV and steps on shared dates (redrawn with made-up demo data)" width="720">
-
-<img src="screenshots/cycle.png" alt="Cycle tab: phase wheel, next period and time between periods (made-up demo data)" width="640">
-
-<img src="screenshots/patterns.png" alt="Patterns tab: what seems linked to what, from made-up demo data" width="640">
-
-<img src="screenshots/triggers.png" alt="What tends to set off a flare (made-up demo data)" width="640">
-
-<img src="screenshots/recovery.png" alt="Recovery tab: how long each flare took to settle (made-up demo data)" width="640">
+| | | |
+|---|---|---|
+| <a href="screenshots/today-flare-day.png"><img src="screenshots/today-flare-day.png" alt="Today tab on a flare day: warning badges and red alert cards (made-up demo data)" width="250"></a><br><sub>A flare day</sub> | <a href="screenshots/today-good-day.png"><img src="screenshots/today-good-day.png" alt="Today tab on a good day (made-up demo data)" width="250"></a><br><sub>A good day</sub> | <a href="screenshots/sleep.png"><img src="screenshots/sleep.png" alt="Sleep tab: sleep stages and the estimated sleep score (made-up demo data)" width="250"></a><br><sub>Sleep</sub> |
+| <a href="screenshots/sleep-history.png"><img src="screenshots/sleep-history.png" alt="Sleep history: hours slept each night split by stage, flare days marked (made-up demo data)" width="250"></a><br><sub>Sleep history</sub> | <a href="screenshots/calendar.png"><img src="screenshots/calendar.png" alt="Eight-week calendar: flare strips and stability shading (made-up demo data)" width="250"></a><br><sub>Calendar</sub> | <a href="screenshots/pace-points.png"><img src="screenshots/pace-points.png" alt="Pace tab: gauge and daily pace points chart (chart redrawn) (made-up demo data)" width="250"></a><br><sub>Pace points</sub> |
+| <a href="screenshots/intensity-minutes.png"><img src="screenshots/intensity-minutes.png" alt="Intensity minutes (made-up demo data)" width="250"></a><br><sub>Intensity minutes</sub> | <a href="screenshots/timeline.png"><img src="screenshots/timeline.png" alt="Everything on one timeline (redrawn) (made-up demo data)" width="250"></a><br><sub>Timeline</sub> | <a href="screenshots/cycle.png"><img src="screenshots/cycle.png" alt="Cycle tab: phase wheel and time between periods (made-up demo data)" width="250"></a><br><sub>Cycle</sub> |
+| <a href="screenshots/patterns.png"><img src="screenshots/patterns.png" alt="Patterns tab: what seems linked to what (made-up demo data)" width="250"></a><br><sub>Patterns</sub> | <a href="screenshots/triggers.png"><img src="screenshots/triggers.png" alt="What tends to set off a flare (made-up demo data)" width="250"></a><br><sub>Flare triggers</sub> | <a href="screenshots/recovery.png"><img src="screenshots/recovery.png" alt="Recovery tab: how long each flare took to settle (made-up demo data)" width="250"></a><br><sub>Recovery</sub> |
 
 **Version 4.12.1** (see [CHANGELOG.md](CHANGELOG.md))
 
