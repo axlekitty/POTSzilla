@@ -1,6 +1,14 @@
 # Changelog
 
-Current version: **4.12.1**. The version number lives in `POTSzilla_dashboard_4.12.1.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.13.0**. The version number lives in `POTSzilla_dashboard_4.13.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.13.0
+- The Today tab has a new full-width Pace points card in its own section above Right now: a dial that empties as you use points, the points used out of your ceiling, an orange pill for minutes in the over-exertion zone, small yesterday and typical-day badges, the day in hourly bars (a typical day dashed for the hours still to come) and the pace-rate line.
+- Flare status shows Easing (blue, arrow up) when today has few or no flare signs after recent flare days, and the headline says so. An active flare keeps the arrow down.
+- An earlier HRV drop shows as a Past badge under Body, not under Right now, and a sudden drop today is red.
+- New slim warning banners under the header: a pressure drop (when your own history links drops to flares), the luteal phase, and a period due within 4 days (cycle tracking only; the period banner replaces the luteal one).
+- The top badge strip keeps only badges that matter today, so a recovering day no longer shows an orange warning stripe.
+- Visible import also looks in Downloads and Downloads/Phone Link for any Windows user, copies the file into the app folder and asks whether to move or keep the original. Old copies are archived, never deleted.
 
 ## 4.12.1
 - The start-up tidy no longer empties your main folder when a renamed copy of the script (a test copy, say) is run. A renamed copy keeps the highest official POTSzilla_dashboard_x.y.z.pyw already in the folder and moves only lower versions, and moves nothing if there is none. A script with the official name still keeps itself and moves every lower version. Nothing is ever deleted.
