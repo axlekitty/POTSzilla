@@ -1,6 +1,18 @@
 # Changelog
 
-Current version: **4.13.0**. The version number lives in `POTSzilla_dashboard_4.13.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.14.0**. The version number lives in `POTSzilla_dashboard_4.14.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.14.0
+- Pace tab: a new hourly pace points card (today and yesterday by hour, with a dashed line at each day's ceiling pace and sleep shown in its own colors), a calmer layout with a teal three-level daily chart, and a gauge that keeps the data from the top card. Today uses a blue spread, yesterday a purple spread, from light to dark with how hard the hour was.
+- New warning banners: Pace warning (the last two hours ran above your ceiling pace, only while the heart-rate data is fresh) and Over your pace points (stays up until the next day).
+- Today pace card is slightly smaller and shows gray ghost bars of yesterday instead of dotted lines.
+- The analyzing stage is faster (about 5 seconds instead of about 21 on a long history).
+- Today cards: the Pressure change card is no longer stretched full width; the mascot's calm-day count and several other numbers in the text now follow your data instead of being fixed; Resting heart rate has a small note along the bottom when its color uses the stricter usual-based yardstick; the Last sleep bar follows your own usual range (teal above, light blue inside, yellow below, orange under 6 hours) with a note when it differs from a fixed 7 hours; HRV cards say Visible HRV for a real Visible reading and Overnight HRV for watch or estimated values; hover text now uses the same usual value as the card.
+- Body cards start with Stability, then HRV, then the rest. The Cycle phase card shows the next estimated period (date, days away, likely range) on its right when cycle data is on.
+- Cycle data off now hides all cycle information everywhere: cycle comparisons on the Patterns tab, the cycle and research text on the numbers tab, cycle columns in the symptoms.csv instructions, and Visible notes or symptom trackers about periods.
+- Visible import with cycle data off: if the file lists period entries a popup says so, saves only the non-period data, and asks whether to delete the original file after copying (only inside the app folder or the Phone Link folder; a file with period rows is never copied into the app folder).
+- Delete period data now writes period-free copies of symptoms.csv, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. The app refuses to delete anything outside its own folder. Turn off cycle data now sits next to Delete period data in Settings.
+- Spelling is American throughout; unused code was removed.
 
 ## 4.13.0
 - The Today tab has a new full-width Pace points card in its own section above Right now: a dial that empties as you use points, the points used out of your ceiling, an orange pill for minutes in the over-exertion zone, small yesterday and typical-day badges, the day in hourly bars (a typical day dashed for the hours still to come) and the pace-rate line.
