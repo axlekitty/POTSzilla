@@ -4835,7 +4835,9 @@ def build_sleep_panel(f, raw_sleep):
                        f"<div class='rng' style='left:{lo}%;width:{hi - lo}%'></div>"
                        f"<div class='fill' style='width:{min(pct, 100):.0f}%;background:{STAGE_COL[key]}'></div></div>"
                        f"<div class='muted'>{int(r[col])}h {int(round((r[col] % 1) * 60)):02d}m, {pct:.0f}% ({verdict})</div></div>")
-        stages += (f"<div class='st'><div>Awake</div><div></div><div class='muted'>{int(round(r['awake_h'] * 60))} min in bed awake</div></div>"
+        _aw = r["awake_h"] / hrs * 100 if not pd.isna(r["awake_h"]) else 0.0
+        stages += (f"<div class='st'><div>Awake</div><div class='track'><div class='fill' style='width:{min(_aw, 100):.0f}%;background:{STAGE_COL['awake']}'></div></div>"
+                   f"<div class='muted'>{int(round(r['awake_h'] * 60))} min in bed awake ({_aw:.0f}%)</div></div>"
                    "<div class='muted'>Shaded band = approximate typical adult range.</div>")
     levels = (raw_sleep.get(d.strftime("%Y-%m-%d")) or {}).get("levels")
     hyp = hypnogram(levels, has_rem, (raw_sleep.get(d.strftime('%Y-%m-%d')) or {}).get('movement')) if levels else ""
