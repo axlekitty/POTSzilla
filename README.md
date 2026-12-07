@@ -41,13 +41,29 @@ Living with a fluctuating illness means making the same guess every morning: *is
 
 > **Not medical advice.** PotsZilla compares you with your own recent normal. It is not a diagnosis, and nothing in it replaces your doctor.
 
+## Cycle tracking (optional)
+
+If you want it, PotsZilla follows your cycle alongside your health data. Switch it off and the Cycle tab and every cycle question disappear; every cycle-related file can be deleted from Settings.
+
+[<img src="screenshots/cycle.png" alt="Cycle tab: phase wheel, time between periods and what each phase usually means (made-up demo data)" width="760">](screenshots/cycle.png)
+
+- **A phase wheel** with today's day and phase, your expected next period (a range, not a single guess), and an ovulation and fertile window estimate when you log discharge.
+- **Your own cycle length**, learned from the periods you log, with every cycle listed.
+- **Flare rate by phase**, from your own history, so you can see whether harder days cluster in a phase (it says so when they don't).
+- **Period days** shown on the Today calendar, and a **Next period** badge on the Today tab.
+- **Slim banners on Today** in the luteal phase and within 4 days of a period, since resting heart rate and HRV can shift then and a harder day is not unusual:
+
+[<img src="screenshots/cycle-banners.png" alt="Period due soon and Luteal phase banners (made-up demo data)" width="760">](screenshots/cycle-banners.png)
+
+Phases are calendar estimates, not measured hormones.
+
 ## What it does
 
 - **Today:** an eight-week calendar where each flare is one strip and each day shows its stability, a banner of badges for every warning (flare, HRV, resting heart rate, stability, strain and more) plus sleep and your next period, then a list of cards: flare status first, then pace points, sleep, resting heart rate, overnight HRV, stability and strain. Cards that need attention get a CAUTION / WARNING / ALERT tag and a thicker border, so the level never depends on colour alone. Each card shows the last 14 days against your own usual range.
 - **Flare detection:** your own 60-day, flare-resistant baseline for HRV, resting heart rate, stress and sleep, with a stability score from 1 to 5 (calibrated to your Visible history when you have one), flare signs, active-flare detection, and strain that comes only from your body signals.
 - **Sleep:** a sleep timing chart (bed to wake, disrupted nights flagged), how your sleep looks around flares, Garmin's sleep stages with a movement overlay, plus a dashboard-estimated sleep score (duration, overnight stress and recovery, restfulness, depth), since older watches report no score.
 - **Pace:** a daily pace-point budget with a gauge and a "REST!" verdict, the minutes spent in the over-exertion zone, and the intensity minutes you actually used.
-- **Cycle (optional):** phase, wheel, flare-by-phase patterns and period markers. It can be switched off entirely, and every cycle-related file can be deleted from Settings.
+- **Cycle (optional):** phase, wheel, flare-by-phase patterns, period markers and Today banners for the luteal phase and an upcoming period. It can be switched off entirely, and every cycle-related file can be deleted from Settings.
 - **Visible (only if you use it):** your Visible PDF reports and Visible's own HRV, stability and pace-point graphs.
 - **Recovery:** how many days each flare took to recover, and what came before it (exertion, pressure drops).
 - **Timeline, Patterns and How it works:** shared-axis charts, what seems linked to what (grouped and summarised in plain language), what tends to set off your flares (pressure drops, disrupted nights, big step or strain days), a flare-prediction backtest, and the reasoning behind every number.
