@@ -4137,6 +4137,7 @@ section.tab h2:first-child{margin-top:26px}
 .hero{background:linear-gradient(135deg,var(--panel),#161b22);border:1px solid var(--line);border-left:5px solid var(--hc);border-radius:12px;padding:14px 20px 12px;margin:0 0 12px}
 .pwarn{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--pc,#D1432C);border-left:5px solid var(--pc,#D1432C);border-radius:8px;padding:4px 12px;margin:0 0 8px;font-size:10.5px;line-height:1.3;color:var(--muted);font-family:Consolas,'Cascadia Mono','Courier New',monospace}.pwarn b{color:var(--text)}
 .pw-ic{display:inline-flex;width:16px;height:16px;color:var(--pc,#D1432C);flex:none}.pw-ic svg{width:100%;height:100%}
+a.tb-v{color:inherit;text-decoration:none}a.tb-v:hover{text-decoration:underline}
 .tb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin:12px 0 10px;font-size:12.5px;color:var(--muted)}.tb-d{font-size:14px;font-weight:700;color:var(--text)}.tb-s{display:inline-flex;align-items:center;white-space:normal}.tb-s i{width:8px;height:8px;border-radius:2px;margin-right:7px;flex:none}.tb-s em{font-style:normal;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;margin-right:6px;color:var(--text)}.tb-v{margin-left:auto;font-size:11px}.hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.topbar{margin:14px 0 4px}
 .pill{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12.5px;color:var(--muted)}
 .pill.big{color:var(--text);font-weight:600;font-size:13px}
@@ -5239,7 +5240,7 @@ def build_page(f, fig, loc, raw_sleep, sleep_fig=None, pace_fig=None):
                 f"<b class='tb-d'>{f.index[-1]:%A, %B %d, %Y}</b>" + (f"<span class='tb-p'>&#128205; {_esc(place)}</span>" if place else "")
                 + f"<span class='tb-s'><i style='background:{_vdot}'></i><em>Visible</em> {_esc(_vtxt)}{_caut(vis_stale)}</span>"
                 f"<span class='tb-s'><i style='background:{_gdot}'></i><em>Garmin</em> {_gl}{_caut(stale_pull)}</span>"
-                f"<span class='tb-v'>PotsZilla v{VERSION}</span></header>")
+                f"<a class='tb-v' href='https://github.com/axlekitty/POTSzilla' target='_blank' rel='noopener' title='Open the PotsZilla page on GitHub'>PotsZilla v{VERSION}</a></header>")
     for _bc, _bi, _bt, _bx in HERO_BANNER:
         top_html += (f"<div class='pwarn' role='alert' style='--pc:{_bc}'><span class='pw-ic'>{_pixels(_BADGE_ICONS[_bi], 'bdg-ic')}</span>"
                      f"<span><b>{_esc(_bt)}</b> {_esc(_bx)}</span></div>")
