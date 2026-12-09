@@ -462,6 +462,7 @@ LONG_INBAND_COLOR = "#1F3F94"     # a long night that is within or below your us
 DEEP, LIGHT, REM, AWAKE, EST = "#4b3a9e", "#7d6fd6", "#bc8cff", "#e3b341", "#8d96a3"
 
 LOG = []
+MANUAL_DAYS = {"hrv": set(), "stab": set()}     # days where the HRV or stability shown is a number you typed (no Visible reading for that day)
 
 
 def log(msg):
@@ -1277,6 +1278,7 @@ def merge_manual_visible(visible):
     for col, m in (("vis_hrv", mh), ("vis_stab", ms)):
         if col not in vd:
             vd[col] = np.nan
+        MANUAL_DAYS[col[4:]] = {d for d in m.index if pd.isna(vd.at[d, col])} if len(m) else set()
         vd[col] = vd[col].combine_first(m)
     return dict(base, daily=vd)
 
@@ -2658,7 +2660,7 @@ def build_sleep_figure(f):
         fig.add_trace(go.Bar(x=x, y=f[col], name=name, marker_color=color, hovertemplate=name + " %{y:.1f}h"))
     fig.add_trace(go.Bar(x=x, y=est, name="Asleep (no stages)", marker_color=EST, hovertemplate="Asleep, estimated %{y:.1f}h"))
     tops = f[["sleep_h", "awake_h"]].fillna(0).sum(axis=1).where(f["sleep_h"].notna())
-    tips = [f"Bed {b} to wake {w} | score {'' if pd.isna(sc) else int(sc)}{' (estimated)' if src == 'est' else ' (entered by you)' if src == 'manual' else ''}"
+    tips = [f"Bed {b} to wake {w} | score {'' if pd.isna(sc) else int(sc)}{' (estimated)' if src == 'est' else ' (marked manually)' if src == 'manual' else ''}"
             + ("" if pd.isna(vs) else f" | Visible sleep rating {sleep_label(vs)}")
             for b, w, sc, src, vs in zip(f["bed"], f["wake"], f["sleep_score"], f["sleep_src"], f["vis_sleep"])]
     fig.add_trace(go.Scatter(x=x, y=tops + 0.5, mode="markers", name="Garmin sleep score",
@@ -3573,6 +3575,8 @@ def build_cards_and_story(f):
         sc_ = TYPICAL if st >= 4 else WATCH if st == 3 else WARN if st == 2 else ALERT
         src = f.loc[sd_, "stab_src"]
         sub = "from Visible" if src == "visible" else "estimated"
+        if sd_ in MANUAL_DAYS["stab"]:
+            sub = "marked manually"
         st_tip = ("Visible's own stability score." if src == "visible" else "Estimated by the app from your HR, HRV, stress and sleep, calibrated to your Visible history when you have one.")
         if src != "visible" and watch_only:
             sc_, sub = MUTED, "watch-only guess"
@@ -3624,6 +3628,9 @@ def build_cards_and_story(f):
         sub = "no baseline yet" if pd.isna(diff) else f"{abs(diff):.0f} {u} {'above' if diff > 0 else 'below'} usual ({base:.0f})"
         if filled:
             sub = "estimated from overnight data | " + sub
+        _man = d in MANUAL_DAYS["hrv"] and not filled
+        if _man:
+            sub = "marked manually | " + sub
         hrv_name = "Visible HRV" if (f.attrs.get("hrv_src") == "visible" and not filled) else "Overnight HRV"      # watch or estimated = overnight; a real Visible reading = Visible
         cards.append(card(hrv_name, ("~" if filled else "") + f"{v:.0f}", u, sub, c, spark(f["hrv"], c, "both", base_to=base), hint=HRV_TIP,
                           tip=("A relative index (50 = your typical night), built from overnight stress and heart rate because the watch has no HRV." if est_ else
@@ -3718,11 +3725,13 @@ def build_cards_and_story(f):
         if long_:
             c = WATCH
             sleep_foot = ""
-        sub = f"{f.loc[d, 'bed']} to {f.loc[d, 'wake']}" + ("" if pd.isna(sc) else f" | score {int(sc)}" + (" (est.)" if est else ""))
+        sub = (f"{f.loc[d, 'bed']} to {f.loc[d, 'wake']}" if f.loc[d, 'bed'] else "no bed or wake time") + ("" if pd.isna(sc) else f" | score {int(sc)}" + (" (est.)" if est else ""))
+        if f.loc[d, "sleep_src"] == "manual":
+            sub = "marked manually | " + sub
         if long_:
             sub = "you've been sleeping more than usual | " + sub
         cards.append(card("Last sleep", f"{v:.1f}", "h", sub, c, spark(f["sleep_h"], c, "both", special=long_sleep_class(f)), foot=sleep_foot,
-                          tip=("Estimated from heart rate because Garmin had no sleep record for this night. " if est else "") + "Hours asleep. Garmin's sleep times are not always right: you can correct them in the check-in popup."))
+                          tip=("Estimated from heart rate because Garmin had no sleep record for this night. " if est else "You marked this night yourself in symptoms.csv, so it replaces the watch's number. " if f.loc[d, "sleep_src"] == "manual" else "") + "Hours asleep. Garmin's sleep times are not always right: you can correct them in the check-in popup."))
         note_ = f"You slept {v:.1f} hours" + ("." if pd.isna(sc) else f" (score {int(sc)}).") + (" That is more than usual." if long_ else "")
         notes.append(note_)
         if bool(f.loc[d, "sleep_disrupt"]) and (last - d).days <= 1:
@@ -4584,7 +4593,7 @@ details.how[open] summary::after{content:"\\2212"}
 .st{display:grid;grid-template-columns:62px 1fr 150px;gap:10px;align-items:center;margin:9px 0;font-size:13.5px}
 .track{position:relative;background:var(--line);height:10px;border-radius:5px}.track .rng{position:absolute;top:-2px;height:14px;background:rgba(228,226,220,.18);border-radius:3px}
 .track .fill{position:absolute;top:0;height:10px;border-radius:5px}.hyp{width:100%;height:auto;margin-top:6px}
-.week{display:flex;gap:8px;align-items:flex-end;height:110px;margin-top:8px}.wk{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
+.week{display:flex;gap:8px;align-items:flex-end;height:124px;margin-top:8px}.wk{flex:1;text-align:center;font-size:11.5px;color:var(--muted)}
 .wk .b{border-radius:3px 3px 0 0;margin:2px auto 3px;width:70%}.notes li{margin:6px 0}.notes{font-size:13.5px;padding-left:18px;max-width:90ch}
 @media(max-width:760px){.sl{grid-template-columns:1fr}.st{grid-template-columns:50px 1fr}.st div:last-child{grid-column:1/3}}
 .tbl{border-collapse:collapse;width:100%;font-size:13.5px}.tbl th,.tbl td{text-align:left;padding:6px 12px;border-bottom:1px solid var(--line)}.tbl th{color:var(--muted);font-weight:500}
@@ -4821,8 +4830,8 @@ def build_sleep_panel(f, raw_sleep):
     pill = "" if pd.isna(sc) else (f"<span class='pill' style='background:{scol}33;color:{scol}' title='The dashboard's own estimate from your sleep time, deep sleep, time awake and resting heart rate. Your watch does not give a sleep score.'>"
                                    f"{int(sc)}{' est.' if (est or guessed) else ''}</span>")
     left = (f"<div class='muted'>Night ending {d:%A, %b %d}</div><div class='big'>{int(hrs)}h {int(round((hrs % 1) * 60)):02d}m{pill}</div>"
-            f"<div class='muted'>{r['bed']} to {r['wake']}"
-            f"{' | estimated from heart rate only, no stages' if est else ' | times you entered, no stages' if manual else ''}</div>")
+            f"<div class='muted'>{(r['bed'] + ' to ' + r['wake']) if r['bed'] else 'no bed or wake time'}"
+            f"{' | estimated from heart rate only, no stages' if est else ' | marked manually, no stages' if manual else ''}</div>")
     stages = ""
     if not pd.isna(r["deep_h"]) and hrs > 0:
         for key, col in (("deep", "deep_h"), ("rem", "rem_h"), ("light", "light_h")):
@@ -4850,11 +4859,12 @@ def build_sleep_panel(f, raw_sleep):
             continue
         c = BETTER if row["sleep_h"] >= 7 else WATCH if row["sleep_h"] >= 6 else WARN
         wsc = row["sleep_score"] if not pd.isna(row["sleep_score"]) else est_sc.get(day, np.nan)
+        _mk = "<br><small>manual</small>" if row["sleep_src"] == "manual" else ""
         bars += (f"<div class='wk'>{'' if pd.isna(wsc) else ('~' if pd.isna(row['sleep_score']) else '') + str(int(wsc))}"
-                 f"<div class='b' style='height:{min(row['sleep_h'] / 10, 1) * 70:.0f}px;background:{c}'></div>{row['sleep_h']:.1f}h<br>{day:%a}</div>")
+                 f"<div class='b' style='height:{min(row['sleep_h'] / 10, 1) * 70:.0f}px;background:{c}'></div>{row['sleep_h']:.1f}h<br>{day:%a}{_mk}</div>")
     avg = wk["sleep_h"].mean()
     week = (f"<div class='muted' style='margin-top:14px'>Last 7 nights, average "
-            f"{'n/a' if pd.isna(avg) else f'{avg:.1f}h'} (number above each bar is the sleep score; ~ means the dashboard's estimate)</div><div class='week'>{bars}</div>")
+            f"{'n/a' if pd.isna(avg) else f'{avg:.1f}h'} (number above each bar is the sleep score; ~ means the dashboard's estimate; manual means you marked that night yourself)</div><div class='week'>{bars}</div>")
     return f"<div class='panel'><div class='sl'><div>{left}{week}</div><div>{right}</div></div></div>"
 
 
