@@ -1,6 +1,16 @@
 # Changelog
 
-Current version: **4.14.0**. The version number lives in `POTSzilla_dashboard_4.14.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.15.0**. The version number lives in `POTSzilla_dashboard_4.15.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.15.0
+- Today and Cycle tabs: game-style cards. The Cycle tab has a phase wheel with day-by-day blocks, quest cards and phase cards marked YOU ARE HERE.
+- Sleep tab: weekly bars are colored by stage (awake at the bottom, then deep, light and REM). Nights you marked by hand use the watch's stages inside your marked hours, and those stages now feed the sleep score and the stage bars too.
+- Sleep score: larger wheel and labels. Sleep timing now sits right under the sleep score, and its chart has fewer overlapping ticks and a range that ignores old, unusually long nights. Sleep history starts on 2 weeks.
+- Patterns tab: every card now has the same layout (a one-line intro, a table with a "How sure" column), including Period start and flares, which no longer drops its pill below the text.
+- Timeline: starts on the last 2 weeks and adds Sleep, Bedtime, Pace, Symptoms and Mood panels. Stress and Breathing panels appear only when your watch reports them.
+- Visible tab: HRV and Stability are overlaid on one graph, each in its own color with its own title.
+- The analyzing step now runs while the progress window stays responsive.
+- Warning banners are a little larger.
 
 ## 4.14.0
 - Pace tab: a new hourly pace points card (today and yesterday by hour, with a dashed line at each day's ceiling pace and sleep shown in its own colors), a calmer layout with a teal three-level daily chart, and a gauge that keeps the data from the top card. Today uses a blue spread, yesterday a purple spread, from light to dark with how hard the hour was.
