@@ -1,6 +1,9 @@
 # Changelog
 
-Current version: **4.15.0**. The version number lives in `POTSzilla_dashboard_4.15.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.15.1**. The version number lives in `POTSzilla_dashboard_4.15.1.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.15.1
+- Cycle tab: the four phase cards now sit two by two instead of leaving one alone on a second row. README pictures were refreshed to match the new card layouts.
 
 ## 4.15.0
 - Today and Cycle tabs: game-style cards. The Cycle tab has a phase wheel with day-by-day blocks, quest cards and phase cards marked YOU ARE HERE.
