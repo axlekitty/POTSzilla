@@ -1,6 +1,12 @@
 # Changelog
 
-Current version: **4.15.1**. The version number lives in `POTSzilla_dashboard_4.15.1.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.15.2**. The version number lives in `POTSzilla_dashboard_4.15.2.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.15.2
+- How it works tab: the Research used list is rewritten. Each study is its own entry with the authors, the title in parentheses with the journal, and a short plain description, grouped under HRV, lupus and other autoimmune conditions; ME/CFS, long COVID and Visible; hypermobile Ehlers-Danlos syndrome; WHOOP; and Cycle (only when cycle data is on). New entries cover a lupus study, a long COVID wearable pilot, a pacing survey for ME/CFS and long COVID, and hEDS studies on heart rate, HRV and cycle effects.
+- Today tab: the Strain today card uses its own light blue to magenta colors, so it no longer looks like the cards beside it.
+- Wording that mentions a setting now follows it: the long-sleep hours, the number of days of history and the HRV flare drop are taken from your settings instead of being fixed in the text.
+- Checked that turning cycle data off and on hides and restores every cycle section, and that the page builds with 12 to 200 days of data.
 
 ## 4.15.1
 - Cycle tab: the four phase cards now sit two by two instead of leaving one alone on a second row. README pictures were refreshed to match the new card layouts.
