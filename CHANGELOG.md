@@ -1,6 +1,10 @@
 # Changelog
 
-Current version: **4.15.3**. The version number lives in `POTSzilla_dashboard_4.15.3.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.15.4**. The version number lives in `POTSzilla_dashboard_4.15.4.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.15.4
+- Pace tab gauge: all three zones (under 80%, 80 to 100% and over your ceiling) are always drawn at full color and the needle is longer, so it is clear which zone you are in. The faded unfilled part of the middle band used to look like the over-ceiling zone.
+- Small fixes.
 
 ## 4.15.3
 - Subtabs: the Today, Cycle, Sleep, Pace and Patterns tabs are split into subtabs. Today: Overview, Right Now, Body, Cycle and Signals, Last 8 Weeks. Cycle: Where You Are, Period History, Phases, My Numbers, Histamine and Mast Cells. Sleep: Last Night, Sleep Score, Timing, History, Sleep and Flares. Pace: Today's Pace, Daily Points, Exertion. Patterns: Summary, Sleep and Activity, Cycle, Early Warning, Triggers, Crashes and Flares. A new page always opens on Today, with each tab on its first subtab.
