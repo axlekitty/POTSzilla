@@ -1,6 +1,21 @@
 # Changelog
 
-Current version: **4.15.2**. The version number lives in `POTSzilla_dashboard_4.15.2.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **4.15.3**. The version number lives in `POTSzilla_dashboard_4.15.3.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 4.15.3
+- Subtabs: the Today, Cycle, Sleep, Pace and Patterns tabs are split into subtabs. Today: Overview, Right Now, Body, Cycle and Signals, Last 8 Weeks. Cycle: Where You Are, Period History, Phases, My Numbers, Histamine and Mast Cells. Sleep: Last Night, Sleep Score, Timing, History, Sleep and Flares. Pace: Today's Pace, Daily Points, Exertion. Patterns: Summary, Sleep and Activity, Cycle, Early Warning, Triggers, Crashes and Flares. A new page always opens on Today, with each tab on its first subtab.
+- New Histamine and Mast Cells subtab in the Cycle tab: a plain explanation of how hormones affect mast cells, your own numbers by phase, what the research does and does not show (including H1 plus H2 blockers around periods), notes on mast cell activation syndrome with a gently worded supplements list, and sources. It is information to bring to a doctor, not medical advice. The studies are also listed under Research used in How it works.
+- Redesigned sections: Recovery after a flare (summary tiles and a day-by-day bar for each flare), Period History (a bar per cycle), My Numbers and Your own numbers (one card per phase) and Crashes and flares (tiles, a six-week strip and recent crashes).
+- All section titles use the arrow style, and intro text now spans the full width.
+- Symptom burden card: says whether it comes from Visible or from your own check-in, and has a scrolling "Also logged" list of what you entered by hand.
+- With cycle data turned off, every trace of periods, mood, discharge and cycle symptoms is hidden everywhere, including calendar hovers, the events strip and the Timeline. The Settings note now also explains who may want to leave it on.
+- Pace: the pace-by-hour chart has a white midline between today and yesterday, and the dial and bars in the Today pace card are re-spaced. The bar beside the dinosaur turns yellow when you are over your pace ceiling (it keeps yellow, orange or red if it already has one).
+- Recovery fixes: the typical flare length now counts the same days as the table, and "after exertion" no longer counts pressure drops as exertion. The recovery date reads "back to normal from" the first good day.
+- Patterns: the Summary subtab shows "How to read these cards" first and keeps its card at a readable width. Triggers uses the same pills as the other cards. The per-period rows in Period start and flares now have a "How sure" pill.
+- Visible tab: your usual HRV lines up with a stability score of 3 on the HRV and stability chart.
+- Cleanup: unused code and leftover variables were removed, and the page was checked with cycle data off and on, with and without Visible data, and with 4 to 120 days of history.
+- Period due soon banner: shorter text so it fits on one line.
+- Pace warning banner: when the newest hour is back under your ceiling pace it says the hour since has been calmer, instead of saying you are over-exerting.
 
 ## 4.15.2
 - How it works tab: the Research used list is rewritten. Each study is its own entry with the authors, the title in parentheses with the journal, and a short plain description, grouped under HRV, lupus and other autoimmune conditions; ME/CFS, long COVID and Visible; hypermobile Ehlers-Danlos syndrome; WHOOP; and Cycle (only when cycle data is on). New entries cover a lupus study, a long COVID wearable pilot, a pacing survey for ME/CFS and long COVID, and hEDS studies on heart rate, HRV and cycle effects.

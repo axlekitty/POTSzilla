@@ -22,7 +22,7 @@ Click any picture to see it full size. The Sleep history and Timeline charts are
 | <sub><b>Calendar</b></sub><br><a href="screenshots/calendar.png"><img src="screenshots/calendar.png" alt="Eight-week calendar (made-up demo data)" width="250"></a> | <sub><b>Pace points</b></sub><br><a href="screenshots/pace-points.png"><img src="screenshots/pace-points.png" alt="Pace tab: gauge and pace points chart (made-up demo data)" width="250"></a><br><br><sub><b>Intensity minutes</b></sub><br><a href="screenshots/intensity-minutes.png"><img src="screenshots/intensity-minutes.png" alt="Intensity minutes (made-up demo data)" width="250"></a> | <sub><b>Timeline</b></sub><br><a href="screenshots/timeline.png"><img src="screenshots/timeline.png" alt="Everything on one timeline (made-up demo data)" width="250"></a> |
 | <sub><b>Cycle</b></sub><br><a href="screenshots/cycle.png"><img src="screenshots/cycle.png" alt="Cycle tab (made-up demo data)" width="250"></a> | <sub><b>Patterns</b></sub><br><a href="screenshots/patterns.png"><img src="screenshots/patterns.png" alt="Patterns tab (made-up demo data)" width="250"></a> | <sub><b>Recovery</b></sub><br><a href="screenshots/recovery.png"><img src="screenshots/recovery.png" alt="Recovery tab (made-up demo data)" width="250"></a><br><br><sub><b>Flare triggers</b></sub><br><a href="screenshots/triggers.png"><img src="screenshots/triggers.png" alt="What tends to set off a flare (made-up demo data)" width="250"></a> |
 
-**Version 4.15.2** (see [CHANGELOG.md](CHANGELOG.md))
+**Version 4.15.3** (see [CHANGELOG.md](CHANGELOG.md))
 
 **Who it might help:** people managing a chronic illness where energy, symptoms and flares don't follow a schedule, such as ME/CFS, POTS, lupus and other autoimmune or dysautonomia conditions. It is not specific to any one condition, and it only compares you with your own normal.
 
@@ -50,6 +50,7 @@ If you want it, PotsZilla follows your cycle alongside your health data. Switch 
 - **A phase wheel** with today's day and phase, your expected next period (a range, not a single guess), and an ovulation and fertile window estimate when you log discharge.
 - **Your own cycle length**, learned from the periods you log, with every cycle listed.
 - **Flare rate by phase**, from your own history, so you can see whether harder days cluster in a phase (it says so when they don't).
+- **A Histamine and Mast Cells subtab** explaining how hormones affect mast cells, with your own numbers by phase, what the research does and does not show, and sources. It is information to bring to a doctor, not medical advice.
 - **Period days** shown on the Today calendar, and a **Next period** badge on the Today tab.
 - **Slim banners on Today** in the luteal phase and within 4 days of a period, since resting heart rate and HRV can shift then and a harder day is not unusual:
 
@@ -77,7 +78,7 @@ Phases are calendar estimates, not measured hormones.
 
 ## Download
 
-* **[Download POTSzilla_dashboard_4.15.2.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_4.15.2.pyw)** *(Right-click and choose **Save link as...**)*
+* **[Download POTSzilla_dashboard_4.15.3.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_4.15.3.pyw)** *(Right-click and choose **Save link as...**)*
 * **[Download requirements.txt](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/requirements.txt)** *(Right-click and choose **Save link as...**)*
 * **[Download the full repository (.zip)](https://github.com/axlekitty/POTSzilla/archive/refs/heads/main.zip)** *(One-click download of all files)*
 
@@ -108,7 +109,7 @@ pip install pandas numpy plotly garminconnect
 (On Mac/Linux use `pip3`. If `pip` is not found on Windows, try `python -m pip install ...`.)
 
 **3. Run it**
-Put `POTSzilla_dashboard_4.15.2.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_4.15.2.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
+Put `POTSzilla_dashboard_4.15.3.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_4.15.3.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
 
 If a window does not appear, check `garmin_error_log.txt` in the same folder; the app writes its errors there.
 
