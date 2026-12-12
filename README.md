@@ -64,6 +64,14 @@ Phases are calendar estimates, not measured hormones.
 - **Delete period data** in Settings first writes period-free copies of `symptoms.csv`, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. It also deletes the last dashboard page and `garmin_export.csv`.
 - **To confirm nothing is left,** put [`POTSzilla_Check_For_Period_Data.pyw`](POTSzilla_Check_For_Period_Data.pyw) in your PotsZilla folder and double-click it. It only reads: it lists any file that still holds period data and never changes anything. It cannot see copies outside the folder (Downloads, backups, cloud sync, your Visible account), so check those yourself.
 
+## Tidying old file locations
+
+Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the saved Visible history in `visible`, imported Fitbit days in `fitbit`, and the files it writes for you in `exports`) and keep only what came from Garmin in `garmin_cache`. The dashboard moves older files over by itself when it runs. If some are still in the old places, put [`POTSzilla_Tidy_Old_Files.pyw`](POTSzilla_Tidy_Old_Files.pyw) in your PotsZilla folder and double-click it.
+
+- It lists what it would move and asks Yes or No before doing anything. It never replaces a file that is already in the new place.
+- If you run it again later, it checks whether an old copy is exactly the same as the file in the new place (same size and contents) and asks a separate Yes or No before deleting that old copy. Files that differ are always kept.
+- It does not touch your Garmin login, `symptoms.csv`, or your Visible and Fitbit export files.
+
 ## What it does
 
 - **Today:** an eight-week calendar where each flare is one strip and each day shows its stability, a banner of badges for every warning (flare, HRV, resting heart rate, stability, strain and more) plus sleep and your next period, then a list of cards: flare status first, then pace points, sleep, resting heart rate, overnight HRV, stability and strain. Cards that need attention get a CAUTION / WARNING / ALERT tag and a thicker border, so the level never depends on colour alone. Each card shows the last 14 days against your own usual range.
