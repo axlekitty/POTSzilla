@@ -133,6 +133,8 @@ Living with a fluctuating illness means making the same guess every morning: *is
 
 * **[Download POTSzilla_dashboard_5.0.0.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_5.0.0.pyw)** *(Right-click and choose **Save link as...**)*
 * **[Download requirements.txt](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/requirements.txt)** *(Right-click and choose **Save link as...**)*
+* **[Download the Food Log add-on (POTSzilla_Food_Log.pyw)](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/plugins/POTSzilla_Food_Log.pyw)** *(Right-click and choose **Save link as...**, then put it in a folder named `plugins` next to the dashboard. See [Plugins](#plugins-optional-add-ons).)*
+* **[Browse the plugins folder](https://github.com/axlekitty/POTSzilla/tree/main/plugins)** *(GitHub cannot download a single folder as a zip, so save the add-on files one at a time, or use the full repository zip below, which already contains the `plugins` folder.)*
 * **[Download the full repository (.zip)](https://github.com/axlekitty/POTSzilla/archive/refs/heads/main.zip)** *(One-click download of all files)*
 
 [↑ Back to top](#top)
