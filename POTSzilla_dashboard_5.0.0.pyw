@@ -1,13 +1,10 @@
 """
-POTS dashboard (PotsZilla) - version 5.0.1   <- bump VERSION below and add a line here whenever the script changes
+POTS dashboard (PotsZilla) - version 5.0.0   <- bump VERSION below and add a line here whenever the script changes
 
 Changelog (newest first; one heading per version)
 
-  5.0.1
-    - Doctor tab: Print or save as PDF no longer includes the warning banners or the footer notes.
-
   5.0.0
-    - New Doctor tab: one clean page for a doctor's visit, with a Print / save as PDF button. It is grouped into Heart rate, Daily numbers, Flares, crashes and sleep, Symptoms and cycle, Blood pressure (only when there are readings) and About these numbers, and everything on it covers the last 6 months. It starts with key findings in plain sentences.
+    - New Doctor tab: one clean page for a doctor's visit, with a Print / save as PDF button (the PDF holds only the summary, with no banners or footer notes). It is grouped into Heart rate, Daily numbers, Flares, crashes and sleep, Symptoms and cycle, Blood pressure (only when there are readings) and About these numbers, and everything on it covers the last 6 months. It starts with key findings in plain sentences.
     - Doctor tab, heart rate: how often heart rate went to 100, 120 or 140 bpm for at least 6 minutes in a row (all episodes, and only those outside a recorded exercise), when in the day those episodes start, how long they last and how often they repeat, and which symptoms were rated more often on days with an episode. A note says that walking the watch did not log still counts as outside recorded exercise, and how many of those days were also higher-step days.
     - Doctor tab, the rest: 7 day to 6 month measurements compared with your own 6-month average, an events table (sudden HRV drops, peak flare days, days in a flare, crash days, short nights, days over your pace, higher-step days), how long each flare lasted and when a flare counts as recovered, flare days by month, every symptom you track, the cycle, and a plain description of how pace points are calculated.
     - Flares are now counted two ways: peak flare days (the flare at its worst) and days in a flare (the whole stretch, like the orange strip on the calendar). A flare is counted as recovered when HRV is back near your usual and Visible stability is 4 or more, and a day with no reading never counts as recovery.
@@ -465,7 +462,7 @@ BACKTEST_HORIZON = 7         # the flare backtest asks: will a flare start withi
 BACKTEST_MIN_LABELED = 50    # labeled days needed before the backtest reports accuracy
 BACKTEST_MIN_FLARES = 8      # separate flares (a flare day after a non-flare day) needed
 CACHE_FRESH_HOURS = 12        # if the Garmin data was pulled this recently, offer to skip the login and use the saved data (0 = never ask)
-VERSION = "5.0.1"
+VERSION = "5.0.0"
 VISIBLE_PACE_MIN_DAYS = 5    # use Visible's own pace points once at least this many days of them are in the export
 TRACK_PERIOD = True          # set False here to switch cycle tracking off for good; otherwise use the Settings window (saved in potszilla_data/settings.json)
 TRACK_PERIOD_DEFAULT = TRACK_PERIOD
