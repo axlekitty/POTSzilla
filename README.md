@@ -14,6 +14,7 @@ The mascot reacts to your day:
 [New in 5.0.0](#new-in-500) ·
 [Doctor tab](#doctor-tab) ·
 [Sleep](#sleep-in-more-detail) ·
+[Visible exports](#getting-your-visible-exports-onto-your-computer) ·
 [Import Fitbit data](#importing-fitbit-data-google-takeout) ·
 [Plugins](#plugins-optional-add-ons) ·
 [Food Log](#food-log) ·
@@ -104,6 +105,25 @@ A single clean page meant for a doctor's visit. **Print or save as PDF** at the 
 - **Restless sleep** is now built into the dashboard (the old Restless Sleep add-on is no longer needed and is ignored if it is still in your plugins folder). Movement during the night marks restless minutes on the sleep charts.
 - **Sleep score:** older Garmin watches report no score, so the dashboard estimates one in the style of Fitbit's. The weights were fitted to one person's Fitbit scores, so treat it as a guide and not as the real thing.
 - **REM estimate:** a Forerunner 735XT records no REM, so the dashboard estimates it and learns from your own nights. The estimate is shown as an estimate. The REM tab cites the research it relies on.
+
+## Getting your Visible exports onto your computer
+
+Visible is a phone app, so its exports start on your phone. The dashboard looks for the files in the PotsZilla folder and in your Downloads folder (including `Downloads\Phone Link`), copies what it finds into its own folder, and asks whether to move or keep the original.
+
+**Easiest: Phone Link (Windows 10 and 11)**
+
+1. On your PC, open **Phone Link** (search for it in the Start menu) and pair it with your phone. Windows walks you through it, and on your phone you install the **Link to Windows** app. It works with Android phones and with iPhone for some features, so check what yours supports.
+2. In Visible on your phone, export your data and choose to share or save it to your phone.
+3. On the PC, open Phone Link, go to **Photos** or **Messages**, or share the file from your phone to your PC. Files you send land in `Downloads\Phone Link`.
+4. Run the dashboard. It finds the file there.
+
+**Alternative: email it to yourself**
+
+1. In Visible on your phone, export your data and share it by email to yourself.
+2. On your computer, open that email and save the attachment, then move or copy it into the PotsZilla folder (or leave it in Downloads).
+3. Run the dashboard. It finds the file.
+
+Keep Visible exports private. They hold your symptom history, and a copy left in your email or Downloads folder stays there until you delete it.
 
 ## Importing Fitbit data (Google Takeout)
 
