@@ -75,9 +75,9 @@ A single clean page meant for a doctor's visit. **Print or save as PDF** at the 
 
 If you used a Fitbit before your Garmin, you can bring that history in. Sleep with stages, resting heart rate, HRV, breathing rate, steps and logged water from before your Garmin starts are added. Days Garmin already has are never changed, the zip is only read, and everything stays on your computer.
 
-1. Go to [Google Takeout](https://takeout.google.com) and sign in with the account your Fitbit data is on.
-2. Click **Deselect all**, then tick only **Fitbit** (it may be listed as **Google Health** or similar, since Google renames it).
-3. Continue to the next step, keep the **.zip** format, and click **Create export**. Google emails you when it is ready, which can take from minutes to days.
+1. Open the **Google Health** app (the Fitbit app, renamed) and tap your name or profile picture to open your account.
+2. Choose **Your data in Google Health**.
+3. Press **Export your data**. Google prepares a zip and tells you when it is ready, which can take anywhere from minutes to days.
 4. Download the zip. Its name starts with `takeout`.
 5. Drop the zip into the PotsZilla folder (next to the script). The next time you run the dashboard it imports the days and then moves the zip into a folder named Fitbit exports (imported). Nothing is deleted.
 
