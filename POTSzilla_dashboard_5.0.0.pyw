@@ -68,7 +68,7 @@ Changelog (newest first; one heading per version)
     - Cycle data off now hides all cycle information everywhere: cycle comparisons on the Patterns tab, the cycle and research text on the numbers tab, cycle columns in the symptoms.csv instructions, and Visible notes or symptom trackers about periods.
     - Visible import with cycle data off: if the file lists period entries a popup says so, saves only the non-period data, and asks whether to delete the original file after copying (only inside the app folder or the Phone Link folder; a file with period rows is never copied into the app folder).
     - Delete period data now writes period-free copies of symptoms.csv, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. The app refuses to delete anything outside its own folder. Turn off cycle data now sits next to Delete period data in Settings.
-    - Optional REM total boost (Settings has a Retrain scikit-learn for REM button that relearns it once on the next run): if scikit-learn is installed (pip install scikit-learn), the REM estimate also learns each night's total REM time with a small boosted model, kept only when it does better on held-out Fitbit nights. It is learned once, saved as plain numbers, and relearned only when Fitbit data changes or scikit-learn is added or removed. The dashboard works the same without it.
+    - Optional REM total boost (Settings has a Retrain scikit-learn for REM button that relearns it once on the next run): if scikit-learn is installed (pip install scikit-learn), the REM estimate also learns each night's total REM time with a small boosted model, kept only when it does better on held-out Fitbit nights. Each watch is read against its own usual night (learned from your own recorded nights, so a watch or medicine that changes your resting heart rate does not skew it); with fewer than 30 such nights the plain share is used. It is learned once, saved as plain numbers, and relearned only when Fitbit data changes or scikit-learn is added or removed. The dashboard works the same without it.
     - Fitbit / Google Health exports and period data: with cycle data off, the period, flow, symptom and mood files are never read, but the zip itself still holds them, so after an import a popup says so and lets you resave the zip without them (checked before the original is deleted), delete it, or leave it. Delete period data also removes imported Fitbit cycle days and offers the same three choices for a zip in the app folder or 'Fitbit exports (imported)'. The checker script lists such zips and any saved Fitbit period days.
     - Spelling is American throughout; unused code was removed.
 
@@ -2229,13 +2229,14 @@ def _make_rem_estimator():
             m_["nightly"] = nightly
         return m_
 
-    def estimate(model, hr, asleep):
+    def estimate(model, hr, asleep, base=None):
         p = predict_mlp([np.asarray(q_) for q_ in model["stage"]], night_features(hr))
         raw_ = float(clean((p >= 0.35).astype(int))[asleep].mean())
         sh_ = float(np.clip(model["stats"].get("usual_share", 0.24), 0.17, 0.25))
-        if model.get("nightly"):
+        if model.get("nightly") and base:                         # a watch with its own heart rate level: each night is read against that watch's own usual night
             try:
-                q_ = float(boosted_predict(model["nightly"], np.array([night_summary(hr, asleep, p)]))[0])
+                nb_ = dict(model["nightly"], mu=base["mu"], sd=base["sd"])
+                q_ = float(boosted_predict(nb_, np.array([night_summary(hr, asleep, p)]))[0])
                 bs_ = q_ / max(asleep.sum() * 2, 1)
                 if 0.12 <= bs_ <= 0.35:                           # a watch whose heart rate looks different from the Fitbit nights can push the boosted total off the map; then the plain share is used instead
                     sh_ = float(np.clip(bs_, 0.15, 0.30))
@@ -2292,14 +2293,56 @@ def rem_estimates(raw, f, log_=None, windows=None):
             model["sig"] = sig
             _mk()
             (DATA_DIR / REM_MODEL_FILE).write_text(json.dumps(model), encoding="utf-8")
+        def prep(d):
+            s_ = sl[d]
+            pts = list(hrs.get(d) or []) + list(hrs.get((dt.date.fromisoformat(d) - timedelta(days=1)).isoformat()) or [])
+            if not pts:
+                return None
+            g = est.night_grid(s_["levels"], pts)
+            if g is None:
+                return None
+            hr, lab, g0 = g
+            asleep = np.isin(lab, ["deep", "light"])
+            w_ = (windows or {}).get(d)
+            if w_:
+                import calendar                                                # a night whose hours you marked yourself: only the minutes inside your hours count
+                tm_ = g0 + np.arange(len(lab)) * 120000
+                asleep = asleep & (tm_ >= calendar.timegm(w_[0].timetuple()) * 1000) & (tm_ < calendar.timegm(w_[1].timetuple()) * 1000)
+            if asleep.sum() < 120 or np.isfinite(hr[asleep]).mean() < 0.6:
+                return None
+            return hr, lab, g0, asleep
+        base = None
+        if model.get("nightly"):                                  # this watch's own usual night, so the boosted total is read against it and not against Fitbit's heart rate level
+            base = model.get("garmin_base")
+            if not base or len(todo) >= 1.5 * base["n"]:
+                try:
+                    rows_ = []
+                    for d in todo:
+                        try:
+                            pr_ = prep(d)
+                            if pr_:
+                                rows_.append(est.night_summary(pr_[0], pr_[3], est.predict_mlp([np.asarray(q_) for q_ in model["stage"]], est.night_features(pr_[0]))))
+                        except Exception:
+                            continue
+                    base = None
+                    if len(rows_) >= 30:                          # too few nights of this watch to know its usual night: the plain share is used
+                        R_ = np.array(rows_, dtype=float)
+                        sd_ = R_.std(axis=0)
+                        sd_[sd_ < 1e-9] = 1.0
+                        base = {"mu": R_.mean(axis=0).tolist(), "sd": sd_.tolist(), "n": len(rows_)}
+                    model["garmin_base"] = base
+                    (DATA_DIR / REM_MODEL_FILE).write_text(json.dumps(model), encoding="utf-8")
+                except Exception:
+                    base = None
+        bsig = base["n"] if base else 0
         out = {}
         try:                                                      # nights worked out before are reused unless their heart rate or sleep record changed
             cache = json.loads((DATA_DIR / "rem_nights.json").read_text(encoding="utf-8"))
-            if cache.get("sig") != sig + [model["stats"].get("usual_share"), model["stats"].get("method"), "v4"]:
+            if cache.get("sig") != sig + [model["stats"].get("usual_share"), model["stats"].get("method"), bsig, "v5"]:
                 cache = {}
         except Exception:
             cache = {}
-        cache_new = {"sig": sig + [model["stats"].get("usual_share"), model["stats"].get("method"), "v4"]}
+        cache_new = {"sig": sig + [model["stats"].get("usual_share"), model["stats"].get("method"), bsig, "v5"]}
         for d in todo:
             try:
                 s_ = sl[d]
@@ -2312,19 +2355,11 @@ def rem_estimates(raw, f, log_=None, windows=None):
                     out[d] = c_["v"]
                     cache_new[d] = c_
                     continue
-                g = est.night_grid(s_["levels"], pts)
-                if g is None:
+                pr_ = prep(d)
+                if pr_ is None:
                     continue
-                hr, lab, g0 = g
-                asleep = np.isin(lab, ["deep", "light"])
-                w_ = (windows or {}).get(d)
-                if w_:
-                    import calendar                                                # a night whose hours you marked yourself: only the minutes inside your hours count
-                    tm_ = g0 + np.arange(len(lab)) * 120000
-                    asleep = asleep & (tm_ >= calendar.timegm(w_[0].timetuple()) * 1000) & (tm_ < calendar.timegm(w_[1].timetuple()) * 1000)
-                if asleep.sum() < 120 or np.isfinite(hr[asleep]).mean() < 0.6:
-                    continue
-                out[d] = est.estimate(model, hr, asleep)
+                hr, lab, g0, asleep = pr_
+                out[d] = est.estimate(model, hr, asleep, base)
                 b_ = np.asarray(out[d].pop("blocks")).astype(int)
                 runs, i_ = [], 0
                 while i_ < len(b_):                                   # stretches of estimated REM as clock times, so the sleep chart can draw them
