@@ -114,14 +114,13 @@ Visible is a phone app, so its exports start on your phone. The dashboard looks 
 
 1. On your PC, open **Phone Link** (search for it in the Start menu) and pair it with your phone. Windows walks you through it, and on your phone you install the **Link to Windows** app. It works with Android phones and with iPhone for some features, so check what yours supports.
 2. In Visible on your phone, export your data and choose to share or save it to your phone.
-3. On the PC, open Phone Link, go to **Photos** or **Messages**, or share the file from your phone to your PC. Files you send land in `Downloads\Phone Link`.
-4. Run the dashboard. It finds the file there.
+3. On the PC, open Phone Link, go to **Photos** or **Messages**, or share the file from your phone to your PC. Files you send land in `Downloads\Phone Link` and are automatically imported the next time you run the dashboard.
 
 **Alternative: email it to yourself**
 
 1. In Visible on your phone, export your data and share it by email to yourself.
 2. On your computer, open that email and save the attachment, then move or copy it into the PotsZilla folder (or leave it in Downloads).
-3. Run the dashboard. It finds the file.
+3. Run the dashboard. It is imported automatically.
 
 Keep Visible exports private. They hold your symptom history, and a copy left in your email or Downloads folder stays there until you delete it.
 
