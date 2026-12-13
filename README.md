@@ -44,18 +44,58 @@ Living with a fluctuating illness means making the same guess every morning: *is
 
 ## New in 5.0.0
 
-- **Doctor tab:** a printable summary for appointments (use "Print or save as PDF"). It covers heart-rate episodes, when they happen and how long they last, how long each flare lasted, peak flare days versus days in a flare, days over pace, higher-step days, symptoms on high-heart-rate days, and blood pressure when Garmin has readings. Numbers are the patient's own, never medicine advice.
-- **Blood pressure:** if you log readings with a Garmin-compatible cuff, the Doctor tab charts the last 6 months.
-- **Cycle and Flares strip:** one row per cycle, each flare day marked, so you can see whether flares cluster at a point in your cycle.
-- **Sleep:** restless sleep is built in, a Fitbit-style sleep score (calibrated on one person's Fitbit data, so treat it as a guide) and an estimated REM that learns from your own nights.
-- **Fitbit / Google Health Takeout import**, an option to pull all your Garmin history, and water and recorded-exercise settings.
-- **Plugins:** drop add-ons into a `plugins` folder next to the script. See below.
+- **Doctor tab:** one printable page for appointments. See [Doctor tab](#doctor-tab) below.
+- **Blood pressure** on the Doctor tab, from readings in Garmin Connect.
+- **Cycle and Flares strip** in the Cycle tab: one row per cycle, each flare day marked.
+- **Sleep:** restless sleep is built in, a Fitbit-style sleep score and an estimated REM. See [Sleep](#sleep-in-more-detail).
+- **Fitbit / Google Health import** for history from before your Garmin. See [Importing Fitbit data](#importing-fitbit-data-google-takeout).
+- **Pull all Garmin history**, plus water and recorded-exercise settings, in Settings.
+- **Plugins folder** with a Food Log add-on. See [Plugins](#plugins-optional-add-ons).
+- Smaller things: a new day starts when you wake, Visible's morning resting heart rate is preferred when you use Visible, a rough-weather day marker, a clearer check-in flow, and a Polar research group in the research list.
+
+## Doctor tab
+
+A single clean page meant for a doctor's visit. **Print or save as PDF** at the top gives you a paper copy. It covers the last 6 months and uses only your own numbers. It never states or assumes any medicine.
+
+- **Key findings:** a short numbered list written in plain clinical wording.
+- **Heart rate:** how often your heart rate stayed at 100, 120 or 140 bpm or more for at least 6 minutes, in all episodes and only those outside any recorded exercise (walking you did not log still counts as outside, and a note says how many of those days were higher-step days). It also shows what time of day episodes start, how long they last and how often they repeat, and which symptoms were worse on days with a high heart-rate episode.
+- **Daily numbers:** resting heart rate, overnight HRV and more for 7 days, 14 days, 30 days and 6 months, next to your own 6-month average.
+- **Flares, crashes and sleep:** *peak flare days* (the flare at its worst) are counted separately from *days in a flare* (the whole stretch, like the strip on the calendar). A table lists every flare with its length, its peak days and its crash days, and a note says a flare counts as recovered once your numbers are back to your own baseline. Days over your pace ceiling, higher-step days (with the cutoff stated), short nights and crash days are counted too.
+- **Symptoms and cycle:** every symptom you have ever rated, a flare-by-month strip for the last 6 months, and cycle information if cycle tracking is on.
+- **Blood pressure:** only appears when Garmin Connect holds readings from the last 6 months (typed in by hand or from a connected cuff). It charts systolic and diastolic readings with lines only between back-to-back days, plus a summary by period and the latest readings. Garmin does not record whether you were lying, sitting or standing, and the page says so.
+- **About these numbers:** how pace points and the flare rules work, so a doctor can see what the numbers mean.
+
+## Sleep in more detail
+
+- **Restless sleep** is now built into the dashboard (the old Restless Sleep add-on is no longer needed and is ignored if it is still in your plugins folder). Movement during the night marks restless minutes on the sleep charts.
+- **Sleep score:** older Garmin watches report no score, so the dashboard estimates one in the style of Fitbit's. The weights were fitted to one person's Fitbit scores, so treat it as a guide and not as the real thing.
+- **REM estimate:** a Forerunner 735XT records no REM, so the dashboard estimates it and learns from your own nights. The estimate is shown as an estimate. The REM tab cites the research it relies on.
+
+## Importing Fitbit data (Google Takeout)
+
+If you used a Fitbit before your Garmin, you can bring that history in. Sleep with stages, resting heart rate, HRV, breathing rate, steps and logged water from before your Garmin starts are added. Days Garmin already has are never changed, the zip is only read, and everything stays on your computer.
+
+1. Go to [Google Takeout](https://takeout.google.com) and sign in with the account your Fitbit data is on.
+2. Click **Deselect all**, then tick only **Fitbit** (it may be listed as **Google Health** or similar, since Google renames it).
+3. Continue to the next step, keep the **.zip** format, and click **Create export**. Google emails you when it is ready, which can take from minutes to days.
+4. Download the zip. Its name starts with `takeout`.
+5. Drop the zip into the PotsZilla folder (next to the script). The next time you run the dashboard it imports the days and then moves the zip into a folder named Fitbit exports (imported). Nothing is deleted.
+
+You can also pick the zip yourself from **Settings**. If cycle tracking is off, period days in the export are skipped.
 
 ## Plugins (optional add-ons)
 
-PotsZilla loads any add-on file placed in a folder named `plugins` next to the dashboard script. Add-ons are plain Python files, so only use ones you trust and have read.
+PotsZilla loads any add-on file placed in a folder named `plugins` next to the dashboard script. Add-ons are plain Python files, so only use ones you trust and have read. Delete the file and its section is gone.
 
-- [`plugins/POTSzilla_Food_Log.pyw`](plugins/POTSzilla_Food_Log.pyw): a food and water log. It adds a "Foods, flares, and fluids" section to the Patterns tab, showing which foods you logged before good and bad days and how much water you drank. Put the file in your `plugins` folder, restart the dashboard, and log foods from its window. If you used the older Restless Sleep add-on, you no longer need it: restless sleep is built in and the old file is ignored.
+### Food Log
+
+[`plugins/POTSzilla_Food_Log.pyw`](plugins/POTSzilla_Food_Log.pyw) is a food and water log.
+
+- **Log food:** double-click the file. It opens a food page in your browser (it only listens on your own computer and closes itself). Choose Today, Yesterday or an earlier day, slide to pick the meal, tap a saved food or type anything, and press Save.
+- **Save foods from a label:** enter a food's serving size, calories, carbs, sugar and sodium once and it appears under Saved foods.
+- **See it in the dashboard:** with the file in your `plugins` folder, the Patterns tab gets a "Foods, flares, and fluids" section. It shows which foods you logged before flare days and before good days, and a Water section from the water you log in Garmin Connect (bars per day against your goal).
+- **Your data:** entries are saved in `potszilla_data/food` as plain files on your computer, not in the plugins folder, so removing the add-on never removes them. It sends nothing anywhere.
+- **Setup:** put the file in a folder named `plugins` next to the dashboard and restart the dashboard. A few days of food data can only point at a pattern, never prove a cause.
 
 ## Cycle tracking (optional)
 
@@ -96,6 +136,8 @@ Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the sav
 - **Pace:** a daily pace-point budget with a gauge and a "REST!" verdict, the minutes spent in the over-exertion zone, and the intensity minutes you actually used.
 - **Cycle (optional):** phase, wheel, flare-by-phase patterns, period markers and Today banners for the luteal phase and an upcoming period. It can be switched off entirely, and every cycle-related file can be deleted from Settings.
 - **Visible (only if you use it):** your Visible PDF reports and Visible's own HRV, stability and pace-point graphs.
+- **Doctor:** a printable summary for appointments, with heart-rate episodes, flare lengths and blood pressure.
+- **Settings:** pull all your Garmin history, import a Fitbit export, water and recorded-exercise options, and cycle data controls.
 - **Recovery:** how many days each flare took to recover, and what came before it (exertion, pressure drops).
 - **Timeline, Patterns and How it works:** shared-axis charts, what seems linked to what (grouped and summarised in plain language), what tends to set off your flares (pressure drops, disrupted nights, big step or strain days), a flare-prediction backtest, and the reasoning behind every number.
 - **Accessibility:** a colourblind-safe palette, slow animation (nothing flashes faster than about 2 to 3 changes per second), and a Settings switch to turn the mascot animation off.
