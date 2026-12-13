@@ -178,6 +178,8 @@ Phases are calendar estimates, not measured hormones.
 
 ### Keeping period data off your computer
 
+**Why this is built the way it is.** Cycle data is some of the most personal information a person can keep. Health information held in apps, backups and cloud accounts is often not covered by the privacy rules that protect records at a doctor's office, and in some places others can request it through legal process. It might also be a shared computer or a synced phone backup. So cycle tracking is optional, everything stays on your own computer, and when you turn it off or delete it, it is really gone, with the tools below to check. It's your decision, and PotsZilla works fine without it.
+
 - **Turn off cycle data** in Settings and the app never requests, reads, saves or shows anything about periods. If a Visible file you import still lists period entries, a popup tells you, saves only the non-period data, and offers to delete the original file (only inside the app folder or the Phone Link folder).
 - **Delete period data** in Settings first writes period-free copies of `symptoms.csv`, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. It also deletes the last dashboard page and `garmin_export.csv`.
 - **To confirm nothing is left,** put [`POTSzilla_Check_For_Period_Data.pyw`](POTSzilla_Check_For_Period_Data.pyw) in your PotsZilla folder and double-click it. It only reads: it lists any file that still holds period data and never changes anything. It cannot see copies outside the folder (Downloads, backups, cloud sync, your Visible account), so check those yourself.
