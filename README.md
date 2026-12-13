@@ -9,7 +9,6 @@ The mascot reacts to your day:
 | <img src="screenshots/mascot-walk.gif" width="110"> | <img src="screenshots/mascot-strain.gif" width="110"> | <img src="screenshots/mascot-rest.gif" width="110"> | <img src="screenshots/mascot-flare.gif" width="110"> | <img src="screenshots/mascot-good-day.gif" width="110"> |
 
 **Jump to:**
-[Screenshots](#screenshots) ·
 [Why it helps](#why-it-helps-in-daily-life) ·
 [New in 5.0.0](#new-in-500) ·
 [Doctor tab](#doctor-tab) ·
@@ -27,36 +26,6 @@ The mascot reacts to your day:
 [How the numbers are made](#how-the-numbers-are-made)
 
 A personal health dashboard that turns your Garmin watch data (and, optionally, a Visible export) into a plain-language picture of how your body is doing, tracks and rates flares, and tells you when to take it easy. It is a single Python script that opens a small window to log in, then builds one self-contained, dark-themed HTML page and opens it in your browser. A pixel-art Derpy dinosaur mascot in the banner reacts to your day.
-
-## Screenshots
-
-<details open>
-<summary><b>Show or hide the screenshots</b></summary>
-
-All pictures use made-up demo data.
-
-Click any picture to see it full size. They are made from a made-up person's data, not anyone's real health records.
-
-| | | |
-|---|---|---|
-| <sub><b>A flare day</b></sub><br><a href="screenshots/today-flare-day.png"><img src="screenshots/today-flare-day.png" alt="Today tab on a flare day (made-up demo data)" width="250"></a> | <sub><b>A good day</b></sub><br><a href="screenshots/today-good-day.png"><img src="screenshots/today-good-day.png" alt="Today tab on a good day (made-up demo data)" width="250"></a> | <sub><b>Sleep</b></sub><br><a href="screenshots/sleep.png"><img src="screenshots/sleep.png" alt="Sleep tab: stages and sleep score (made-up demo data)" width="250"></a><br><br><sub><b>Sleep history</b></sub><br><a href="screenshots/sleep-history.png"><img src="screenshots/sleep-history.png" alt="Sleep history by stage, flare days marked (made-up demo data)" width="250"></a> |
-| <sub><b>Calendar</b></sub><br><a href="screenshots/calendar.png"><img src="screenshots/calendar.png" alt="Eight-week calendar (made-up demo data)" width="250"></a> | <sub><b>Pace points</b></sub><br><a href="screenshots/pace-points.png"><img src="screenshots/pace-points.png" alt="Pace tab: gauge and pace points chart (made-up demo data)" width="250"></a><br><br><sub><b>Intensity minutes</b></sub><br><a href="screenshots/intensity-minutes.png"><img src="screenshots/intensity-minutes.png" alt="Intensity minutes (made-up demo data)" width="250"></a> | <sub><b>Timeline</b></sub><br><a href="#timeline-in-four-parts"><img src="screenshots/timeline-1.png" alt="Everything on one timeline, first part (made-up demo data)" width="250"></a> |
-| <sub><b>Cycle</b></sub><br><a href="screenshots/cycle.png"><img src="screenshots/cycle.png" alt="Cycle tab (made-up demo data)" width="250"></a><br><br><sub><b>Cycles and flares</b></sub><br><a href="screenshots/cycle-and-flares.png"><img src="screenshots/cycle-and-flares.png" alt="Cycle and Flares strip (made-up demo data)" width="250"></a> | <sub><b>Recovery</b></sub><br><a href="screenshots/recovery.png"><img src="screenshots/recovery.png" alt="Recovery tab (made-up demo data)" width="250"></a><br><br><sub><b>Flare triggers</b></sub><br><a href="screenshots/triggers.png"><img src="screenshots/triggers.png" alt="What tends to set off a flare (made-up demo data)" width="250"></a> | <sub><b>Patterns</b></sub><br><a href="screenshots/patterns.png"><img src="screenshots/patterns.png" alt="Patterns tab (made-up demo data)" width="250"></a> |
-| <sub><b>Doctor tab</b></sub><br><a href="screenshots/doctor-summary.png"><img src="screenshots/doctor-summary.png" alt="Doctor tab: key findings and heart-rate episodes (made-up demo data)" width="250"></a> | <sub><b>How long flares lasted</b></sub><br><a href="screenshots/doctor-flares.png"><img src="screenshots/doctor-flares.png" alt="Doctor tab: flare lengths and events (made-up demo data)" width="250"></a> |  |
-
-### Timeline in four parts
-
-The Timeline tab puts every chart on the same dates. Here it is in four pieces so it is readable (made-up demo data).
-
-[<img src="screenshots/timeline-1.png" alt="Timeline, part 1 of 4 (made-up demo data)" width="760">](screenshots/timeline-1.png)
-
-[<img src="screenshots/timeline-2.png" alt="Timeline, part 2 of 4 (made-up demo data)" width="760">](screenshots/timeline-2.png)
-
-[<img src="screenshots/timeline-3.png" alt="Timeline, part 3 of 4 (made-up demo data)" width="760">](screenshots/timeline-3.png)
-
-[<img src="screenshots/timeline-4.png" alt="Timeline, part 4 of 4 (made-up demo data)" width="760">](screenshots/timeline-4.png)
-
-</details>
 
 **Version 5.0.0** (see [CHANGELOG.md](CHANGELOG.md))
 
@@ -100,11 +69,27 @@ A single clean page meant for a doctor's visit. **Print or save as PDF** at the 
 - **Blood pressure:** only appears when Garmin Connect holds readings from the last 6 months (typed in by hand or from a connected cuff). It charts systolic and diastolic readings with lines only between back-to-back days, plus a summary by period and the latest readings. Garmin does not record whether you were lying, sitting or standing, and the page says so.
 - **About these numbers:** how pace points and the flare rules work, so a doctor can see what the numbers mean.
 
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/doctor-summary.png"><img src="screenshots/doctor-summary.png" alt="Doctor tab: key findings and heart-rate episodes (made-up demo data)" width="380"></a>
+<a href="screenshots/doctor-flares.png"><img src="screenshots/doctor-flares.png" alt="Doctor tab: flare lengths and events (made-up demo data)" width="380"></a>
+
+</details>
+
 ## Sleep in more detail
 
 - **Restless sleep** is now built into the dashboard (the old Restless Sleep add-on is no longer needed and is ignored if it is still in your plugins folder). Movement during the night marks restless minutes on the sleep charts.
 - **Sleep score:** older Garmin watches report no score, so the dashboard estimates one in the style of Fitbit's. The weights were fitted to one person's Fitbit scores, so treat it as a guide and not as the real thing.
 - **REM estimate:** a Forerunner 735XT records no REM, so the dashboard estimates it and learns from your own nights. The estimate is shown as an estimate. The REM tab cites the research it relies on.
+
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/sleep.png"><img src="screenshots/sleep.png" alt="Sleep tab: stages and sleep score (made-up demo data)" width="380"></a>
+<a href="screenshots/sleep-history.png"><img src="screenshots/sleep-history.png" alt="Sleep history by stage, flare days marked (made-up demo data)" width="380"></a>
+
+</details>
 
 ## Getting your Visible exports onto your computer
 
@@ -165,6 +150,14 @@ If you want it, PotsZilla follows your cycle alongside your health data. Switch 
 
 [<img src="screenshots/cycle-banners.png" alt="Period due soon and Luteal phase banners (made-up demo data)" width="760">](screenshots/cycle-banners.png)
 
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/cycle-and-flares.png"><img src="screenshots/cycle-and-flares.png" alt="Cycle and Flares strip (made-up demo data)" width="760"></a>
+
+</details>
+
+
 Phases are calendar estimates, not measured hormones.
 
 ### Keeping period data off your computer
@@ -184,15 +177,64 @@ Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the sav
 ## What it does
 
 - **Today:** an eight-week calendar where each flare is one strip and each day shows its stability, a banner of badges for every warning (flare, HRV, resting heart rate, stability, strain and more) plus sleep and your next period, then a list of cards: flare status first, then pace points, sleep, resting heart rate, overnight HRV, stability and strain. Cards that need attention get a CAUTION / WARNING / ALERT tag and a thicker border, so the level never depends on colour alone. Each card shows the last 14 days against your own usual range.
+
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/today-flare-day.png"><img src="screenshots/today-flare-day.png" alt="Today tab on a flare day (made-up demo data)" width="250"></a>
+<a href="screenshots/today-good-day.png"><img src="screenshots/today-good-day.png" alt="Today tab on a good day (made-up demo data)" width="250"></a>
+<a href="screenshots/calendar.png"><img src="screenshots/calendar.png" alt="Eight-week calendar (made-up demo data)" width="250"></a>
+
+</details>
+
 - **Flare detection:** your own 60-day, flare-resistant baseline for HRV, resting heart rate, stress and sleep, with a stability score from 1 to 5 (calibrated to your Visible history when you have one), flare signs, active-flare detection, and strain that comes only from your body signals.
 - **Sleep:** a sleep timing chart (bed to wake, disrupted nights flagged), how your sleep looks around flares, Garmin's sleep stages with a movement overlay, plus a dashboard-estimated sleep score (duration, overnight stress and recovery, restfulness, depth), since older watches report no score.
 - **Pace:** a daily pace-point budget with a gauge and a "REST!" verdict, the minutes spent in the over-exertion zone, and the intensity minutes you actually used.
+
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/pace-points.png"><img src="screenshots/pace-points.png" alt="Pace tab: gauge and pace points chart (made-up demo data)" width="380"></a>
+<a href="screenshots/intensity-minutes.png"><img src="screenshots/intensity-minutes.png" alt="Intensity minutes (made-up demo data)" width="380"></a>
+
+</details>
+
 - **Cycle (optional):** phase, wheel, flare-by-phase patterns, period markers and Today banners for the luteal phase and an upcoming period. It can be switched off entirely, and every cycle-related file can be deleted from Settings.
 - **Visible (only if you use it):** your Visible PDF reports and Visible's own HRV, stability and pace-point graphs.
 - **Doctor:** a printable summary for appointments, with heart-rate episodes, flare lengths and blood pressure.
 - **Settings:** pull all your Garmin history, import a Fitbit export, water and recorded-exercise options, and cycle data controls.
 - **Recovery:** how many days each flare took to recover, and what came before it (exertion, pressure drops).
+
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/recovery.png"><img src="screenshots/recovery.png" alt="Recovery tab (made-up demo data)" width="380"></a>
+
+</details>
+
 - **Timeline, Patterns and How it works:** shared-axis charts, what seems linked to what (grouped and summarised in plain language), what tends to set off your flares (pressure drops, disrupted nights, big step or strain days), a flare-prediction backtest, and the reasoning behind every number.
+
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/patterns.png"><img src="screenshots/patterns.png" alt="Patterns tab (made-up demo data)" width="380"></a>
+<a href="screenshots/triggers.png"><img src="screenshots/triggers.png" alt="What tends to set off a flare (made-up demo data)" width="380"></a>
+
+<details>
+<summary><b>Timeline in four parts</b></summary>
+
+<a href="screenshots/timeline-1.png"><img src="screenshots/timeline-1.png" alt="Timeline, part 1 of 4 (made-up demo data)" width="760"></a>
+
+<a href="screenshots/timeline-2.png"><img src="screenshots/timeline-2.png" alt="Timeline, part 2 of 4 (made-up demo data)" width="760"></a>
+
+<a href="screenshots/timeline-3.png"><img src="screenshots/timeline-3.png" alt="Timeline, part 3 of 4 (made-up demo data)" width="760"></a>
+
+<a href="screenshots/timeline-4.png"><img src="screenshots/timeline-4.png" alt="Timeline, part 4 of 4 (made-up demo data)" width="760"></a>
+
+</details>
+
+</details>
+
 - **Accessibility:** a colourblind-safe palette, slow animation (nothing flashes faster than about 2 to 3 changes per second), and a Settings switch to turn the mascot animation off.
 
 ## Download
