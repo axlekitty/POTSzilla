@@ -10,7 +10,7 @@ The mascot reacts to your day:
 
 A personal health dashboard that turns your Garmin watch data (and, optionally, a Visible export) into a plain-language picture of how your body is doing, tracks and rates flares, and tells you when to take it easy. It is a single Python script that opens a small window to log in, then builds one self-contained, dark-themed HTML page and opens it in your browser. A pixel-art Derpy dinosaur mascot in the banner reacts to your day.
 
-**Version 5.0.0** (see [CHANGELOG.md](CHANGELOG.md))
+**Version 5.0.1** (see [CHANGELOG.md](CHANGELOG.md))
 
 **Who it might help:** people managing a chronic illness where energy, symptoms and flares don't follow a schedule, such as ME/CFS, POTS, lupus and other autoimmune or dysautonomia conditions. It is not specific to any one condition, and it only compares you with your own normal.
 
@@ -19,7 +19,7 @@ A personal health dashboard that turns your Garmin watch data (and, optionally, 
 **Jump to:**
 [What it does](#what-it-does) ·
 [Why it helps](#why-it-helps-in-daily-life) ·
-[New in 5.0.0](#new-in-500) ·
+[New in 5.0.1](#new-in-501) ·
 [Download](#download) ·
 [Install](#installation) ·
 [Visible exports](#getting-your-visible-exports-onto-your-computer) ·
@@ -116,7 +116,13 @@ Living with a fluctuating illness means making the same guess every morning: *is
 
 [↑ Back to top](#top)
 
-## New in 5.0.0
+## New in 5.0.1
+
+- **Fitbit zips and period data:** with cycle data off, importing a Fitbit zip that still holds period files now asks whether to resave it without them, delete it, or leave it.
+- **Better REM totals (optional):** with `scikit-learn` installed, the REM estimate can also learn each night's total, read against your own watch's usual night. See [step 4](#installation).
+- **Doctor PDF** holds only the summary, with no banners or footer notes.
+
+Everything below is new since 4.x (5.0.0):
 
 - **Doctor tab:** one printable page for appointments. See [Doctor tab](#doctor-tab) below.
 - **Blood pressure** on the Doctor tab, from readings in Garmin Connect.
@@ -131,7 +137,7 @@ Living with a fluctuating illness means making the same guess every morning: *is
 
 ## Download
 
-* **[Download POTSzilla_dashboard_5.0.0.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_5.0.0.pyw)** *(Right-click and choose **Save link as...**)*
+* **[Download POTSzilla_dashboard_5.0.1.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_5.0.1.pyw)** *(Right-click and choose **Save link as...**)*
 * **[Download requirements.txt](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/requirements.txt)** *(Right-click and choose **Save link as...**)*
 * **[Download the Food Log add-on (POTSzilla_Food_Log.pyw)](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/plugins/POTSzilla_Food_Log.pyw)** *(Right-click and choose **Save link as...**, then put it in a folder named `plugins` next to the dashboard. See [Plugins](#plugins-optional-add-ons).)*
 * **[Browse the plugins folder](https://github.com/axlekitty/POTSzilla/tree/main/plugins)** *(GitHub cannot download a single folder as a zip, so save the add-on files one at a time, or use the full repository zip below, which already contains the `plugins` folder.)*
@@ -166,7 +172,7 @@ pip install pandas numpy plotly garminconnect
 (On Mac/Linux use `pip3`. If `pip` is not found on Windows, try `python -m pip install ...`.)
 
 **3. Run it**
-Put `POTSzilla_dashboard_5.0.0.pyw` in a folder of its own (for example a folder called `PotsZilla` on your Desktop, not loose on the Desktop itself). Keep it in its own folder because it creates its data folders (`garmin_cache` and `potszilla_data`) next to the script, and when you update, put the new version in the same folder so it keeps your saved data. Then double-click it (Windows) or run `python POTSzilla_dashboard_5.0.0.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
+Put `POTSzilla_dashboard_5.0.1.pyw` in a folder of its own (for example a folder called `PotsZilla` on your Desktop, not loose on the Desktop itself). Keep it in its own folder because it creates its data folders (`garmin_cache` and `potszilla_data`) next to the script, and when you update, put the new version in the same folder so it keeps your saved data. Then double-click it (Windows) or run `python POTSzilla_dashboard_5.0.1.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
 
 **4. Optional: let it learn REM sleep from your Fitbit history**
 

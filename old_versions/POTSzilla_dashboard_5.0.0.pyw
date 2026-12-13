@@ -4,7 +4,7 @@ POTS dashboard (PotsZilla) - version 5.0.0   <- bump VERSION below and add a lin
 Changelog (newest first; one heading per version)
 
   5.0.0
-    - New Doctor tab: one clean page for a doctor's visit, with a Print / save as PDF button (the PDF holds only the summary, with no banners or footer notes). It is grouped into Heart rate, Daily numbers, Flares, crashes and sleep, Symptoms and cycle, Blood pressure (only when there are readings) and About these numbers, and everything on it covers the last 6 months. It starts with key findings in plain sentences.
+    - New Doctor tab: one clean page for a doctor's visit, with a Print / save as PDF button. It is grouped into Heart rate, Daily numbers, Flares, crashes and sleep, Symptoms and cycle, Blood pressure (only when there are readings) and About these numbers, and everything on it covers the last 6 months. It starts with key findings in plain sentences.
     - Doctor tab, heart rate: how often heart rate went to 100, 120 or 140 bpm for at least 6 minutes in a row (all episodes, and only those outside a recorded exercise), when in the day those episodes start, how long they last and how often they repeat, and which symptoms were rated more often on days with an episode. A note says that walking the watch did not log still counts as outside recorded exercise, and how many of those days were also higher-step days.
     - Doctor tab, the rest: 7 day to 6 month measurements compared with your own 6-month average, an events table (sudden HRV drops, peak flare days, days in a flare, crash days, short nights, days over your pace, higher-step days), how long each flare lasted and when a flare counts as recovered, flare days by month, every symptom you track, the cycle, and a plain description of how pace points are calculated.
     - Flares are now counted two ways: peak flare days (the flare at its worst) and days in a flare (the whole stretch, like the orange strip on the calendar). A flare is counted as recovered when HRV is back near your usual and Visible stability is 4 or more, and a day with no reading never counts as recovery.
@@ -68,8 +68,6 @@ Changelog (newest first; one heading per version)
     - Cycle data off now hides all cycle information everywhere: cycle comparisons on the Patterns tab, the cycle and research text on the numbers tab, cycle columns in the symptoms.csv instructions, and Visible notes or symptom trackers about periods.
     - Visible import with cycle data off: if the file lists period entries a popup says so, saves only the non-period data, and asks whether to delete the original file after copying (only inside the app folder or the Phone Link folder; a file with period rows is never copied into the app folder).
     - Delete period data now writes period-free copies of symptoms.csv, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. The app refuses to delete anything outside its own folder. Turn off cycle data now sits next to Delete period data in Settings.
-    - Optional REM total boost (Settings has a Retrain scikit-learn for REM button that relearns it once on the next run): if scikit-learn is installed (pip install scikit-learn), the REM estimate also learns each night's total REM time with a small boosted model, kept only when it does better on held-out Fitbit nights. Each watch is read against its own usual night (learned from your own recorded nights, so a watch or medicine that changes your resting heart rate does not skew it); with fewer than 30 such nights the plain share is used. It is learned once, saved as plain numbers, and relearned only when Fitbit data changes or scikit-learn is added or removed. The dashboard works the same without it.
-    - Fitbit / Google Health exports and period data: with cycle data off, the period, flow, symptom and mood files are never read, but the zip itself still holds them, so after an import a popup says so and lets you resave the zip without them (checked before the original is deleted), delete it, or leave it. Delete period data also removes imported Fitbit cycle days and offers the same three choices for a zip in the app folder or 'Fitbit exports (imported)'. The checker script lists such zips and any saved Fitbit period days.
     - Spelling is American throughout; unused code was removed.
 
   4.13.0
@@ -867,95 +865,10 @@ def _visible_files_in_app_folder(base):
     return found
 
 
-FITBIT_PERIOD_PREFIXES = ("menstrual", "ovulation", "fertil", "cervical", "pregnan", "reproductive")   # folder or file names in a Takeout zip that are about periods
-FITBIT_PERIOD_DIRS = ("symptoms", "moods")                                                               # the symptom and mood logs the app reads as cycle data
-
-
-def _zip_member_is_period(name):
-    """True for a file inside a Google Takeout (Fitbit / Google Health) zip that holds period or cycle logging."""
-    parts = [q.strip().lower() for q in str(name).replace("\\", "/").split("/") if q.strip()]
-    if not parts:
-        return False
-    if any(q.startswith(FITBIT_PERIOD_PREFIXES) for q in parts):
-        return True
-    return parts[-1] in ("symptoms.csv", "moods.csv") or any(q in FITBIT_PERIOD_DIRS for q in parts[:-1])
-
-
-def fitbit_zips_with_period_data(base=None):
-    """Takeout zips in the app folder or in 'Fitbit exports (imported)' that still hold period files: [(path, [file names inside])]. Only reads."""
-    import zipfile
-    base = Path(base) if base else HERE
-    found = []
-    for folder, only_takeout in ((base, True), (base / "Fitbit exports (imported)", False)):
-        if not folder.is_dir():
-            continue
-        try:
-            zips = sorted(q for q in folder.glob("*.zip") if not q.is_symlink() and (q.name.lower().startswith("takeout") or not only_takeout))
-        except OSError:
-            continue
-        for z in zips:
-            try:
-                with zipfile.ZipFile(z) as zf:
-                    mem = [i.filename for i in zf.infolist() if not i.is_dir() and _zip_member_is_period(i.filename)]
-            except (zipfile.BadZipFile, OSError):
-                continue
-            if mem:
-                found.append((z, mem))
-    return found
-
-
-def resave_zip_without_period(path, root=None):
-    """Writes a copy of a Takeout zip without its period files next to it, re-opens the copy and checks every other file is there and unchanged
-    (size and checksum), and only then permanently deletes the original. Returns (new path, number of period files left out).
-    Raises, leaving the original alone, if anything does not check out."""
-    import zipfile, shutil
-    path = Path(path)
-    if not _inside(path, root or HERE):
-        raise PermissionError(f"{path.name} is outside the PotsZilla app folder, so the app will not change it")
-    tmp = path.with_name(path.stem + ".period-free-new.zip")
-    try:
-        with zipfile.ZipFile(path) as zin:
-            infos = zin.infolist()
-            drop = [i for i in infos if not i.is_dir() and _zip_member_is_period(i.filename)]
-            keep = [i for i in infos if i not in drop]
-            if not drop:
-                return path, 0
-            with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as zout:
-                for i in keep:
-                    zi = zipfile.ZipInfo(i.filename, i.date_time)
-                    zi.external_attr = i.external_attr
-                    if i.is_dir():
-                        zout.writestr(zi, b"")
-                        continue
-                    zi.compress_type = zipfile.ZIP_DEFLATED
-                    with zin.open(i) as src_, zout.open(zi, "w", force_zip64=True) as dst_:
-                        shutil.copyfileobj(src_, dst_, 1 << 20)
-            with zipfile.ZipFile(tmp) as back:
-                if back.testzip() is not None:
-                    raise ValueError("the new copy did not pass the zip check")
-                b = {i.filename: i for i in back.infolist()}
-                if set(b) != {i.filename for i in keep} or any(_zip_member_is_period(n) for n in b if not b[n].is_dir()):
-                    raise ValueError("the new copy does not hold the right files")
-                if any(b[i.filename].file_size != i.file_size or b[i.filename].CRC != i.CRC for i in keep if not i.is_dir()):
-                    raise ValueError("a file in the new copy does not match the original")
-        delete_forever(path, root)
-        final = _unique(path.with_name(path.stem + " (period-free).zip"))
-        tmp.replace(final)
-        return final, len(drop)
-    except Exception:
-        try:
-            tmp.unlink()
-        except OSError:
-            pass
-        raise
-
-
-def erase_period_data(base=None, zip_action=None):
+def erase_period_data(base=None):
     """Permanently removes everything period-related this app stored on this computer. Returns a list of plain-language lines saying what was done.
     base = the folder holding the app's files (the script's own folder unless you pick another one)."""
     base = Path(base) if base else HERE
-    # zip_action: what to do with a Fitbit / Google Health (Takeout) zip that still holds period files: "resave" (a copy without them, checked, then the original
-    # deleted), "delete" (the zip), or None (leave it and say so)
     if base.resolve() != HERE.resolve() and not (base / "garmin_cache").is_dir():
         return [f"Nothing was changed: {base} does not look like a PotsZilla app folder (it has no garmin_cache folder)."]
     cache = base / "garmin_cache"
@@ -999,24 +912,6 @@ def erase_period_data(base=None, zip_action=None):
                 out.append("Not found, nothing to clean: imported Fitbit cycle days")
     except Exception as ex:
         out.append(f"COULD NOT CLEAN the imported Fitbit cycle days: {ex}")
-    try:                                                    # a Takeout zip still holds the period files it came with
-        zs = fitbit_zips_with_period_data(base)
-        if not zs:
-            out.append("Not found, nothing to clean: a Fitbit / Google Health export zip with period files in it")
-        for z_, mem_ in zs:
-            try:
-                if zip_action == "delete":
-                    delete_forever(z_, base)
-                    out.append(f"{z_.name}: deleted the whole zip (it held {len(mem_)} period file(s))")
-                elif zip_action == "resave":
-                    new_, n_ = resave_zip_without_period(z_, base)
-                    out.append(f"{z_.name}: saved a period-free copy as '{new_.name}', checked it, then deleted the original ({n_} period file(s) left out)")
-                else:
-                    out.append(f"{z_.name} STILL HOLDS period data ({len(mem_)} file(s)) and was left as it is. Delete period data again and choose to resave or delete it.")
-            except Exception as ex:
-                out.append(f"COULD NOT CLEAN {z_.name} (it was left as it was): {ex}")
-    except Exception as ex:
-        out.append(f"COULD NOT CHECK for Fitbit / Google Health export zips: {ex}")
     try:                                                    # saved Visible history: drop the period rows, keep the rest
         if vis_cache.exists():
             v = pd.read_csv(vis_cache, dtype=str, keep_default_na=False)
@@ -1422,7 +1317,6 @@ def import_fitbit_export(path, C):
 
 
 FITBIT_ARCHIVE = "Fitbit exports (imported)"
-FITBIT_IMPORTED_NOW = []      # the zips imported in this run, where they ended up (used to ask about period files when cycle data is off)
 FITBIT_IMPORT_NOTES = []                 # what the Fitbit import did this run, shown in a window afterwards and saved to potszilla_data/fitbit/last_import.txt
 
 
@@ -1444,44 +1338,6 @@ def import_fitbit_into_cache(path):
     if res["added"] or res.get("cycle_days"):
         save_fitbit_store(store)
     return res
-
-
-def ask_fitbit_period_zips(parent, zips):
-    """Cycle tracking is off but a Fitbit / Google Health export just imported still holds period files: say so plainly and ask what to do with the zip.
-    zips = [(path, [files inside])]. Yes = resave it without the period files, No = delete the zip, Cancel = leave it. Returns a list of plain-language lines."""
-    out = []
-    try:
-        names = "\n".join(f"  - {z.name} ({len(m)} period file(s))" for z, m in zips)
-        ans = messagebox.askyesnocancel(
-            "This Fitbit / Google Health export contains period data",
-            "Cycle tracking is turned off, so PotsZilla did not read or save any period, flow, symptom or mood entries from the export you just imported. "
-            "The rest of its data was saved.\n\n"
-            "But the zip file itself still holds those period files:\n" + names + "\n\n"
-            "Period and pregnancy-related records can be used against people in places where those things are criminalized. Your Google account, and any "
-            "copy of the zip in Downloads, backups or cloud sync, also still hold them.\n\n"
-            "Yes: save a copy of the zip without the period files, check it, then delete the original.\n"
-            "No: delete the zip.\n"
-            "Cancel: leave it as it is.\n\n"
-            "Deleting is permanent (not to the recycle bin).", parent=parent, default="yes")
-    except Exception as ex:
-        log(f"Could not show the Fitbit period-data question: {ex}")
-        return out
-    if ans is None:
-        return ["Left the zip as it is. You can clean it later: Settings, Delete period data."]
-    for z, m in zips:
-        try:
-            root = deletable_root(z)
-            if root is None:
-                out.append(f"{z.name}: it is outside the PotsZilla folder, so the app did not change it")
-            elif ans:
-                new_, n_ = resave_zip_without_period(z, root)
-                out.append(f"{z.name}: saved a period-free copy as '{new_.name}', checked it, then deleted the original ({n_} period file(s) left out)")
-            else:
-                delete_forever(z, root)
-                out.append(f"{z.name}: deleted the zip")
-        except Exception as ex:
-            out.append(f"COULD NOT CLEAN {z.name} (it was left as it was): {ex}")
-    return out
 
 
 def find_fitbit_exports(folder=None):
@@ -1517,14 +1373,11 @@ def auto_import_fitbit(folder=None):
         try:
             arch = folder / FITBIT_ARCHIVE
             arch.mkdir(exist_ok=True)
-            dest_ = _unique(arch / z.name)
-            shutil.move(str(z), str(dest_))
-            FITBIT_IMPORTED_NOW.append(dest_)
+            shutil.move(str(z), str(_unique(arch / z.name)))
             moved = f" and moved the zip into '{FITBIT_ARCHIVE}'"
             FITBIT_IMPORT_NOTES.append(f"Moved {z.name} into '{FITBIT_ARCHIVE}'.")
         except OSError as ex:
             moved = f" (could not move the zip: {ex})"
-            FITBIT_IMPORTED_NOW.append(z)
             FITBIT_IMPORT_NOTES.append(f"Imported it, but could not move the zip (it is probably open in another program): {ex}")
         log(f"Fitbit / Google Health export {z.name}: added {res['added']} days ({res['first']} to {res['last']})" if res["added"]
             else f"Fitbit / Google Health export {z.name}: no new days in it")
@@ -1954,8 +1807,7 @@ def detect_sleep_fallback(hr_by_date, rhr, skip):
 # recorded REM (your imported Fitbit export) what heart rate does around REM, then estimates REM for the nights the watch gave none. Two steps: a small
 # neural network gives every 2 minutes a REM likelihood, then the night's REM is set from how much of the night the likelihood says is REM (kept between 17% and 30% of sleep) and placed where the likelihood
 # peaks. Only patterns inside each night are used, not absolute heart-rate levels, so it carries over from Fitbit to another watch better. Checked on nights it had not seen it agrees with Fitbit's REM moderately (the figures are stored with the model and shown on the Sleep tab).
-# Plain numpy; the model is saved in potszilla_data/rem_model.json and rebuilt only when the Fitbit data changes (or scikit-learn is added or removed). Movement is not used.
-# Optional: if scikit-learn is installed, each night's REM total is also modelled with a small boosted model and used only if it beats the plain method on nights it did not see.
+# Plain numpy; the model is saved in potszilla_data/rem_model.json and rebuilt only when the Fitbit data changes. Movement is not used.
 REM_MODEL_FILE = "rem_model.json"
 
 
@@ -1995,7 +1847,7 @@ def _make_rem_estimator():
         cols.append(np.roll(sm, -3) - np.roll(sm, 3))
         F = np.column_stack(cols)
         mu, sd = F.mean(axis=0), F.std(axis=0)
-        sd[sd < 1e-9] = 1.0
+        sd[sd == 0] = 1.0
         return (F - mu) / sd
 
     def fit_mlp(X, y, hidden=32, epochs=10, lr=0.004, l2=1e-3, batch=512, seed=0):
@@ -2071,7 +1923,7 @@ def _make_rem_estimator():
 
     def ridge_fit(X, y, alpha=10.0):
         mu, sd = X.mean(axis=0), X.std(axis=0)
-        sd[sd < 1e-9] = 1.0
+        sd[sd == 0] = 1.0
         Z = np.column_stack([np.ones(len(X)), (X - mu) / sd])
         reg = alpha * np.eye(Z.shape[1])
         reg[0, 0] = 0
@@ -2129,46 +1981,8 @@ def _make_rem_estimator():
             out.append({"day": day, "hr": hr, "asleep": asleep, "rem": (lab == "rem").astype(int)})
         return out
 
-    def have_sklearn():
-        """True when scikit-learn can be used for the optional, slightly better nightly REM total. Nothing needs it: without it the plain method runs."""
-        try:
-            import sklearn.ensemble  # noqa: F401
-            return True
-        except Exception:
-            return False
-
-    def boosted_fit(X, y):
-        """Fits a small gradient-boosted model of each night's REM total with scikit-learn and returns it as plain numbers (JSON-safe), so using the
-        saved model later needs no scikit-learn. Returns None if anything about it does not check out."""
-        from sklearn.ensemble import GradientBoostingRegressor
-        mu, sd = X.mean(axis=0), X.std(axis=0)
-        sd[sd < 1e-9] = 1.0
-        m = GradientBoostingRegressor(n_estimators=150, max_depth=2, learning_rate=0.05, subsample=0.8, random_state=0).fit((X - mu) / sd, y)
-        trees = []
-        for e_ in m.estimators_[:, 0]:
-            t_ = e_.tree_
-            trees.append({"l": t_.children_left.tolist(), "r": t_.children_right.tolist(), "f": t_.feature.tolist(), "t": t_.threshold.tolist(), "v": t_.value[:, 0, 0].tolist()})
-        out = {"mu": mu.tolist(), "sd": sd.tolist(), "init": float(m.init_.predict(np.zeros((1, X.shape[1])))[0]), "lr": float(m.learning_rate), "trees": trees}
-        d_ = np.abs(boosted_predict(out, X) - m.predict((X - mu) / sd))
-        if float(np.mean(d_ > 1e-3)) > 0.05 or float(np.max(d_)) > 2.0:   # a rare night on a split point may round differently; anything more means the copy is wrong
-            return None                                          # the saved copy must give the same answers as the fitted model
-        return out
-
-    def boosted_predict(b, X):
-        Z = ((np.atleast_2d(X) - np.array(b["mu"])) / np.array(b["sd"])).astype(np.float32)
-        out = np.full(len(Z), b["init"])
-        for tr in b["trees"]:
-            l_, r_, f_, t_, v_ = tr["l"], tr["r"], tr["f"], tr["t"], tr["v"]
-            for k in range(len(Z)):
-                i = 0
-                while l_[i] != -1:
-                    i = l_[i] if Z[k, f_[i]] <= t_[i] else r_[i]
-                out[k] += b["lr"] * v_[i]
-        return out
-
     def train(nights, say=None):
-        """Learns from Fitbit nights. Returns a JSON-safe model with the honest (held-out) agreement figures.
-        With scikit-learn installed it also tries a boosted model of each night's REM total and keeps it only if it does better on nights it did not see."""
+        """Learns from Fitbit nights. Returns a JSON-safe model with the honest (held-out) agreement figures."""
         rng = np.random.default_rng(0)
         idx = rng.permutation(len(nights))
         folds = [idx[k::FOLDS_] for k in range(FOLDS_)]
@@ -2189,59 +2003,20 @@ def _make_rem_estimator():
             preds.append(place(n["asleep"], p, sh))
             raw_share.append(rs)
         y = np.array([n["rem"][n["asleep"]].sum() * 2.0 for n in nights])
+        pm = np.array([r[n["asleep"]].sum() * 2.0 for n, r in zip(nights, preds)])
         yt = np.concatenate([n["rem"][n["asleep"]] for n in nights])
-        def score(pr):
-            pm = np.array([r[n["asleep"]].sum() * 2.0 for n, r in zip(nights, pr)])
-            yp = np.concatenate([r[n["asleep"]] for n, r in zip(nights, pr)])
-            tp = int(((yp == 1) & (yt == 1)).sum())
-            return {"nights": len(nights), "kappa": float(kappa(yt, yp)), "found": tp / max(int(yt.sum()), 1), "right": tp / max(int(yp.sum()), 1),
-                    "corr": float(np.corrcoef(y, pm)[0, 1]), "miss": float(np.median(np.abs(y - pm))), "within30": float((np.abs(y - pm) <= 30).mean())}
-        stats = score(preds)
-        stats.update({"usual_rem": float(np.median(y)), "rem_cap": float(np.quantile(y, 0.9)), "usual_share": float(np.median(y / np.array([n["asleep"].sum() * 2.0 for n in nights]))), "method": "share"})
-        nightly = None
-        if have_sklearn():
-            try:
-                X = np.array([night_summary(n["hr"], n["asleep"], p) for n, p in zip(nights, P)])
-                q = np.zeros(len(y))
-                for te in folds:
-                    tr_ = np.setdiff1d(np.arange(len(y)), te)
-                    b_ = boosted_fit(X[tr_], y[tr_])
-                    if b_ is None:
-                        raise ValueError("the saved copy of a boosted model did not match")
-                    q[te] = boosted_predict(b_, X[te])
-                us_ = float(np.clip(stats["usual_share"], 0.17, 0.25))
-                bsh_ = [q_ / max(n["asleep"].sum() * 2, 1) for n, q_ in zip(nights, q)]
-                preds_b = [place(n["asleep"], p, float(np.clip(b_, 0.15, 0.30)) if 0.12 <= b_ <= 0.35 else us_) for n, p, b_ in zip(nights, P, bsh_)]
-                sb = score(preds_b)
-                stats["plain_miss"] = stats["miss"]
-                if sb["miss"] < stats["miss"]:                    # keep the boosted total only when it is better on nights it did not see
-                    nightly = boosted_fit(X, y)
-                    if nightly is not None:
-                        stats.update(sb)
-                        stats["method"] = "boosted"
-            except Exception as ex:
-                if say:
-                    say(f"Boosted REM total skipped ({type(ex).__name__}: {ex}); using the plain method.")
-                nightly = None
+        yp = np.concatenate([r[n["asleep"]] for n, r in zip(nights, preds)])
+        tp = int(((yp == 1) & (yt == 1)).sum())
+        stats = {"nights": len(nights), "kappa": float(kappa(yt, yp)), "found": tp / max(int(yt.sum()), 1), "right": tp / max(int(yp.sum()), 1),
+                 "corr": float(np.corrcoef(y, pm)[0, 1]), "miss": float(np.median(np.abs(y - pm))), "within30": float((np.abs(y - pm) <= 30).mean()),
+                 "usual_rem": float(np.median(y)), "rem_cap": float(np.quantile(y, 0.9)), "usual_share": float(np.median(y / np.array([n["asleep"].sum() * 2.0 for n in nights])))}
         final = fit_mlp(np.vstack([n["F"][n["asleep"]] for n in nights]), np.concatenate([n["rem"][n["asleep"]] for n in nights]).astype(float))
-        m_ = {"stage": [np.asarray(q_).tolist() for q_ in final], "low_below": float(np.quantile(raw_share, 0.23)), "stats": stats, "last_day": nights[-1]["day"]}
-        if nightly is not None:
-            m_["nightly"] = nightly
-        return m_
+        return {"stage": [np.asarray(q_).tolist() for q_ in final], "low_below": float(np.quantile(raw_share, 0.23)), "stats": stats, "last_day": nights[-1]["day"]}
 
-    def estimate(model, hr, asleep, base=None):
+    def estimate(model, hr, asleep):
         p = predict_mlp([np.asarray(q_) for q_ in model["stage"]], night_features(hr))
         raw_ = float(clean((p >= 0.35).astype(int))[asleep].mean())
         sh_ = float(np.clip(model["stats"].get("usual_share", 0.24), 0.17, 0.25))
-        if model.get("nightly") and base:                         # a watch with its own heart rate level: each night is read against that watch's own usual night
-            try:
-                nb_ = dict(model["nightly"], mu=base["mu"], sd=base["sd"])
-                q_ = float(boosted_predict(nb_, np.array([night_summary(hr, asleep, p)]))[0])
-                bs_ = q_ / max(asleep.sum() * 2, 1)
-                if 0.12 <= bs_ <= 0.35:                           # a watch whose heart rate looks different from the Fitbit nights can push the boosted total off the map; then the plain share is used instead
-                    sh_ = float(np.clip(bs_, 0.15, 0.30))
-            except Exception:
-                pass                                              # an odd night falls back to the plain share
         sh_ = min(sh_, model["stats"].get("rem_cap", 130.0) / max(asleep.sum() * 2, 1))
         r = place(asleep, p, sh_)
         return {"rem_min": float(r[asleep].sum() * 2), "sleep_min": float(asleep.sum() * 2), "low": False, "blocks": r.astype(int)}
@@ -2270,7 +2045,7 @@ def rem_estimates(raw, f, log_=None, windows=None):
         est = _make_rem_estimator()
         store = load_fitbit_store()
         _sl = store.get("sleep") or {}
-        sig = [len(_sl), max(_sl) if _sl else "", store.get("hr") and len(store["hr"]), "sk" if est.have_sklearn() else "nosk", "v4"]   # learns again only when the Fitbit data or scikit-learn availability changes
+        sig = [len(_sl), max(_sl) if _sl else "", store.get("hr") and len(store["hr"])]
         model = None
         try:
             m_ = json.loads((DATA_DIR / REM_MODEL_FILE).read_text(encoding="utf-8"))
@@ -2293,56 +2068,14 @@ def rem_estimates(raw, f, log_=None, windows=None):
             model["sig"] = sig
             _mk()
             (DATA_DIR / REM_MODEL_FILE).write_text(json.dumps(model), encoding="utf-8")
-        def prep(d):
-            s_ = sl[d]
-            pts = list(hrs.get(d) or []) + list(hrs.get((dt.date.fromisoformat(d) - timedelta(days=1)).isoformat()) or [])
-            if not pts:
-                return None
-            g = est.night_grid(s_["levels"], pts)
-            if g is None:
-                return None
-            hr, lab, g0 = g
-            asleep = np.isin(lab, ["deep", "light"])
-            w_ = (windows or {}).get(d)
-            if w_:
-                import calendar                                                # a night whose hours you marked yourself: only the minutes inside your hours count
-                tm_ = g0 + np.arange(len(lab)) * 120000
-                asleep = asleep & (tm_ >= calendar.timegm(w_[0].timetuple()) * 1000) & (tm_ < calendar.timegm(w_[1].timetuple()) * 1000)
-            if asleep.sum() < 120 or np.isfinite(hr[asleep]).mean() < 0.6:
-                return None
-            return hr, lab, g0, asleep
-        base = None
-        if model.get("nightly"):                                  # this watch's own usual night, so the boosted total is read against it and not against Fitbit's heart rate level
-            base = model.get("garmin_base")
-            if not base or len(todo) >= 1.5 * base["n"]:
-                try:
-                    rows_ = []
-                    for d in todo:
-                        try:
-                            pr_ = prep(d)
-                            if pr_:
-                                rows_.append(est.night_summary(pr_[0], pr_[3], est.predict_mlp([np.asarray(q_) for q_ in model["stage"]], est.night_features(pr_[0]))))
-                        except Exception:
-                            continue
-                    base = None
-                    if len(rows_) >= 30:                          # too few nights of this watch to know its usual night: the plain share is used
-                        R_ = np.array(rows_, dtype=float)
-                        sd_ = R_.std(axis=0)
-                        sd_[sd_ < 1e-9] = 1.0
-                        base = {"mu": R_.mean(axis=0).tolist(), "sd": sd_.tolist(), "n": len(rows_)}
-                    model["garmin_base"] = base
-                    (DATA_DIR / REM_MODEL_FILE).write_text(json.dumps(model), encoding="utf-8")
-                except Exception:
-                    base = None
-        bsig = base["n"] if base else 0
         out = {}
         try:                                                      # nights worked out before are reused unless their heart rate or sleep record changed
             cache = json.loads((DATA_DIR / "rem_nights.json").read_text(encoding="utf-8"))
-            if cache.get("sig") != sig + [model["stats"].get("usual_share"), model["stats"].get("method"), bsig, "v5"]:
+            if cache.get("sig") != sig + [model["stats"].get("usual_share"), "v3"]:
                 cache = {}
         except Exception:
             cache = {}
-        cache_new = {"sig": sig + [model["stats"].get("usual_share"), model["stats"].get("method"), bsig, "v5"]}
+        cache_new = {"sig": sig + [model["stats"].get("usual_share"), "v3"]}
         for d in todo:
             try:
                 s_ = sl[d]
@@ -2355,11 +2088,19 @@ def rem_estimates(raw, f, log_=None, windows=None):
                     out[d] = c_["v"]
                     cache_new[d] = c_
                     continue
-                pr_ = prep(d)
-                if pr_ is None:
+                g = est.night_grid(s_["levels"], pts)
+                if g is None:
                     continue
-                hr, lab, g0, asleep = pr_
-                out[d] = est.estimate(model, hr, asleep, base)
+                hr, lab, g0 = g
+                asleep = np.isin(lab, ["deep", "light"])
+                w_ = (windows or {}).get(d)
+                if w_:
+                    import calendar                                                # a night whose hours you marked yourself: only the minutes inside your hours count
+                    tm_ = g0 + np.arange(len(lab)) * 120000
+                    asleep = asleep & (tm_ >= calendar.timegm(w_[0].timetuple()) * 1000) & (tm_ < calendar.timegm(w_[1].timetuple()) * 1000)
+                if asleep.sum() < 120 or np.isfinite(hr[asleep]).mean() < 0.6:
+                    continue
+                out[d] = est.estimate(model, hr, asleep)
                 b_ = np.asarray(out[d].pop("blocks")).astype(int)
                 runs, i_ = [], 0
                 while i_ < len(b_):                                   # stretches of estimated REM as clock times, so the sleep chart can draw them
@@ -10179,7 +9920,7 @@ DOC_CSS = """
 .docpage .part{-webkit-print-color-adjust:exact;print-color-adjust:exact;margin:34px 0 0;padding:6px 10px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;border-radius:4px}.docpage .part.pg{break-before:page;page-break-before:always}.docpage .part+h2{margin-top:14px}.docpage .dtab td i.bar{display:block;height:6px;background:#8a96a8;border-radius:3px;margin-top:4px;min-width:1px}.docpage .dtab td.hi i.bar{background:var(--hl2)}.docpage .dtab td.dn{color:var(--mut);font-size:12px}.docpage .dtab td.ch b{font-size:13px;display:inline}.docpage .dtab td.hi{background:var(--hl)}.docpage .dtab td.hi b{color:var(--hl2)}.docpage .dtab tr.sub th small{color:var(--hl2)}
 .docpage ol.find{margin:8px 0 0;padding-left:20px}.docpage ol.find li{margin:6px 0}.docpage .lim,.docpage ul.lim{color:var(--mut);font-size:12px;margin:6px 0 0}.docpage ul.lim{padding-left:18px}.docpage ul.lim li{margin:3px 0}
 .docpage .strip{display:flex;gap:6px;align-items:flex-end;height:110px;margin-top:8px}.docpage .m{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px;color:var(--mut)}.docpage .m u{text-decoration:none;font-size:10px;color:var(--mut);text-align:center;line-height:1.2;margin-top:1px}.docpage .m i{display:block;width:70%;background:#8a96a8}.docpage .m i.nd{height:2px;background:repeating-linear-gradient(90deg,#b8c0cc 0 3px,transparent 3px 6px)}.docpage .m b{color:var(--ink);font-size:11px}
-@media print{body.pz-printdoc .tabs,body.pz-printdoc .subtabs,body.pz-printdoc header,body.pz-printdoc .tb,body.pz-printdoc .pwarn,body.pz-printdoc .foot,body.pz-printdoc section.tab:not(#tab-doctor),body.pz-printdoc .dbtn{display:none!important}
+@media print{body.pz-printdoc .tabs,body.pz-printdoc .subtabs,body.pz-printdoc header,body.pz-printdoc .tb,body.pz-printdoc section.tab:not(#tab-doctor),body.pz-printdoc .dbtn{display:none!important}
 body.pz-printdoc,body.pz-printdoc .wrap{background:#fff!important}body.pz-printdoc #tab-doctor{display:block!important}body.pz-printdoc .docpage{background:#fff!important;padding:0!important;max-width:none!important}}
 """
 
@@ -10558,22 +10299,6 @@ def settings_window(parent=None):
     tk.Label(win, text="Learns from nights where Fitbit recorded REM (your imported Fitbit export) and estimates REM from heart rate for nights your watch gave none. "
                        "It switches itself off if your watch reports REM, and shows nothing without Fitbit data to learn from. Takes effect the next time you run the dashboard.",
              bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=430).pack(padx=46, pady=(0, 4), anchor="w")
-
-    def retrain_rem():
-        if not _make_rem_estimator().have_sklearn():
-            messagebox.showinfo("Retrain REM", "scikit-learn is not installed, so there is nothing to retrain. To add it, run: pip install scikit-learn", parent=win)
-            return
-        if not messagebox.askyesno("Retrain REM", "Learn the REM estimate again, once, the next time you run the dashboard? It takes a few extra seconds. It will not repeat after that.", parent=win):
-            return
-        try:
-            for nm_ in (REM_MODEL_FILE, "rem_nights.json"):
-                (DATA_DIR / nm_).unlink(missing_ok=True)
-            messagebox.showinfo("Retrain REM", "Done. The next run learns REM again once, then saves it.", parent=win)
-        except OSError as ex:
-            messagebox.showerror("Retrain REM", f"Could not clear the saved REM model: {ex}", parent=win)
-    if _make_rem_estimator().have_sklearn():                       # the button only appears when scikit-learn is installed
-        tk.Button(win, text="Retrain scikit-learn for REM", command=retrain_rem, font=("Segoe UI", 10), padx=14, pady=4).pack(padx=46, pady=(2, 4), anchor="w")
-        tk.Label(win, text="Runs once, the next time you run the dashboard.", bg=BG_, fg=MU_, font=("Segoe UI", 9)).pack(padx=46, pady=(0, 4), anchor="w")
     tk.Frame(win, bg="#2a323d", height=1).pack(fill="x", padx=24, pady=6)
     tk.Label(win, text="Today's check-in", font=("Segoe UI", 11, "bold"), bg=BG_, fg=FG_).pack(padx=24, anchor="w")
     tk.Label(win, text="Already answered the flare or period question today and want to change it? Your answers are shown and can be edited. "
@@ -10715,8 +10440,8 @@ def settings_window(parent=None):
     note.pack(padx=46, pady=(0, 10), anchor="w")
     refresh_note()
     tk.Label(win, text="Delete period data", font=("Segoe UI", 11, "bold"), bg=BG_, fg=FG_).pack(padx=24, anchor="w")
-    tk.Label(win, text="Permanently erases the period, cycle, mood, discharge and cycle-symptom information this app has saved on this computer, including imported Fitbit cycle days. "
-                       "A Fitbit / Google Health export zip that still holds period files can be resaved without them or deleted. Your other data is kept.", bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=430).pack(padx=24, pady=(0, 8), anchor="w")
+    tk.Label(win, text="Permanently erases the period, cycle, mood, discharge and cycle-symptom information this app has saved on this computer. "
+                       "Your other data is kept.", bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=430).pack(padx=24, pady=(0, 8), anchor="w")
     tk.Button(win, text="Delete period data...", command=delete_clicked, bg="#b3261e", fg="white", relief="flat", font=("Segoe UI", 10, "bold"),
               padx=14, pady=5).pack(padx=24, pady=(0, 6), anchor="w")
     tk.Button(footer, text="Close", command=top.destroy, font=("Segoe UI", 10), padx=14).pack(padx=24, pady=(8, 14), anchor="e")
@@ -10758,15 +10483,6 @@ def confirm_delete_period_data(parent):
     tk.Button(win, text="Look in a different folder...", command=choose_folder, font=("Segoe UI", 9)).pack(side="bottom", padx=24, pady=(0, 6), anchor="w")
     folder_lbl.pack(side="bottom", padx=24, anchor="w")
     tk.Label(win, text="Type  delete  to confirm:", bg=BG_, fg=FG_, font=("Segoe UI", 11, "bold")).pack(side="bottom", padx=24, anchor="w")
-    zip_v = tk.StringVar(value="resave")
-    zip_box = tk.Frame(win, bg=BG_)
-    zip_box.pack(side="bottom", padx=24, pady=(0, 6), anchor="w", fill="x")
-    tk.Label(zip_box, text="If a Fitbit / Google Health export zip (Takeout) in this folder still holds period files:", bg=BG_, fg=FG_, font=("Segoe UI", 9, "bold"),
-             justify="left", wraplength=540).pack(anchor="w")
-    for val_, txt_ in (("resave", "Resave it without the period files (keeps the rest of the export; checked before the original is deleted)"),
-                       ("delete", "Delete the zip"), ("keep", "Leave it as it is (the period files stay inside it)")):
-        tk.Radiobutton(zip_box, text=txt_, variable=zip_v, value=val_, bg=BG_, fg=FG_, selectcolor="#1a2029", activebackground=BG_, activeforeground=FG_,
-                       font=("Segoe UI", 9), justify="left", wraplength=520, anchor="w").pack(anchor="w")
     tk.Label(win, text="Permanently delete period data?", font=("Segoe UI", 14, "bold"), bg=BG_, fg="#ff8a80").pack(side="top", padx=24, pady=(18, 6), anchor="w")
     msg = ("This is a PERMANENT delete. It does not go to the recycle bin and it cannot be undone. The only way to get any of it back is to pull it from "
            "its sources again (your Garmin account, a Visible export, or by logging it again).\n\n"
@@ -10779,10 +10495,8 @@ def confirm_delete_period_data(parent):
            "  - symptoms.csv, replaced by a copy without the period, mood, discharge and period-symptom entries\n"
            "  - your saved Visible history, replaced by a copy without period and cycle rows\n"
            "  - Visible export files in the app folder (including 'Visible exports (imported)'), replaced by '(period-free)' copies\n"
-           "  - cycle days imported from a Fitbit / Google Health export (your other Fitbit days are kept)\n"
-           "  - a Fitbit / Google Health export zip in the app folder or in 'Fitbit exports (imported)': the original zip still holds period files, so you choose below to resave it without them, delete it, or leave it\n"
            "  - the last dashboard page and garmin_export.csv (they contain cycle information; the next run recreates them)\n\n"
-           "What this does NOT touch: your Garmin Connect account, your Google account, Visible export files or a Fitbit / Google Health export zip saved in other folders (such as Downloads), "
+           "What this does NOT touch: your Garmin Connect account, Visible export files you downloaded to other folders (such as Downloads), "
            "and any copies, backups or cloud-synced folders. Remove period data there yourself if you want it gone everywhere.\n\n"
            "Cycle data will stay ON unless you also tick \"Turn off cycle data\"; otherwise the next run fetches it again.")
     box = tk.Text(win, wrap="word", height=14, bg="#1a2029", fg=FG_, relief="flat", font=("Segoe UI", 10), padx=10, pady=8)
@@ -10794,7 +10508,7 @@ def confirm_delete_period_data(parent):
     box.pack(side="top", fill="both", expand=True, padx=(24, 0), pady=(0, 8))
 
     def do_delete():
-        res = erase_period_data(folder["p"], zip_action=(zip_v.get() if zip_v.get() in ("resave", "delete") else None))
+        res = erase_period_data(folder["p"])
         win.destroy()
         messagebox.showinfo("Period data deleted", "Done.\n\n" + "\n".join(res), parent=parent)
     btn = tk.Button(row, text="Delete permanently", command=do_delete, state="disabled", bg="#b3261e", fg="white", relief="flat",
@@ -12683,24 +12397,6 @@ def main():
                 messagebox.showinfo("Fitbit / Google Health import", "\n\n".join(FITBIT_IMPORT_NOTES) + f"\n\n(Also saved to {FITBIT_DIR / 'last_import.txt'})", parent=progress.root)
             except Exception:
                 pass
-            if not TRACK_PERIOD and FITBIT_IMPORTED_NOW:     # cycle data is off: the zip still holds the period files it came with, so ask
-                try:
-                    import zipfile
-                    zs_ = []
-                    for z_ in FITBIT_IMPORTED_NOW:
-                        try:
-                            with zipfile.ZipFile(z_) as zf_:
-                                m_ = [i.filename for i in zf_.infolist() if not i.is_dir() and _zip_member_is_period(i.filename)]
-                        except (zipfile.BadZipFile, OSError):
-                            continue
-                        if m_:
-                            zs_.append((z_, m_))
-                    if zs_:
-                        res_ = ask_fitbit_period_zips(progress.root, zs_)
-                        if res_:
-                            messagebox.showinfo("Fitbit / Google Health export", "\n".join(res_), parent=progress.root)
-                except Exception as ex:
-                    log(f"Could not check the Fitbit export for period files: {type(ex).__name__}: {ex}")
         try:
             if QUICK_REFRESH and not offline:                  # saved login only; if it does not work, use the saved data without asking anything
                 try:
