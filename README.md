@@ -8,9 +8,29 @@ The mascot reacts to your day:
 |---|---|---|---|---|
 | <img src="screenshots/mascot-walk.gif" width="110"> | <img src="screenshots/mascot-strain.gif" width="110"> | <img src="screenshots/mascot-rest.gif" width="110"> | <img src="screenshots/mascot-flare.gif" width="110"> | <img src="screenshots/mascot-good-day.gif" width="110"> |
 
+**Jump to:**
+[Screenshots](#screenshots) ·
+[Why it helps](#why-it-helps-in-daily-life) ·
+[New in 5.0.0](#new-in-500) ·
+[Doctor tab](#doctor-tab) ·
+[Sleep](#sleep-in-more-detail) ·
+[Import Fitbit data](#importing-fitbit-data-google-takeout) ·
+[Plugins](#plugins-optional-add-ons) ·
+[Food Log](#food-log) ·
+[Cycle tracking](#cycle-tracking-optional) ·
+[What it does](#what-it-does) ·
+[Download](#download) ·
+[Install](#installation) ·
+[Privacy](#your-data-stays-on-your-computer) ·
+[Known limits](#known-limits) ·
+[How the numbers are made](#how-the-numbers-are-made)
+
 A personal health dashboard that turns your Garmin watch data (and, optionally, a Visible export) into a plain-language picture of how your body is doing, tracks and rates flares, and tells you when to take it easy. It is a single Python script that opens a small window to log in, then builds one self-contained, dark-themed HTML page and opens it in your browser. A pixel-art Derpy dinosaur mascot in the banner reacts to your day.
 
 ## Screenshots
+
+<details open>
+<summary><b>Show or hide the screenshots</b></summary>
 
 All pictures use made-up demo data.
 
@@ -34,6 +54,8 @@ The Timeline tab puts every chart on the same dates. Here it is in four pieces s
 [<img src="screenshots/timeline-3.png" alt="Timeline, part 3 of 4 (made-up demo data)" width="760">](screenshots/timeline-3.png)
 
 [<img src="screenshots/timeline-4.png" alt="Timeline, part 4 of 4 (made-up demo data)" width="760">](screenshots/timeline-4.png)
+
+</details>
 
 **Version 5.0.0** (see [CHANGELOG.md](CHANGELOG.md))
 
