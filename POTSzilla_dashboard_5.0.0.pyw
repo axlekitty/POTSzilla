@@ -68,6 +68,7 @@ Changelog (newest first; one heading per version)
     - Cycle data off now hides all cycle information everywhere: cycle comparisons on the Patterns tab, the cycle and research text on the numbers tab, cycle columns in the symptoms.csv instructions, and Visible notes or symptom trackers about periods.
     - Visible import with cycle data off: if the file lists period entries a popup says so, saves only the non-period data, and asks whether to delete the original file after copying (only inside the app folder or the Phone Link folder; a file with period rows is never copied into the app folder).
     - Delete period data now writes period-free copies of symptoms.csv, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. The app refuses to delete anything outside its own folder. Turn off cycle data now sits next to Delete period data in Settings.
+    - Optional REM total boost: if scikit-learn is installed (pip install scikit-learn), the REM estimate also learns each night's total REM time with a small boosted model, kept only when it does better on held-out Fitbit nights. It is learned once, saved as plain numbers, and relearned only when Fitbit data changes or scikit-learn is added or removed. The dashboard works the same without it.
     - Fitbit / Google Health exports and period data: with cycle data off, the period, flow, symptom and mood files are never read, but the zip itself still holds them, so after an import a popup says so and lets you resave the zip without them (checked before the original is deleted), delete it, or leave it. Delete period data also removes imported Fitbit cycle days and offers the same three choices for a zip in the app folder or 'Fitbit exports (imported)'. The checker script lists such zips and any saved Fitbit period days.
     - Spelling is American throughout; unused code was removed.
 
@@ -1953,7 +1954,8 @@ def detect_sleep_fallback(hr_by_date, rhr, skip):
 # recorded REM (your imported Fitbit export) what heart rate does around REM, then estimates REM for the nights the watch gave none. Two steps: a small
 # neural network gives every 2 minutes a REM likelihood, then the night's REM is set from how much of the night the likelihood says is REM (kept between 17% and 30% of sleep) and placed where the likelihood
 # peaks. Only patterns inside each night are used, not absolute heart-rate levels, so it carries over from Fitbit to another watch better. Checked on nights it had not seen it agrees with Fitbit's REM moderately (the figures are stored with the model and shown on the Sleep tab).
-# Plain numpy; the model is saved in potszilla_data/rem_model.json and rebuilt only when the Fitbit data changes. Movement is not used.
+# Plain numpy; the model is saved in potszilla_data/rem_model.json and rebuilt only when the Fitbit data changes (or scikit-learn is added or removed). Movement is not used.
+# Optional: if scikit-learn is installed, each night's REM total is also modelled with a small boosted model and used only if it beats the plain method on nights it did not see.
 REM_MODEL_FILE = "rem_model.json"
 
 
@@ -1993,7 +1995,7 @@ def _make_rem_estimator():
         cols.append(np.roll(sm, -3) - np.roll(sm, 3))
         F = np.column_stack(cols)
         mu, sd = F.mean(axis=0), F.std(axis=0)
-        sd[sd == 0] = 1.0
+        sd[sd < 1e-9] = 1.0
         return (F - mu) / sd
 
     def fit_mlp(X, y, hidden=32, epochs=10, lr=0.004, l2=1e-3, batch=512, seed=0):
@@ -2069,7 +2071,7 @@ def _make_rem_estimator():
 
     def ridge_fit(X, y, alpha=10.0):
         mu, sd = X.mean(axis=0), X.std(axis=0)
-        sd[sd == 0] = 1.0
+        sd[sd < 1e-9] = 1.0
         Z = np.column_stack([np.ones(len(X)), (X - mu) / sd])
         reg = alpha * np.eye(Z.shape[1])
         reg[0, 0] = 0
@@ -2127,8 +2129,46 @@ def _make_rem_estimator():
             out.append({"day": day, "hr": hr, "asleep": asleep, "rem": (lab == "rem").astype(int)})
         return out
 
+    def have_sklearn():
+        """True when scikit-learn can be used for the optional, slightly better nightly REM total. Nothing needs it: without it the plain method runs."""
+        try:
+            import sklearn.ensemble  # noqa: F401
+            return True
+        except Exception:
+            return False
+
+    def boosted_fit(X, y):
+        """Fits a small gradient-boosted model of each night's REM total with scikit-learn and returns it as plain numbers (JSON-safe), so using the
+        saved model later needs no scikit-learn. Returns None if anything about it does not check out."""
+        from sklearn.ensemble import GradientBoostingRegressor
+        mu, sd = X.mean(axis=0), X.std(axis=0)
+        sd[sd < 1e-9] = 1.0
+        m = GradientBoostingRegressor(n_estimators=150, max_depth=2, learning_rate=0.05, subsample=0.8, random_state=0).fit((X - mu) / sd, y)
+        trees = []
+        for e_ in m.estimators_[:, 0]:
+            t_ = e_.tree_
+            trees.append({"l": t_.children_left.tolist(), "r": t_.children_right.tolist(), "f": t_.feature.tolist(), "t": t_.threshold.tolist(), "v": t_.value[:, 0, 0].tolist()})
+        out = {"mu": mu.tolist(), "sd": sd.tolist(), "init": float(m.init_.predict(np.zeros((1, X.shape[1])))[0]), "lr": float(m.learning_rate), "trees": trees}
+        d_ = np.abs(boosted_predict(out, X) - m.predict((X - mu) / sd))
+        if float(np.mean(d_ > 1e-3)) > 0.05 or float(np.max(d_)) > 2.0:   # a rare night on a split point may round differently; anything more means the copy is wrong
+            return None                                          # the saved copy must give the same answers as the fitted model
+        return out
+
+    def boosted_predict(b, X):
+        Z = ((np.atleast_2d(X) - np.array(b["mu"])) / np.array(b["sd"])).astype(np.float32)
+        out = np.full(len(Z), b["init"])
+        for tr in b["trees"]:
+            l_, r_, f_, t_, v_ = tr["l"], tr["r"], tr["f"], tr["t"], tr["v"]
+            for k in range(len(Z)):
+                i = 0
+                while l_[i] != -1:
+                    i = l_[i] if Z[k, f_[i]] <= t_[i] else r_[i]
+                out[k] += b["lr"] * v_[i]
+        return out
+
     def train(nights, say=None):
-        """Learns from Fitbit nights. Returns a JSON-safe model with the honest (held-out) agreement figures."""
+        """Learns from Fitbit nights. Returns a JSON-safe model with the honest (held-out) agreement figures.
+        With scikit-learn installed it also tries a boosted model of each night's REM total and keeps it only if it does better on nights it did not see."""
         rng = np.random.default_rng(0)
         idx = rng.permutation(len(nights))
         folds = [idx[k::FOLDS_] for k in range(FOLDS_)]
@@ -2149,20 +2189,54 @@ def _make_rem_estimator():
             preds.append(place(n["asleep"], p, sh))
             raw_share.append(rs)
         y = np.array([n["rem"][n["asleep"]].sum() * 2.0 for n in nights])
-        pm = np.array([r[n["asleep"]].sum() * 2.0 for n, r in zip(nights, preds)])
         yt = np.concatenate([n["rem"][n["asleep"]] for n in nights])
-        yp = np.concatenate([r[n["asleep"]] for n, r in zip(nights, preds)])
-        tp = int(((yp == 1) & (yt == 1)).sum())
-        stats = {"nights": len(nights), "kappa": float(kappa(yt, yp)), "found": tp / max(int(yt.sum()), 1), "right": tp / max(int(yp.sum()), 1),
-                 "corr": float(np.corrcoef(y, pm)[0, 1]), "miss": float(np.median(np.abs(y - pm))), "within30": float((np.abs(y - pm) <= 30).mean()),
-                 "usual_rem": float(np.median(y)), "rem_cap": float(np.quantile(y, 0.9)), "usual_share": float(np.median(y / np.array([n["asleep"].sum() * 2.0 for n in nights])))}
+        def score(pr):
+            pm = np.array([r[n["asleep"]].sum() * 2.0 for n, r in zip(nights, pr)])
+            yp = np.concatenate([r[n["asleep"]] for n, r in zip(nights, pr)])
+            tp = int(((yp == 1) & (yt == 1)).sum())
+            return {"nights": len(nights), "kappa": float(kappa(yt, yp)), "found": tp / max(int(yt.sum()), 1), "right": tp / max(int(yp.sum()), 1),
+                    "corr": float(np.corrcoef(y, pm)[0, 1]), "miss": float(np.median(np.abs(y - pm))), "within30": float((np.abs(y - pm) <= 30).mean())}
+        stats = score(preds)
+        stats.update({"usual_rem": float(np.median(y)), "rem_cap": float(np.quantile(y, 0.9)), "usual_share": float(np.median(y / np.array([n["asleep"].sum() * 2.0 for n in nights]))), "method": "share"})
+        nightly = None
+        if have_sklearn():
+            try:
+                X = np.array([night_summary(n["hr"], n["asleep"], p) for n, p in zip(nights, P)])
+                q = np.zeros(len(y))
+                for te in folds:
+                    tr_ = np.setdiff1d(np.arange(len(y)), te)
+                    b_ = boosted_fit(X[tr_], y[tr_])
+                    if b_ is None:
+                        raise ValueError("the saved copy of a boosted model did not match")
+                    q[te] = boosted_predict(b_, X[te])
+                preds_b = [place(n["asleep"], p, float(np.clip(q_ / max(n["asleep"].sum() * 2, 1), 0.05, 0.40))) for n, p, q_ in zip(nights, P, q)]
+                sb = score(preds_b)
+                stats["plain_miss"] = stats["miss"]
+                if sb["miss"] < stats["miss"]:                    # keep the boosted total only when it is better on nights it did not see
+                    nightly = boosted_fit(X, y)
+                    if nightly is not None:
+                        stats.update(sb)
+                        stats["method"] = "boosted"
+            except Exception as ex:
+                if say:
+                    say(f"Boosted REM total skipped ({type(ex).__name__}: {ex}); using the plain method.")
+                nightly = None
         final = fit_mlp(np.vstack([n["F"][n["asleep"]] for n in nights]), np.concatenate([n["rem"][n["asleep"]] for n in nights]).astype(float))
-        return {"stage": [np.asarray(q_).tolist() for q_ in final], "low_below": float(np.quantile(raw_share, 0.23)), "stats": stats, "last_day": nights[-1]["day"]}
+        m_ = {"stage": [np.asarray(q_).tolist() for q_ in final], "low_below": float(np.quantile(raw_share, 0.23)), "stats": stats, "last_day": nights[-1]["day"]}
+        if nightly is not None:
+            m_["nightly"] = nightly
+        return m_
 
     def estimate(model, hr, asleep):
         p = predict_mlp([np.asarray(q_) for q_ in model["stage"]], night_features(hr))
         raw_ = float(clean((p >= 0.35).astype(int))[asleep].mean())
         sh_ = float(np.clip(model["stats"].get("usual_share", 0.24), 0.17, 0.25))
+        if model.get("nightly"):
+            try:
+                q_ = float(boosted_predict(model["nightly"], np.array([night_summary(hr, asleep, p)]))[0])
+                sh_ = float(np.clip(q_ / max(asleep.sum() * 2, 1), 0.05, 0.40))
+            except Exception:
+                pass                                              # an odd night falls back to the plain share
         sh_ = min(sh_, model["stats"].get("rem_cap", 130.0) / max(asleep.sum() * 2, 1))
         r = place(asleep, p, sh_)
         return {"rem_min": float(r[asleep].sum() * 2), "sleep_min": float(asleep.sum() * 2), "low": False, "blocks": r.astype(int)}
@@ -2191,7 +2265,7 @@ def rem_estimates(raw, f, log_=None, windows=None):
         est = _make_rem_estimator()
         store = load_fitbit_store()
         _sl = store.get("sleep") or {}
-        sig = [len(_sl), max(_sl) if _sl else "", store.get("hr") and len(store["hr"])]
+        sig = [len(_sl), max(_sl) if _sl else "", store.get("hr") and len(store["hr"]), "sk" if est.have_sklearn() else "nosk", "v4"]   # learns again only when the Fitbit data or scikit-learn availability changes
         model = None
         try:
             m_ = json.loads((DATA_DIR / REM_MODEL_FILE).read_text(encoding="utf-8"))
@@ -2217,11 +2291,11 @@ def rem_estimates(raw, f, log_=None, windows=None):
         out = {}
         try:                                                      # nights worked out before are reused unless their heart rate or sleep record changed
             cache = json.loads((DATA_DIR / "rem_nights.json").read_text(encoding="utf-8"))
-            if cache.get("sig") != sig + [model["stats"].get("usual_share"), "v3"]:
+            if cache.get("sig") != sig + [model["stats"].get("usual_share"), model["stats"].get("method"), "v4"]:
                 cache = {}
         except Exception:
             cache = {}
-        cache_new = {"sig": sig + [model["stats"].get("usual_share"), "v3"]}
+        cache_new = {"sig": sig + [model["stats"].get("usual_share"), model["stats"].get("method"), "v4"]}
         for d in todo:
             try:
                 s_ = sl[d]

@@ -151,7 +151,7 @@ PotsZilla is one Python script. It was built and tested on Windows; Mac and Linu
 Check it worked by opening a terminal (Command Prompt or PowerShell on Windows) and running `python --version` (on Mac/Linux, `python3 --version`).
 
 **2. Install the modules**
-The script needs four packages: `pandas`, `numpy`, `plotly` and `garminconnect`. Everything else it uses ships with Python. In a terminal, in the folder with the script:
+The script needs four packages: `pandas`, `numpy`, `plotly` and `garminconnect` (plus the optional `scikit-learn`, see step 4). Everything else it uses ships with Python. In a terminal, in the folder with the script:
 
 ```
 pip install -r requirements.txt
@@ -172,7 +172,9 @@ Put `POTSzilla_dashboard_5.0.0.pyw` in a folder of its own (for example a folder
 
 Some watches, such as the Forerunner 735XT, do not record REM sleep. If you have a Fitbit export from before your Garmin, the dashboard can learn from the nights Fitbit recorded REM and then estimate REM for the nights your watch gave none.
 
-- **Nothing extra to install.** This is a small neural network written in plain `numpy`, which you already have. There is no machine learning package to add and nothing is sent anywhere.
+- **Works without anything extra.** The basic estimate is a small neural network written in plain `numpy`, which you already have. Nothing is sent anywhere.
+- **Optional: `pip install scikit-learn`** gives a slightly better estimate of each night's total REM time. In my own check the typical miss went from 17 to 16 minutes and the match with Fitbit from 0.78 to 0.81, so it is a small gain. If it is installed, the dashboard tries it and keeps it only if it does better on nights it did not train on. If it is not installed, nothing changes.
+- **It does not repeat.** The model is learned once, which takes a few extra seconds the first time, then saved in `potszilla_data`. It is only learned again when your Fitbit data changes or you add or remove scikit-learn.
 - **What to do:** import your Fitbit export first (see [Importing Fitbit data](#importing-fitbit-data-google-takeout)), then run the dashboard as usual. You need enough Fitbit nights that include REM and heart rate. If there are too few, it simply skips the step.
 - **The first run is slower.** It shows "First time only: learning REM from your Fitbit nights" and takes a minute or two. The result is saved in `potszilla_data/rem_model.json` and is only rebuilt when your Fitbit data changes.
 - **It is an estimate.** The REM tab shows how closely the model agreed with Fitbit's own REM on nights it had not seen, and estimated nights are labelled as estimates. A watch that reports REM itself never uses this.
