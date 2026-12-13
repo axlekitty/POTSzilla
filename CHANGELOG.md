@@ -1,6 +1,26 @@
 # Changelog
 
-Current version: **4.15.4**. The version number lives in `POTSzilla_dashboard_4.15.4.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **5.0.0**. The version number lives in `POTSzilla_dashboard_5.0.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 5.0.0
+- New Doctor tab: one clean page for a doctor's visit, with a Print / save as PDF button. It is grouped into Heart rate, Daily numbers, Flares, crashes and sleep, Symptoms and cycle, Blood pressure (only when there are readings) and About these numbers, and everything on it covers the last 6 months. It starts with key findings in plain sentences.
+- Doctor tab, heart rate: how often heart rate went to 100, 120 or 140 bpm for at least 6 minutes in a row (all episodes, and only those outside a recorded exercise), when in the day those episodes start, how long they last and how often they repeat, and which symptoms were rated more often on days with an episode. A note says that walking the watch did not log still counts as outside recorded exercise, and how many of those days were also higher-step days.
+- Doctor tab, the rest: 7 day to 6 month measurements compared with your own 6-month average, an events table (sudden HRV drops, peak flare days, days in a flare, crash days, short nights, days over your pace, higher-step days), how long each flare lasted and when a flare counts as recovered, flare days by month, every symptom you track, the cycle, and a plain description of how pace points are calculated.
+- Flares are now counted two ways: peak flare days (the flare at its worst) and days in a flare (the whole stretch, like the orange strip on the calendar). A flare is counted as recovered when HRV is back near your usual and Visible stability is 4 or more, and a day with no reading never counts as recovery.
+- Blood pressure: when Garmin Connect holds readings (typed in or from a connected monitor), the last 6 months are pulled and the Doctor tab gets its own page with a chart, averages and your latest readings. Lines only join readings on back-to-back days. Nothing shows when there are no recent readings.
+- Cycle and Flares tab: a clear strip view with one row per cycle (newest first) and one square per cycle day, with the phase colors along the top and a plain headline about which cycle day has had flares most often. It sits above the section on what your body numbers do through the cycle. The colors are violet so they are never confused with the flare colors.
+- Sleep: the restless-sleep and sleep-time check is now part of the app, so the old add-on file is no longer needed (a copy left in the plugins folder is ignored). New sleep score modeled on the Fitbit score. For watches that do not report REM, an estimate learns from your own Fitbit nights and is drawn as lighter bars on Sleep history and the Timeline. The REM tab explains how good it is, with the studies on how accurate wearables are at sleep stages.
+- A new day starts when you wake, so a night that is still being recorded no longer counts as the next day. Hours are shown the way you say them, such as 10h 28m.
+- Fitbit and Google Health: drop a Google Takeout zip in the main folder and the dashboard imports its days, then moves the zip into Fitbit exports (imported). Nothing is deleted.
+- Garmin: Settings can pull all of your older Garmin history (it saves as it goes and carries on if it stops), and water and recorded exercise are pulled too.
+- Your own files now live in a potszilla_data folder, apart from garmin_cache, so garmin_cache can be deleted to pull everything from Garmin again and nothing of yours is lost. Older files are moved there for you, never deleted.
+- Visible readings come first: the morning HRV and stability you already imported pre-fill the check-in, and Visible's morning resting heart rate is used instead of the watch's whenever there is one.
+- Flares and the calendar: a rough-weather day marker (a big pressure drop with low HRV, without a flare), calendar cells that show how many minutes you spent over your pace line, a morning effort table, and clearer flare wording throughout.
+- Check-in: more choices for flow and discharge. The next period reads "right now" while a period is on. Wording is the same everywhere for the same thing.
+- How it works: the Research used list has a new group of studies from the Polar research library (heart rate variability and wearables in conditions like fibromyalgia, ME/CFS, rheumatoid arthritis, POTS and long COVID), with every title, journal and DOI.
+- Plugins: a plugins folder is now in the repository. It holds the optional Food Log add-on (Foods, Flares and Fluids on the Patterns tab, with a water log), which opens its own page in your browser to log what you ate and drank.
+- Fixed a crash that could stop the dashboard from building on some data. The history-pull warning in Settings is softer.
+- Notes: the sleep score was calibrated on one person's Fitbit data, so treat it as a rough guide, and the REM estimate learns from each user's own Fitbit nights and is an estimate, not a measurement. Medicines are not recorded anywhere in the app.
 
 ## 4.15.4
 - Pace tab gauge: all three zones (under 80%, 80 to 100% and over your ceiling) are always drawn at full color and the needle is longer, so it is clear which zone you are in. The faded unfilled part of the middle band used to look like the over-ceiling zone.

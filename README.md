@@ -14,15 +14,16 @@ A personal health dashboard that turns your Garmin watch data (and, optionally, 
 
 All pictures use made-up demo data.
 
-Click any picture to see it full size. The Sleep history and Timeline charts are redrawn illustrations, not screenshots.
+Click any picture to see it full size. They are made from a made-up person's data, not anyone's real health records.
 
 | | | |
 |---|---|---|
 | <sub><b>A flare day</b></sub><br><a href="screenshots/today-flare-day.png"><img src="screenshots/today-flare-day.png" alt="Today tab on a flare day (made-up demo data)" width="250"></a> | <sub><b>A good day</b></sub><br><a href="screenshots/today-good-day.png"><img src="screenshots/today-good-day.png" alt="Today tab on a good day (made-up demo data)" width="250"></a> | <sub><b>Sleep</b></sub><br><a href="screenshots/sleep.png"><img src="screenshots/sleep.png" alt="Sleep tab: stages and sleep score (made-up demo data)" width="250"></a><br><br><sub><b>Sleep history</b></sub><br><a href="screenshots/sleep-history.png"><img src="screenshots/sleep-history.png" alt="Sleep history by stage, flare days marked (made-up demo data)" width="250"></a> |
 | <sub><b>Calendar</b></sub><br><a href="screenshots/calendar.png"><img src="screenshots/calendar.png" alt="Eight-week calendar (made-up demo data)" width="250"></a> | <sub><b>Pace points</b></sub><br><a href="screenshots/pace-points.png"><img src="screenshots/pace-points.png" alt="Pace tab: gauge and pace points chart (made-up demo data)" width="250"></a><br><br><sub><b>Intensity minutes</b></sub><br><a href="screenshots/intensity-minutes.png"><img src="screenshots/intensity-minutes.png" alt="Intensity minutes (made-up demo data)" width="250"></a> | <sub><b>Timeline</b></sub><br><a href="screenshots/timeline.png"><img src="screenshots/timeline.png" alt="Everything on one timeline (made-up demo data)" width="250"></a> |
 | <sub><b>Cycle</b></sub><br><a href="screenshots/cycle.png"><img src="screenshots/cycle.png" alt="Cycle tab (made-up demo data)" width="250"></a> | <sub><b>Patterns</b></sub><br><a href="screenshots/patterns.png"><img src="screenshots/patterns.png" alt="Patterns tab (made-up demo data)" width="250"></a> | <sub><b>Recovery</b></sub><br><a href="screenshots/recovery.png"><img src="screenshots/recovery.png" alt="Recovery tab (made-up demo data)" width="250"></a><br><br><sub><b>Flare triggers</b></sub><br><a href="screenshots/triggers.png"><img src="screenshots/triggers.png" alt="What tends to set off a flare (made-up demo data)" width="250"></a> |
+| <sub><b>Doctor tab</b></sub><br><a href="screenshots/doctor-summary.png"><img src="screenshots/doctor-summary.png" alt="Doctor tab: key findings and heart-rate episodes (made-up demo data)" width="250"></a> | <sub><b>How long flares lasted</b></sub><br><a href="screenshots/doctor-flares.png"><img src="screenshots/doctor-flares.png" alt="Doctor tab: flare lengths and events (made-up demo data)" width="250"></a> | <sub><b>Cycles and flares</b></sub><br><a href="screenshots/cycle-and-flares.png"><img src="screenshots/cycle-and-flares.png" alt="Cycle and Flares strip (made-up demo data)" width="250"></a> |
 
-**Version 4.15.4** (see [CHANGELOG.md](CHANGELOG.md))
+**Version 5.0.0** (see [CHANGELOG.md](CHANGELOG.md))
 
 **Who it might help:** people managing a chronic illness where energy, symptoms and flares don't follow a schedule, such as ME/CFS, POTS, lupus and other autoimmune or dysautonomia conditions. It is not specific to any one condition, and it only compares you with your own normal.
 
@@ -40,6 +41,21 @@ Living with a fluctuating illness means making the same guess every morning: *is
 - **Yours alone.** It runs on your own computer. Your data stays in files on your machine. There is no PotsZilla account or server (the few network calls it makes are listed under "Your data stays on your computer" below).
 
 > **Not medical advice.** PotsZilla compares you with your own recent normal. It is not a diagnosis, and nothing in it replaces your doctor.
+
+## New in 5.0.0
+
+- **Doctor tab:** a printable summary for appointments (use "Print or save as PDF"). It covers heart-rate episodes, when they happen and how long they last, how long each flare lasted, peak flare days versus days in a flare, days over pace, higher-step days, symptoms on high-heart-rate days, and blood pressure when Garmin has readings. Numbers are the patient's own, never medicine advice.
+- **Blood pressure:** if you log readings with a Garmin-compatible cuff, the Doctor tab charts the last 6 months.
+- **Cycle and Flares strip:** one row per cycle, each flare day marked, so you can see whether flares cluster at a point in your cycle.
+- **Sleep:** restless sleep is built in, a Fitbit-style sleep score (calibrated on one person's Fitbit data, so treat it as a guide) and an estimated REM that learns from your own nights.
+- **Fitbit / Google Health Takeout import**, an option to pull all your Garmin history, and water and recorded-exercise settings.
+- **Plugins:** drop add-ons into a `plugins` folder next to the script. See below.
+
+## Plugins (optional add-ons)
+
+PotsZilla loads any add-on file placed in a folder named `plugins` next to the dashboard script. Add-ons are plain Python files, so only use ones you trust and have read.
+
+- [`plugins/POTSzilla_Food_Log.pyw`](plugins/POTSzilla_Food_Log.pyw): a food and water log. It adds a "Foods, flares, and fluids" section to the Patterns tab, showing which foods you logged before good and bad days and how much water you drank. Put the file in your `plugins` folder, restart the dashboard, and log foods from its window. If you used the older Restless Sleep add-on, you no longer need it: restless sleep is built in and the old file is ignored.
 
 ## Cycle tracking (optional)
 
@@ -86,7 +102,7 @@ Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the sav
 
 ## Download
 
-* **[Download POTSzilla_dashboard_4.15.4.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_4.15.4.pyw)** *(Right-click and choose **Save link as...**)*
+* **[Download POTSzilla_dashboard_5.0.0.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_5.0.0.pyw)** *(Right-click and choose **Save link as...**)*
 * **[Download requirements.txt](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/requirements.txt)** *(Right-click and choose **Save link as...**)*
 * **[Download the full repository (.zip)](https://github.com/axlekitty/POTSzilla/archive/refs/heads/main.zip)** *(One-click download of all files)*
 
@@ -117,7 +133,7 @@ pip install pandas numpy plotly garminconnect
 (On Mac/Linux use `pip3`. If `pip` is not found on Windows, try `python -m pip install ...`.)
 
 **3. Run it**
-Put `POTSzilla_dashboard_4.15.4.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_4.15.4.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
+Put `POTSzilla_dashboard_5.0.0.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_5.0.0.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
 
 If a window does not appear, check `garmin_error_log.txt` in the same folder; the app writes its errors there.
 
