@@ -8,6 +8,8 @@ The mascot reacts to your day:
 |---|---|---|---|---|
 | <img src="screenshots/mascot-walk.gif" width="110"> | <img src="screenshots/mascot-strain.gif" width="110"> | <img src="screenshots/mascot-rest.gif" width="110"> | <img src="screenshots/mascot-flare.gif" width="110"> | <img src="screenshots/mascot-good-day.gif" width="110"> |
 
+<a id="top"></a>
+
 **Jump to:**
 [Why it helps](#why-it-helps-in-daily-life) ·
 [New in 5.0.0](#new-in-500) ·
@@ -46,6 +48,8 @@ Living with a fluctuating illness means making the same guess every morning: *is
 
 > **Not medical advice.** PotsZilla compares you with your own recent normal. It is not a diagnosis, and nothing in it replaces your doctor.
 
+[↑ Back to top](#top)
+
 ## New in 5.0.0
 
 - **Doctor tab:** one printable page for appointments. See [Doctor tab](#doctor-tab) below.
@@ -56,6 +60,8 @@ Living with a fluctuating illness means making the same guess every morning: *is
 - **Pull all Garmin history**, plus water and recorded-exercise settings, in Settings.
 - **Plugins folder** with a Food Log add-on. See [Plugins](#plugins-optional-add-ons).
 - Smaller things: a new day starts when you wake, Visible's morning resting heart rate is preferred when you use Visible, a rough-weather day marker, a clearer check-in flow, and a Polar research group in the research list.
+
+[↑ Back to top](#top)
 
 ## Doctor tab
 
@@ -77,6 +83,8 @@ A single clean page meant for a doctor's visit. **Print or save as PDF** at the 
 
 </details>
 
+[↑ Back to top](#top)
+
 ## Sleep in more detail
 
 - **Restless sleep** is now built into the dashboard (the old Restless Sleep add-on is no longer needed and is ignored if it is still in your plugins folder). Movement during the night marks restless minutes on the sleep charts.
@@ -90,6 +98,8 @@ A single clean page meant for a doctor's visit. **Print or save as PDF** at the 
 <a href="screenshots/sleep-history.png"><img src="screenshots/sleep-history.png" alt="Sleep history by stage, flare days marked (made-up demo data)" width="380"></a>
 
 </details>
+
+[↑ Back to top](#top)
 
 ## Getting your Visible exports onto your computer
 
@@ -109,6 +119,8 @@ Visible is a phone app, so its exports start on your phone. The dashboard looks 
 
 Keep Visible exports private. They hold your symptom history, and a copy left in your email or Downloads folder stays there until you delete it.
 
+[↑ Back to top](#top)
+
 ## Importing Fitbit data (Google Takeout)
 
 If you used a Fitbit before your Garmin, you can bring that history in. Sleep with stages, resting heart rate, HRV, breathing rate, steps and logged water from before your Garmin starts are added. Days Garmin already has are never changed, the zip is only read, and everything stays on your computer.
@@ -120,6 +132,8 @@ If you used a Fitbit before your Garmin, you can bring that history in. Sleep wi
 5. Drop the zip into the PotsZilla folder (next to the script). The next time you run the dashboard it imports the days and then moves the zip into a folder named Fitbit exports (imported). Nothing is deleted.
 
 You can also pick the zip yourself from **Settings**. If cycle tracking is off, period days in the export are skipped.
+
+[↑ Back to top](#top)
 
 ## Plugins (optional add-ons)
 
@@ -134,6 +148,8 @@ PotsZilla loads any add-on file placed in a folder named `plugins` next to the d
 - **See it in the dashboard:** with the file in your `plugins` folder, the Patterns tab gets a "Foods, flares, and fluids" section. It shows which foods you logged before flare days and before good days, and a Water section from the water you log in Garmin Connect (bars per day against your goal).
 - **Your data:** entries are saved in `potszilla_data/food` as plain files on your computer, not in the plugins folder, so removing the add-on never removes them. It sends nothing anywhere.
 - **Setup:** put the file in a folder named `plugins` next to the dashboard and restart the dashboard. A few days of food data can only point at a pattern, never prove a cause.
+
+[↑ Back to top](#top)
 
 ## Cycle tracking (optional)
 
@@ -166,6 +182,8 @@ Phases are calendar estimates, not measured hormones.
 - **Delete period data** in Settings first writes period-free copies of `symptoms.csv`, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. It also deletes the last dashboard page and `garmin_export.csv`.
 - **To confirm nothing is left,** put [`POTSzilla_Check_For_Period_Data.pyw`](POTSzilla_Check_For_Period_Data.pyw) in your PotsZilla folder and double-click it. It only reads: it lists any file that still holds period data and never changes anything. It cannot see copies outside the folder (Downloads, backups, cloud sync, your Visible account), so check those yourself.
 
+[↑ Back to top](#top)
+
 ## Tidying old file locations
 
 Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the saved Visible history in `visible`, imported Fitbit days in `fitbit`, and the files it writes for you in `exports`) and keep only what came from Garmin in `garmin_cache`. The dashboard moves older files over by itself when it runs. If some are still in the old places, put [`POTSzilla_Tidy_Old_Files.pyw`](POTSzilla_Tidy_Old_Files.pyw) in your PotsZilla folder and double-click it.
@@ -173,6 +191,8 @@ Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the sav
 - It lists what it would move and asks Yes or No before doing anything. It never replaces a file that is already in the new place.
 - If you run it again later, it checks whether an old copy is exactly the same as the file in the new place (same size and contents) and asks a separate Yes or No before deleting that old copy. Files that differ are always kept.
 - It does not touch your Garmin login, `symptoms.csv`, or your Visible and Fitbit export files.
+
+[↑ Back to top](#top)
 
 ## What it does
 
@@ -237,11 +257,15 @@ Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the sav
 
 - **Accessibility:** a colourblind-safe palette, slow animation (nothing flashes faster than about 2 to 3 changes per second), and a Settings switch to turn the mascot animation off.
 
+[↑ Back to top](#top)
+
 ## Download
 
 * **[Download POTSzilla_dashboard_5.0.0.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_5.0.0.pyw)** *(Right-click and choose **Save link as...**)*
 * **[Download requirements.txt](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/requirements.txt)** *(Right-click and choose **Save link as...**)*
 * **[Download the full repository (.zip)](https://github.com/axlekitty/POTSzilla/archive/refs/heads/main.zip)** *(One-click download of all files)*
+
+[↑ Back to top](#top)
 
 ## Installation
 
@@ -285,6 +309,8 @@ If a window does not appear, check `garmin_error_log.txt` in the same folder; th
 
 Keep the script in a folder of its own. It saves everything next to itself: your Garmin login tokens and cached Garmin data in `garmin_cache/`, and your settings, Visible and Fitbit history and exports in `potszilla_data/`, plus the dashboard page. A `symptoms.csv` in the same folder is optional and lets you log your own columns.
 
+[↑ Back to top](#top)
+
 ## Your data stays on your computer
 
 > ### ⚠️ Protect your login token files
@@ -298,6 +324,8 @@ The script makes only these network calls: Garmin Connect (the login and data yo
 
 **Never commit your data.** The included `.gitignore` excludes the cache folder, exports, symptom logs and the generated page. Only the script is meant to be shared.
 
+[↑ Back to top](#top)
+
 ## Known limits
 
 - It uses the unofficial `garminconnect` library, so Garmin login can fail (HTTP 401) or break when Garmin changes things. The app can fall back to saved data.
@@ -305,6 +333,10 @@ The script makes only these network calls: Garmin Connect (the login and data yo
 - Tuned and tested on a Forerunner 735XT. Other devices report different fields.
 -
 
+[↑ Back to top](#top)
+
 ## How the numbers are made
 
 The ideas behind PotsZilla come from published research. Where a study supports a signal, such as heart-rate variability falling around flares, or symptoms shifting across the menstrual cycle, the app's "How it works" tab names the source. But the formulas that turn those ideas into numbers (the stability score, flare detection, pace points, the estimated sleep score and their weights) are my own. I tried to be as scientific as I could, comparing you against your own recent baseline and borrowing from how other trackers do similar things, but in the end I'm making educated guesses. None of them have been clinically validated or tested against a medical standard. Treat every score as a rough guide to how you're doing compared with your own usual, not as a measurement. If you know the research better than I do and see something that should change, please open an issue.
+
+[↑ Back to top](#top)
