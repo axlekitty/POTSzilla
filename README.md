@@ -241,9 +241,16 @@ Some watches, such as the Forerunner 735XT, do not record REM sleep. If you have
 
 If a window does not appear, check `garmin_error_log.txt` in the same folder; the app writes its errors there.
 
-Everything the app saves (login tokens, cached Garmin data, settings, the dashboard page) goes into a `garmin_cache/` folder next to the script. A `symptoms.csv` in the same folder is optional and lets you log your own columns.
+Keep the script in a folder of its own. It saves everything next to itself: your Garmin login tokens and cached Garmin data in `garmin_cache/`, and your settings, Visible and Fitbit history and exports in `potszilla_data/`, plus the dashboard page. A `symptoms.csv` in the same folder is optional and lets you log your own columns.
 
 ## Your data stays on your computer
+
+> ### ⚠️ Protect your login token files
+> After you log in, PotsZilla keeps Garmin login tokens in `garmin_cache/tokens`. **Anyone who has those files can get into your Garmin Connect account without your password.**
+> - **Never share, email, upload or post them.** That includes screenshots, zip files, chats and help requests. If you ask for help or send someone your folder, leave `tokens` out.
+> - **Never commit them to GitHub.** The included `.gitignore` leaves `garmin_cache/` out. If you fork the project or make your own repository, keep that line.
+> - **If you think a token was shared,** sign out of Garmin Connect on all your devices (Garmin account settings) and change your Garmin password. Then delete the `tokens` folder so the app logs in fresh.
+> - The same goes for the rest of your folder: `potszilla_data`, your Visible and Fitbit exports and `symptoms.csv` hold your health history.
 
 The script makes only these network calls: Garmin Connect (the login and data you ask for), [Open-Meteo](https://open-meteo.com) for barometric pressure and [Zippopotam.us](https://zippopotam.us) to turn a ZIP code into coordinates. At start-up it also asks GitHub for one small file (`latest.txt`) to see whether a newer version exists; nothing about you is sent, it only downloads a new version if you click Update, and it can be turned off in Settings. Plotly's JavaScript is loaded in the generated page. There is no account, server or analytics of its own.
 
