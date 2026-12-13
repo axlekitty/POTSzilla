@@ -1,11 +1,22 @@
 """Read-only check: looks through a PotsZilla folder for anything that still holds period or cycle data. Changes nothing.
 Put this file in the folder you want checked (next to garmin_cache and symptoms.csv) and double-click it. A window shows the result.
 Skips any folder or file with 'token' in its name, and settings.json. Copies elsewhere (Downloads, backups, cloud sync, Visible) are not checked."""
-import csv, re, sys
+import csv, json, re, sys, zipfile
 from pathlib import Path
 
 WORDS = re.compile(r"period|menstru|cycle|ovulat|luteal|follicular|spotting|cramp|pms|discharge|pregnan|fertil|cervical|bleed", re.I)
 SYM_COLS = ("period", "mood", "discharge", "period_symptoms")
+
+
+ZIP_PREFIXES = ("menstrual", "ovulation", "fertil", "cervical", "pregnan", "reproductive")   # period folders or files inside a Fitbit / Google Health (Takeout) zip
+
+
+def zip_member_is_period(name):
+    parts = [q.strip().lower() for q in str(name).replace("\\", "/").split("/") if q.strip()]
+    if not parts:
+        return False
+    return (any(q.startswith(ZIP_PREFIXES) for q in parts) or parts[-1] in ("symptoms.csv", "moods.csv")
+            or any(q in ("symptoms", "moods") for q in parts[:-1]))
 
 
 def skip(p):
@@ -16,10 +27,27 @@ def scan(base):
     base = Path(base)
     problems, checked = [], 0
     for f in sorted(base.rglob("*")):
-        if not f.is_file() or skip(f.relative_to(base)) or f.suffix.lower() not in (".csv", ".json", ".html", ".txt"):
+        if not f.is_file() or skip(f.relative_to(base)) or f.suffix.lower() not in (".csv", ".json", ".html", ".txt", ".zip"):
             continue
         checked += 1
         rel = f.relative_to(base)
+        if f.suffix.lower() == ".zip":                                   # a Fitbit / Google Health (Takeout) export still holds its period files
+            try:
+                with zipfile.ZipFile(f) as zf:
+                    mem = [i.filename for i in zf.infolist() if not i.is_dir() and zip_member_is_period(i.filename)]
+                if mem:
+                    problems.append(f"{rel}: a Fitbit / Google Health export that still holds {len(mem)} period file(s). In PotsZilla, Settings, Delete period data lets you resave it without them or delete it")
+            except (zipfile.BadZipFile, OSError):
+                pass
+            continue
+        if f.name.lower() == "fitbit_history.json":                       # imported Fitbit days: the saved cycle days must be gone
+            try:
+                n = len(json.loads(f.read_text(encoding="utf-8")).get("cycle") or {})
+                if n:
+                    problems.append(f"{rel}: {n} imported Fitbit / Google Health period day(s) are still saved")
+            except Exception as ex:
+                problems.append(f"{rel}: could not be read ({ex})")
+            continue
         try:
             ext = f.suffix.lower()
             if ext == ".csv":
