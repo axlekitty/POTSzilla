@@ -211,6 +211,15 @@ pip install pandas numpy plotly garminconnect
 **3. Run it**
 Put `POTSzilla_dashboard_5.0.0.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_5.0.0.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
 
+**4. Optional: let it learn REM sleep from your Fitbit history**
+
+Some watches, such as the Forerunner 735XT, do not record REM sleep. If you have a Fitbit export from before your Garmin, the dashboard can learn from the nights Fitbit recorded REM and then estimate REM for the nights your watch gave none.
+
+- **Nothing extra to install.** This is a small neural network written in plain `numpy`, which you already have. There is no machine learning package to add and nothing is sent anywhere.
+- **What to do:** import your Fitbit export first (see [Importing Fitbit data](#importing-fitbit-data-google-takeout)), then run the dashboard as usual. You need enough Fitbit nights that include REM and heart rate. If there are too few, it simply skips the step.
+- **The first run is slower.** It shows "First time only: learning REM from your Fitbit nights" and takes a minute or two. The result is saved in `potszilla_data/rem_model.json` and is only rebuilt when your Fitbit data changes.
+- **It is an estimate.** The REM tab shows how closely the model agreed with Fitbit's own REM on nights it had not seen, and estimated nights are labelled as estimates. A watch that reports REM itself never uses this.
+
 If a window does not appear, check `garmin_error_log.txt` in the same folder; the app writes its errors there.
 
 Everything the app saves (login tokens, cached Garmin data, settings, the dashboard page) goes into a `garmin_cache/` folder next to the script. A `symptoms.csv` in the same folder is optional and lets you log your own columns.
