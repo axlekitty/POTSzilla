@@ -19,9 +19,21 @@ Click any picture to see it full size. They are made from a made-up person's dat
 | | | |
 |---|---|---|
 | <sub><b>A flare day</b></sub><br><a href="screenshots/today-flare-day.png"><img src="screenshots/today-flare-day.png" alt="Today tab on a flare day (made-up demo data)" width="250"></a> | <sub><b>A good day</b></sub><br><a href="screenshots/today-good-day.png"><img src="screenshots/today-good-day.png" alt="Today tab on a good day (made-up demo data)" width="250"></a> | <sub><b>Sleep</b></sub><br><a href="screenshots/sleep.png"><img src="screenshots/sleep.png" alt="Sleep tab: stages and sleep score (made-up demo data)" width="250"></a><br><br><sub><b>Sleep history</b></sub><br><a href="screenshots/sleep-history.png"><img src="screenshots/sleep-history.png" alt="Sleep history by stage, flare days marked (made-up demo data)" width="250"></a> |
-| <sub><b>Calendar</b></sub><br><a href="screenshots/calendar.png"><img src="screenshots/calendar.png" alt="Eight-week calendar (made-up demo data)" width="250"></a> | <sub><b>Pace points</b></sub><br><a href="screenshots/pace-points.png"><img src="screenshots/pace-points.png" alt="Pace tab: gauge and pace points chart (made-up demo data)" width="250"></a><br><br><sub><b>Intensity minutes</b></sub><br><a href="screenshots/intensity-minutes.png"><img src="screenshots/intensity-minutes.png" alt="Intensity minutes (made-up demo data)" width="250"></a> | <sub><b>Timeline</b></sub><br><a href="screenshots/timeline.png"><img src="screenshots/timeline.png" alt="Everything on one timeline (made-up demo data)" width="250"></a> |
+| <sub><b>Calendar</b></sub><br><a href="screenshots/calendar.png"><img src="screenshots/calendar.png" alt="Eight-week calendar (made-up demo data)" width="250"></a> | <sub><b>Pace points</b></sub><br><a href="screenshots/pace-points.png"><img src="screenshots/pace-points.png" alt="Pace tab: gauge and pace points chart (made-up demo data)" width="250"></a><br><br><sub><b>Intensity minutes</b></sub><br><a href="screenshots/intensity-minutes.png"><img src="screenshots/intensity-minutes.png" alt="Intensity minutes (made-up demo data)" width="250"></a> | <sub><b>Timeline</b></sub><br><a href="#timeline-in-four-parts"><img src="screenshots/timeline-1.png" alt="Everything on one timeline, first part (made-up demo data)" width="250"></a> |
 | <sub><b>Cycle</b></sub><br><a href="screenshots/cycle.png"><img src="screenshots/cycle.png" alt="Cycle tab (made-up demo data)" width="250"></a> | <sub><b>Patterns</b></sub><br><a href="screenshots/patterns.png"><img src="screenshots/patterns.png" alt="Patterns tab (made-up demo data)" width="250"></a> | <sub><b>Recovery</b></sub><br><a href="screenshots/recovery.png"><img src="screenshots/recovery.png" alt="Recovery tab (made-up demo data)" width="250"></a><br><br><sub><b>Flare triggers</b></sub><br><a href="screenshots/triggers.png"><img src="screenshots/triggers.png" alt="What tends to set off a flare (made-up demo data)" width="250"></a> |
 | <sub><b>Doctor tab</b></sub><br><a href="screenshots/doctor-summary.png"><img src="screenshots/doctor-summary.png" alt="Doctor tab: key findings and heart-rate episodes (made-up demo data)" width="250"></a> | <sub><b>How long flares lasted</b></sub><br><a href="screenshots/doctor-flares.png"><img src="screenshots/doctor-flares.png" alt="Doctor tab: flare lengths and events (made-up demo data)" width="250"></a> | <sub><b>Cycles and flares</b></sub><br><a href="screenshots/cycle-and-flares.png"><img src="screenshots/cycle-and-flares.png" alt="Cycle and Flares strip (made-up demo data)" width="250"></a> |
+
+### Timeline in four parts
+
+The Timeline tab puts every chart on the same dates. Here it is in four pieces so it is readable (made-up demo data).
+
+[<img src="screenshots/timeline-1.png" alt="Timeline, part 1 of 4 (made-up demo data)" width="760">](screenshots/timeline-1.png)
+
+[<img src="screenshots/timeline-2.png" alt="Timeline, part 2 of 4 (made-up demo data)" width="760">](screenshots/timeline-2.png)
+
+[<img src="screenshots/timeline-3.png" alt="Timeline, part 3 of 4 (made-up demo data)" width="760">](screenshots/timeline-3.png)
+
+[<img src="screenshots/timeline-4.png" alt="Timeline, part 4 of 4 (made-up demo data)" width="760">](screenshots/timeline-4.png)
 
 **Version 5.0.0** (see [CHANGELOG.md](CHANGELOG.md))
 
