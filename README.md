@@ -8,194 +8,31 @@ The mascot reacts to your day:
 |---|---|---|---|---|
 | <img src="screenshots/mascot-walk.gif" width="110"> | <img src="screenshots/mascot-strain.gif" width="110"> | <img src="screenshots/mascot-rest.gif" width="110"> | <img src="screenshots/mascot-flare.gif" width="110"> | <img src="screenshots/mascot-good-day.gif" width="110"> |
 
-<a id="top"></a>
-
-**Jump to:**
-[Why it helps](#why-it-helps-in-daily-life) ·
-[New in 5.0.0](#new-in-500) ·
-[Doctor tab](#doctor-tab) ·
-[Sleep](#sleep-in-more-detail) ·
-[Visible exports](#getting-your-visible-exports-onto-your-computer) ·
-[Import Fitbit data](#importing-fitbit-data-google-takeout) ·
-[Plugins](#plugins-optional-add-ons) ·
-[Food Log](#food-log) ·
-[Cycle tracking](#cycle-tracking-optional) ·
-[What it does](#what-it-does) ·
-[Download](#download) ·
-[Install](#installation) ·
-[Privacy](#your-data-stays-on-your-computer) ·
-[Known limits](#known-limits) ·
-[How the numbers are made](#how-the-numbers-are-made)
-
 A personal health dashboard that turns your Garmin watch data (and, optionally, a Visible export) into a plain-language picture of how your body is doing, tracks and rates flares, and tells you when to take it easy. It is a single Python script that opens a small window to log in, then builds one self-contained, dark-themed HTML page and opens it in your browser. A pixel-art Derpy dinosaur mascot in the banner reacts to your day.
 
 **Version 5.0.0** (see [CHANGELOG.md](CHANGELOG.md))
 
 **Who it might help:** people managing a chronic illness where energy, symptoms and flares don't follow a schedule, such as ME/CFS, POTS, lupus and other autoimmune or dysautonomia conditions. It is not specific to any one condition, and it only compares you with your own normal.
 
-## Why it helps in daily life
+<a id="top"></a>
 
-Living with a fluctuating illness means making the same guess every morning: *is today a day I can do things, or a day I pay for later?* Your watch gives you numbers, but a number on its own doesn't tell you what it means for you. PotsZilla turns that data into answers you can act on.
-
-- **Know before you crash, not after.** Your own baseline shows when resting heart rate, HRV, stress or sleep are drifting away from your normal, so a rough day can be spotted early enough to rest.
-- **A budget instead of guilt.** Pace points give you a daily ceiling that moves with how your body is doing, a gauge that shows how much is left, and a clear "REST!" when you've gone over. Pacing becomes something you can see, not something you second-guess.
-- **A calendar that shows how your weeks really went.** Each flare is one strip, each day shaded by how steady you were. It is easy to show a doctor, and it replaces trying to remember how last month went.
-- **Find your own triggers.** It lines up flares with pressure drops, disrupted nights, big step days and heavy-strain days, and says plainly when the pattern is clear, only a maybe, or not clear at all.
-- **See how long recovery really takes.** After each flare you can see how many days it took to settle and what came before it, which helps with planning around events and with setting expectations for yourself and other people.
-- **Cycle patterns, if you want them.** Optional and fully deletable: see whether your symptoms and flares line up with the phases of your cycle.
-- **Gentle and accessible.** A colourblind-safe palette, slow animation, and warnings that never rely on colour alone. It works from the data you already collect, so there is nothing new to log on bad days, though you can add a quick check-in or correct a night when the watch gets it wrong.
-- **Yours alone.** It runs on your own computer. Your data stays in files on your machine. There is no PotsZilla account or server (the few network calls it makes are listed under "Your data stays on your computer" below).
-
-> **Not medical advice.** PotsZilla compares you with your own recent normal. It is not a diagnosis, and nothing in it replaces your doctor.
-
-[↑ Back to top](#top)
-
-## New in 5.0.0
-
-- **Doctor tab:** one printable page for appointments. See [Doctor tab](#doctor-tab) below.
-- **Blood pressure** on the Doctor tab, from readings in Garmin Connect.
-- **Cycle and Flares strip** in the Cycle tab: one row per cycle, each flare day marked.
-- **Sleep:** restless sleep is built in, a Fitbit-style sleep score and an estimated REM. See [Sleep](#sleep-in-more-detail).
-- **Fitbit / Google Health import** for history from before your Garmin. See [Importing Fitbit data](#importing-fitbit-data-google-takeout).
-- **Pull all Garmin history**, plus water and recorded-exercise settings, in Settings.
-- **Plugins folder** with a Food Log add-on. See [Plugins](#plugins-optional-add-ons).
-- Smaller things: a new day starts when you wake, Visible's morning resting heart rate is preferred when you use Visible, a rough-weather day marker, a clearer check-in flow, and a Polar research group in the research list.
-
-[↑ Back to top](#top)
-
-## Doctor tab
-
-A single clean page meant for a doctor's visit. **Print or save as PDF** at the top gives you a paper copy. It covers the last 6 months and uses only your own numbers. It never states or assumes any medicine.
-
-- **Key findings:** a short numbered list written in plain clinical wording.
-- **Heart rate:** how often your heart rate stayed at 100, 120 or 140 bpm or more for at least 6 minutes, in all episodes and only those outside any recorded exercise (walking you did not log still counts as outside, and a note says how many of those days were higher-step days). It also shows what time of day episodes start, how long they last and how often they repeat, and which symptoms were worse on days with a high heart-rate episode.
-- **Daily numbers:** resting heart rate, overnight HRV and more for 7 days, 14 days, 30 days and 6 months, next to your own 6-month average.
-- **Flares, crashes and sleep:** *peak flare days* (the flare at its worst) are counted separately from *days in a flare* (the whole stretch, like the strip on the calendar). A table lists every flare with its length, its peak days and its crash days, and a note says a flare counts as recovered once your numbers are back to your own baseline. Days over your pace ceiling, higher-step days (with the cutoff stated), short nights and crash days are counted too.
-- **Symptoms and cycle:** every symptom you have ever rated, a flare-by-month strip for the last 6 months, and cycle information if cycle tracking is on.
-- **Blood pressure:** only appears when Garmin Connect holds readings from the last 6 months (typed in by hand or from a connected cuff). It charts systolic and diastolic readings with lines only between back-to-back days, plus a summary by period and the latest readings. Garmin does not record whether you were lying, sitting or standing, and the page says so.
-- **About these numbers:** how pace points and the flare rules work, so a doctor can see what the numbers mean.
-
-<details open>
-<summary><b>Screenshots (made-up demo data)</b></summary>
-
-<a href="screenshots/doctor-summary.png"><img src="screenshots/doctor-summary.png" alt="Doctor tab: key findings and heart-rate episodes (made-up demo data)" width="380"></a>
-<a href="screenshots/doctor-flares.png"><img src="screenshots/doctor-flares.png" alt="Doctor tab: flare lengths and events (made-up demo data)" width="380"></a>
-
-</details>
-
-[↑ Back to top](#top)
-
-## Sleep in more detail
-
-- **Restless sleep** is now built into the dashboard (the old Restless Sleep add-on is no longer needed and is ignored if it is still in your plugins folder). Movement during the night marks restless minutes on the sleep charts.
-- **Sleep score:** older Garmin watches report no score, so the dashboard estimates one in the style of Fitbit's. The weights were fitted to one person's Fitbit scores, so treat it as a guide and not as the real thing.
-- **REM estimate:** a Forerunner 735XT records no REM, so the dashboard estimates it and learns from your own nights. The estimate is shown as an estimate. The REM tab cites the research it relies on.
-
-<details open>
-<summary><b>Screenshots (made-up demo data)</b></summary>
-
-<a href="screenshots/sleep.png"><img src="screenshots/sleep.png" alt="Sleep tab: stages and sleep score (made-up demo data)" width="380"></a>
-<a href="screenshots/sleep-history.png"><img src="screenshots/sleep-history.png" alt="Sleep history by stage, flare days marked (made-up demo data)" width="380"></a>
-
-</details>
-
-[↑ Back to top](#top)
-
-## Getting your Visible exports onto your computer
-
-Visible is a phone app, so its exports start on your phone. The dashboard looks for the files in the PotsZilla folder and in your Downloads folder (including `Downloads\Phone Link`), copies what it finds into its own folder, and asks whether to move or keep the original.
-
-**Easiest: Phone Link (Windows 10 and 11)**
-
-1. On your PC, open **Phone Link** (search for it in the Start menu) and pair it with your phone. Windows walks you through it, and on your phone you install the **Link to Windows** app. It works with Android phones and with iPhone for some features, so check what yours supports.
-2. In Visible on your phone, export your data and choose to share or save it to your phone.
-3. On the PC, open Phone Link, go to **Photos** or **Messages**, or share the file from your phone to your PC. Files you send land in `Downloads\Phone Link` and are automatically imported the next time you run the dashboard.
-
-**Alternative: email it to yourself**
-
-1. In Visible on your phone, export your data and share it by email to yourself.
-2. On your computer, open that email and save the attachment, then move or copy it into the PotsZilla folder (or leave it in Downloads).
-3. Run the dashboard. It is imported automatically.
-
-Keep Visible exports private. They hold your symptom history, and a copy left in your email or Downloads folder stays there until you delete it.
-
-[↑ Back to top](#top)
-
-## Importing Fitbit data (Google Takeout)
-
-If you used a Fitbit before your Garmin, you can bring that history in. Sleep with stages, resting heart rate, HRV, breathing rate, steps and logged water from before your Garmin starts are added. Days Garmin already has are never changed, the zip is only read, and everything stays on your computer.
-
-1. Open the **Google Health** app (the Fitbit app, renamed) and tap your name or profile picture to open your account.
-2. Choose **Your data in Google Health**.
-3. Press **Export your data**. Google prepares a zip and tells you when it is ready, which can take anywhere from minutes to days.
-4. Download the zip. Its name starts with `takeout`.
-5. Drop the zip into the PotsZilla folder (next to the script). The next time you run the dashboard it imports the days and then moves the zip into a folder named Fitbit exports (imported). Nothing is deleted.
-
-You can also pick the zip yourself from **Settings**. If cycle tracking is off, period days in the export are skipped.
-
-[↑ Back to top](#top)
-
-## Plugins (optional add-ons)
-
-PotsZilla loads any add-on file placed in a folder named `plugins` next to the dashboard script. Add-ons are plain Python files, so only use ones you trust and have read. Delete the file and its section is gone.
-
-### Food Log
-
-[`plugins/POTSzilla_Food_Log.pyw`](plugins/POTSzilla_Food_Log.pyw) is a food and water log.
-
-- **Log food:** double-click the file. It opens a food page in your browser (it only listens on your own computer and closes itself). Choose Today, Yesterday or an earlier day, slide to pick the meal, tap a saved food or type anything, and press Save.
-- **Save foods from a label:** enter a food's serving size, calories, carbs, sugar and sodium once and it appears under Saved foods.
-- **See it in the dashboard:** with the file in your `plugins` folder, the Patterns tab gets a "Foods, flares, and fluids" section. It shows which foods you logged before flare days and before good days, and a Water section from the water you log in Garmin Connect (bars per day against your goal).
-- **Your data:** entries are saved in `potszilla_data/food` as plain files on your computer, not in the plugins folder, so removing the add-on never removes them. It sends nothing anywhere.
-- **Setup:** put the file in a folder named `plugins` next to the dashboard and restart the dashboard. A few days of food data can only point at a pattern, never prove a cause.
-
-[↑ Back to top](#top)
-
-## Cycle tracking (optional)
-
-If you want it, PotsZilla follows your cycle alongside your health data. Switch it off and the Cycle tab and every cycle question disappear; every cycle-related file can be deleted from Settings.
-
-[<img src="screenshots/cycle.png" alt="Cycle tab: phase wheel, time between periods and what each phase usually means (made-up demo data)" width="760">](screenshots/cycle.png)
-
-- **A phase wheel** with today's day and phase, your expected next period (a range, not a single guess), and an ovulation and fertile window estimate when you log discharge.
-- **Your own cycle length**, learned from the periods you log, with every cycle listed.
-- **Flare rate by phase**, from your own history, so you can see whether harder days cluster in a phase (it says so when they don't).
-- **A Histamine and Mast Cells subtab** explaining how hormones affect mast cells, with your own numbers by phase, what the research does and does not show, and sources. It is information to bring to a doctor, not medical advice.
-- **Period days** shown on the Today calendar, and a **Next period** badge on the Today tab.
-- **Slim banners on Today** in the luteal phase and within 4 days of a period, since resting heart rate and HRV can shift then and a harder day is not unusual:
-
-[<img src="screenshots/cycle-banners.png" alt="Period due soon and Luteal phase banners (made-up demo data)" width="760">](screenshots/cycle-banners.png)
-
-<details open>
-<summary><b>Screenshots (made-up demo data)</b></summary>
-
-<a href="screenshots/cycle-and-flares.png"><img src="screenshots/cycle-and-flares.png" alt="Cycle and Flares strip (made-up demo data)" width="760"></a>
-
-</details>
-
-
-Phases are calendar estimates, not measured hormones.
-
-### Keeping period data off your computer
-
-**Why this is built the way it is.** Cycle data is some of the most personal information a person can keep. Health information held in apps, backups and cloud accounts is often not covered by the privacy rules that protect records at a doctor's office, and in some places others can request it through legal process. It might also be a shared computer or a synced phone backup. So cycle tracking is optional, everything stays on your own computer, and when you turn it off or delete it, it is really gone, with the tools below to check. It's your decision, and PotsZilla works fine without it.
-
-- **Turn off cycle data** in Settings and the app never requests, reads, saves or shows anything about periods. If a Visible file you import still lists period entries, a popup tells you, saves only the non-period data, and offers to delete the original file (only inside the app folder or the Phone Link folder).
-- **Delete period data** in Settings first writes period-free copies of `symptoms.csv`, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. It also deletes the last dashboard page and `garmin_export.csv`.
-- **Fitbit / Google Health exports:** with cycle data off, the app never reads the period, flow, symptom or mood files in a Takeout zip, but the zip itself still holds them. After an import a popup says so and lets you **resave the zip without those files** (the copy is checked before the original is deleted), **delete the zip**, or **leave it**. **Delete period data** also removes any imported Fitbit cycle days and gives you the same three choices for a zip in the app folder or in `Fitbit exports (imported)`. A copy of the zip in Downloads, a backup or your Google account is not touched, so remove period data there yourself if you want it gone everywhere.
-- **To confirm nothing is left,** put [`POTSzilla_Check_For_Period_Data.pyw`](POTSzilla_Check_For_Period_Data.pyw) in your PotsZilla folder and double-click it. It only reads: it lists any file that still holds period data, including a Fitbit / Google Health zip or saved Fitbit period days, and never changes anything (use Delete period data in Settings to clean them). It cannot see copies outside the folder (Downloads, backups, cloud sync, your Visible account), so check those yourself.
-
-[↑ Back to top](#top)
-
-## Tidying old file locations
-
-Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the saved Visible history in `visible`, imported Fitbit days in `fitbit`, and the files it writes for you in `exports`) and keep only what came from Garmin in `garmin_cache`. The dashboard moves older files over by itself when it runs. If some are still in the old places, put [`POTSzilla_Tidy_Old_Files.pyw`](POTSzilla_Tidy_Old_Files.pyw) in your PotsZilla folder and double-click it.
-
-- It lists what it would move and asks Yes or No before doing anything. It never replaces a file that is already in the new place.
-- If you run it again later, it checks whether an old copy is exactly the same as the file in the new place (same size and contents) and asks a separate Yes or No before deleting that old copy. Files that differ are always kept.
-- It does not touch your Garmin login, `symptoms.csv`, or your Visible and Fitbit export files.
-
-[↑ Back to top](#top)
+**Jump to:**
+[What it does](#what-it-does) ·
+[Why it helps](#why-it-helps-in-daily-life) ·
+[New in 5.0.0](#new-in-500) ·
+[Download](#download) ·
+[Install](#installation) ·
+[Visible exports](#getting-your-visible-exports-onto-your-computer) ·
+[Import Fitbit data](#importing-fitbit-data-google-takeout) ·
+[Doctor tab](#doctor-tab) ·
+[Sleep](#sleep-in-more-detail) ·
+[Cycle tracking](#cycle-tracking-optional) ·
+[Plugins](#plugins-optional-add-ons) ·
+[Food Log](#food-log) ·
+[Privacy](#your-data-stays-on-your-computer) ·
+[Tidy old files](#tidying-old-file-locations) ·
+[Known limits](#known-limits) ·
+[How the numbers are made](#how-the-numbers-are-made)
 
 ## What it does
 
@@ -262,6 +99,36 @@ Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the sav
 
 [↑ Back to top](#top)
 
+## Why it helps in daily life
+
+Living with a fluctuating illness means making the same guess every morning: *is today a day I can do things, or a day I pay for later?* Your watch gives you numbers, but a number on its own doesn't tell you what it means for you. PotsZilla turns that data into answers you can act on.
+
+- **Know before you crash, not after.** Your own baseline shows when resting heart rate, HRV, stress or sleep are drifting away from your normal, so a rough day can be spotted early enough to rest.
+- **A budget instead of guilt.** Pace points give you a daily ceiling that moves with how your body is doing, a gauge that shows how much is left, and a clear "REST!" when you've gone over. Pacing becomes something you can see, not something you second-guess.
+- **A calendar that shows how your weeks really went.** Each flare is one strip, each day shaded by how steady you were. It is easy to show a doctor, and it replaces trying to remember how last month went.
+- **Find your own triggers.** It lines up flares with pressure drops, disrupted nights, big step days and heavy-strain days, and says plainly when the pattern is clear, only a maybe, or not clear at all.
+- **See how long recovery really takes.** After each flare you can see how many days it took to settle and what came before it, which helps with planning around events and with setting expectations for yourself and other people.
+- **Cycle patterns, if you want them.** Optional and fully deletable: see whether your symptoms and flares line up with the phases of your cycle.
+- **Gentle and accessible.** A colourblind-safe palette, slow animation, and warnings that never rely on colour alone. It works from the data you already collect, so there is nothing new to log on bad days, though you can add a quick check-in or correct a night when the watch gets it wrong.
+- **Yours alone.** It runs on your own computer. Your data stays in files on your machine. There is no PotsZilla account or server (the few network calls it makes are listed under "Your data stays on your computer" below).
+
+> **Not medical advice.** PotsZilla compares you with your own recent normal. It is not a diagnosis, and nothing in it replaces your doctor.
+
+[↑ Back to top](#top)
+
+## New in 5.0.0
+
+- **Doctor tab:** one printable page for appointments. See [Doctor tab](#doctor-tab) below.
+- **Blood pressure** on the Doctor tab, from readings in Garmin Connect.
+- **Cycle and Flares strip** in the Cycle tab: one row per cycle, each flare day marked.
+- **Sleep:** restless sleep is built in, a Fitbit-style sleep score and an estimated REM. See [Sleep](#sleep-in-more-detail).
+- **Fitbit / Google Health import** for history from before your Garmin. See [Importing Fitbit data](#importing-fitbit-data-google-takeout).
+- **Pull all Garmin history**, plus water and recorded-exercise settings, in Settings.
+- **Plugins folder** with a Food Log add-on. See [Plugins](#plugins-optional-add-ons).
+- Smaller things: a new day starts when you wake, Visible's morning resting heart rate is preferred when you use Visible, a rough-weather day marker, a clearer check-in flow, and a Polar research group in the research list.
+
+[↑ Back to top](#top)
+
 ## Download
 
 * **[Download POTSzilla_dashboard_5.0.0.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_5.0.0.pyw)** *(Right-click and choose **Save link as...**)*
@@ -314,6 +181,130 @@ Keep the script in a folder of its own. It saves everything next to itself: your
 
 [↑ Back to top](#top)
 
+## Getting your Visible exports onto your computer
+
+Visible is a phone app, so its exports start on your phone. The dashboard looks for the files in the PotsZilla folder and in your Downloads folder (including `Downloads\Phone Link`), copies what it finds into its own folder, and asks whether to move or keep the original.
+
+**Easiest: Phone Link (Windows 10 and 11)**
+
+1. On your PC, open **Phone Link** (search for it in the Start menu) and pair it with your phone. Windows walks you through it, and on your phone you install the **Link to Windows** app. It works with Android phones and with iPhone for some features, so check what yours supports.
+2. In Visible on your phone, export your data and choose to share or save it to your phone.
+3. On the PC, open Phone Link, go to **Photos** or **Messages**, or share the file from your phone to your PC. Files you send land in `Downloads\Phone Link` and are automatically imported the next time you run the dashboard.
+
+**Alternative: email it to yourself**
+
+1. In Visible on your phone, export your data and share it by email to yourself.
+2. On your computer, open that email and save the attachment, then move or copy it into the PotsZilla folder (or leave it in Downloads).
+3. Run the dashboard. It is imported automatically.
+
+Keep Visible exports private. They hold your symptom history, and a copy left in your email or Downloads folder stays there until you delete it.
+
+[↑ Back to top](#top)
+
+## Importing Fitbit data (Google Takeout)
+
+If you used a Fitbit before your Garmin, you can bring that history in. Sleep with stages, resting heart rate, HRV, breathing rate, steps and logged water from before your Garmin starts are added. Days Garmin already has are never changed, the zip is only read, and everything stays on your computer.
+
+1. Open the **Google Health** app (the Fitbit app, renamed) and tap your name or profile picture to open your account.
+2. Choose **Your data in Google Health**.
+3. Press **Export your data**. Google prepares a zip and tells you when it is ready, which can take anywhere from minutes to days.
+4. Download the zip. Its name starts with `takeout`.
+5. Drop the zip into the PotsZilla folder (next to the script). The next time you run the dashboard it imports the days and then moves the zip into a folder named Fitbit exports (imported). Nothing is deleted.
+
+You can also pick the zip yourself from **Settings**. If cycle tracking is off, period days in the export are skipped.
+
+[↑ Back to top](#top)
+
+## Doctor tab
+
+A single clean page meant for a doctor's visit. **Print or save as PDF** at the top gives you a paper copy. It covers the last 6 months and uses only your own numbers. It never states or assumes any medicine.
+
+- **Key findings:** a short numbered list written in plain clinical wording.
+- **Heart rate:** how often your heart rate stayed at 100, 120 or 140 bpm or more for at least 6 minutes, in all episodes and only those outside any recorded exercise (walking you did not log still counts as outside, and a note says how many of those days were higher-step days). It also shows what time of day episodes start, how long they last and how often they repeat, and which symptoms were worse on days with a high heart-rate episode.
+- **Daily numbers:** resting heart rate, overnight HRV and more for 7 days, 14 days, 30 days and 6 months, next to your own 6-month average.
+- **Flares, crashes and sleep:** *peak flare days* (the flare at its worst) are counted separately from *days in a flare* (the whole stretch, like the strip on the calendar). A table lists every flare with its length, its peak days and its crash days, and a note says a flare counts as recovered once your numbers are back to your own baseline. Days over your pace ceiling, higher-step days (with the cutoff stated), short nights and crash days are counted too.
+- **Symptoms and cycle:** every symptom you have ever rated, a flare-by-month strip for the last 6 months, and cycle information if cycle tracking is on.
+- **Blood pressure:** only appears when Garmin Connect holds readings from the last 6 months (typed in by hand or from a connected cuff). It charts systolic and diastolic readings with lines only between back-to-back days, plus a summary by period and the latest readings. Garmin does not record whether you were lying, sitting or standing, and the page says so.
+- **About these numbers:** how pace points and the flare rules work, so a doctor can see what the numbers mean.
+
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/doctor-summary.png"><img src="screenshots/doctor-summary.png" alt="Doctor tab: key findings and heart-rate episodes (made-up demo data)" width="380"></a>
+<a href="screenshots/doctor-flares.png"><img src="screenshots/doctor-flares.png" alt="Doctor tab: flare lengths and events (made-up demo data)" width="380"></a>
+
+</details>
+
+[↑ Back to top](#top)
+
+## Sleep in more detail
+
+- **Restless sleep** is now built into the dashboard (the old Restless Sleep add-on is no longer needed and is ignored if it is still in your plugins folder). Movement during the night marks restless minutes on the sleep charts.
+- **Sleep score:** older Garmin watches report no score, so the dashboard estimates one in the style of Fitbit's. The weights were fitted to one person's Fitbit scores, so treat it as a guide and not as the real thing.
+- **REM estimate:** a Forerunner 735XT records no REM, so the dashboard estimates it and learns from your own nights. The estimate is shown as an estimate. The REM tab cites the research it relies on.
+
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/sleep.png"><img src="screenshots/sleep.png" alt="Sleep tab: stages and sleep score (made-up demo data)" width="380"></a>
+<a href="screenshots/sleep-history.png"><img src="screenshots/sleep-history.png" alt="Sleep history by stage, flare days marked (made-up demo data)" width="380"></a>
+
+</details>
+
+[↑ Back to top](#top)
+
+## Cycle tracking (optional)
+
+If you want it, PotsZilla follows your cycle alongside your health data. Switch it off and the Cycle tab and every cycle question disappear; every cycle-related file can be deleted from Settings.
+
+[<img src="screenshots/cycle.png" alt="Cycle tab: phase wheel, time between periods and what each phase usually means (made-up demo data)" width="760">](screenshots/cycle.png)
+
+- **A phase wheel** with today's day and phase, your expected next period (a range, not a single guess), and an ovulation and fertile window estimate when you log discharge.
+- **Your own cycle length**, learned from the periods you log, with every cycle listed.
+- **Flare rate by phase**, from your own history, so you can see whether harder days cluster in a phase (it says so when they don't).
+- **A Histamine and Mast Cells subtab** explaining how hormones affect mast cells, with your own numbers by phase, what the research does and does not show, and sources. It is information to bring to a doctor, not medical advice.
+- **Period days** shown on the Today calendar, and a **Next period** badge on the Today tab.
+- **Slim banners on Today** in the luteal phase and within 4 days of a period, since resting heart rate and HRV can shift then and a harder day is not unusual:
+
+[<img src="screenshots/cycle-banners.png" alt="Period due soon and Luteal phase banners (made-up demo data)" width="760">](screenshots/cycle-banners.png)
+
+<details open>
+<summary><b>Screenshots (made-up demo data)</b></summary>
+
+<a href="screenshots/cycle-and-flares.png"><img src="screenshots/cycle-and-flares.png" alt="Cycle and Flares strip (made-up demo data)" width="760"></a>
+
+</details>
+
+
+Phases are calendar estimates, not measured hormones.
+
+### Keeping period data off your computer
+
+**Why this is built the way it is.** Cycle data is some of the most personal information a person can keep. Health information held in apps, backups and cloud accounts is often not covered by the privacy rules that protect records at a doctor's office, and in some places others can request it through legal process. It might also be a shared computer or a synced phone backup. So cycle tracking is optional, everything stays on your own computer, and when you turn it off or delete it, it is really gone, with the tools below to check. It's your decision, and PotsZilla works fine without it.
+
+- **Turn off cycle data** in Settings and the app never requests, reads, saves or shows anything about periods. If a Visible file you import still lists period entries, a popup tells you, saves only the non-period data, and offers to delete the original file (only inside the app folder or the Phone Link folder).
+- **Delete period data** in Settings first writes period-free copies of `symptoms.csv`, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. It also deletes the last dashboard page and `garmin_export.csv`.
+- **Fitbit / Google Health exports:** with cycle data off, the app never reads the period, flow, symptom or mood files in a Takeout zip, but the zip itself still holds them. After an import a popup says so and lets you **resave the zip without those files** (the copy is checked before the original is deleted), **delete the zip**, or **leave it**. **Delete period data** also removes any imported Fitbit cycle days and gives you the same three choices for a zip in the app folder or in `Fitbit exports (imported)`. A copy of the zip in Downloads, a backup or your Google account is not touched, so remove period data there yourself if you want it gone everywhere.
+- **To confirm nothing is left,** put [`POTSzilla_Check_For_Period_Data.pyw`](POTSzilla_Check_For_Period_Data.pyw) in your PotsZilla folder and double-click it. It only reads: it lists any file that still holds period data, including a Fitbit / Google Health zip or saved Fitbit period days, and never changes anything (use Delete period data in Settings to clean them). It cannot see copies outside the folder (Downloads, backups, cloud sync, your Visible account), so check those yourself.
+
+[↑ Back to top](#top)
+
+## Plugins (optional add-ons)
+
+PotsZilla loads any add-on file placed in a folder named `plugins` next to the dashboard script. Add-ons are plain Python files, so only use ones you trust and have read. Delete the file and its section is gone.
+
+### Food Log
+
+[`plugins/POTSzilla_Food_Log.pyw`](plugins/POTSzilla_Food_Log.pyw) is a food and water log.
+
+- **Log food:** double-click the file. It opens a food page in your browser (it only listens on your own computer and closes itself). Choose Today, Yesterday or an earlier day, slide to pick the meal, tap a saved food or type anything, and press Save.
+- **Save foods from a label:** enter a food's serving size, calories, carbs, sugar and sodium once and it appears under Saved foods.
+- **See it in the dashboard:** with the file in your `plugins` folder, the Patterns tab gets a "Foods, flares, and fluids" section. It shows which foods you logged before flare days and before good days, and a Water section from the water you log in Garmin Connect (bars per day against your goal).
+- **Your data:** entries are saved in `potszilla_data/food` as plain files on your computer, not in the plugins folder, so removing the add-on never removes them. It sends nothing anywhere.
+- **Setup:** put the file in a folder named `plugins` next to the dashboard and restart the dashboard. A few days of food data can only point at a pattern, never prove a cause.
+
+[↑ Back to top](#top)
+
 ## Your data stays on your computer
 
 > ### ⚠️ Protect your login token files
@@ -326,6 +317,16 @@ Keep the script in a folder of its own. It saves everything next to itself: your
 The script makes only these network calls: Garmin Connect (the login and data you ask for), [Open-Meteo](https://open-meteo.com) for barometric pressure and [Zippopotam.us](https://zippopotam.us) to turn a ZIP code into coordinates. At start-up it also asks GitHub for one small file (`latest.txt`) to see whether a newer version exists; nothing about you is sent, it only downloads a new version if you click Update, and it can be turned off in Settings. Plotly's JavaScript is loaded in the generated page. There is no account, server or analytics of its own.
 
 **Never commit your data.** The included `.gitignore` excludes the cache folder, exports, symptom logs and the generated page. Only the script is meant to be shared.
+
+[↑ Back to top](#top)
+
+## Tidying old file locations
+
+Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the saved Visible history in `visible`, imported Fitbit days in `fitbit`, and the files it writes for you in `exports`) and keep only what came from Garmin in `garmin_cache`. The dashboard moves older files over by itself when it runs. If some are still in the old places, put [`POTSzilla_Tidy_Old_Files.pyw`](POTSzilla_Tidy_Old_Files.pyw) in your PotsZilla folder and double-click it.
+
+- It lists what it would move and asks Yes or No before doing anything. It never replaces a file that is already in the new place.
+- If you run it again later, it checks whether an old copy is exactly the same as the file in the new place (same size and contents) and asks a separate Yes or No before deleting that old copy. Files that differ are always kept.
+- It does not touch your Garmin login, `symptoms.csv`, or your Visible and Fitbit export files.
 
 [↑ Back to top](#top)
 
