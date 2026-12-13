@@ -23,7 +23,7 @@ Click any picture to see it full size. They are made from a made-up person's dat
 | <sub><b>Cycle</b></sub><br><a href="screenshots/cycle.png"><img src="screenshots/cycle.png" alt="Cycle tab (made-up demo data)" width="250"></a> | <sub><b>Patterns</b></sub><br><a href="screenshots/patterns.png"><img src="screenshots/patterns.png" alt="Patterns tab (made-up demo data)" width="250"></a> | <sub><b>Recovery</b></sub><br><a href="screenshots/recovery.png"><img src="screenshots/recovery.png" alt="Recovery tab (made-up demo data)" width="250"></a><br><br><sub><b>Flare triggers</b></sub><br><a href="screenshots/triggers.png"><img src="screenshots/triggers.png" alt="What tends to set off a flare (made-up demo data)" width="250"></a> |
 | <sub><b>Doctor tab</b></sub><br><a href="screenshots/doctor-summary.png"><img src="screenshots/doctor-summary.png" alt="Doctor tab: key findings and heart-rate episodes (made-up demo data)" width="250"></a> | <sub><b>How long flares lasted</b></sub><br><a href="screenshots/doctor-flares.png"><img src="screenshots/doctor-flares.png" alt="Doctor tab: flare lengths and events (made-up demo data)" width="250"></a> | <sub><b>Cycles and flares</b></sub><br><a href="screenshots/cycle-and-flares.png"><img src="screenshots/cycle-and-flares.png" alt="Cycle and Flares strip (made-up demo data)" width="250"></a> |
 
-**Version 5.0.0** (see [CHANGELOG.md](CHANGELOG.md))
+**Version 5.0.1** (see [CHANGELOG.md](CHANGELOG.md))
 
 **Who it might help:** people managing a chronic illness where energy, symptoms and flares don't follow a schedule, such as ME/CFS, POTS, lupus and other autoimmune or dysautonomia conditions. It is not specific to any one condition, and it only compares you with your own normal.
 
@@ -144,7 +144,7 @@ Newer versions keep PotsZilla's own files in `potszilla_data` (settings, the sav
 
 ## Download
 
-* **[Download POTSzilla_dashboard_5.0.0.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_5.0.0.pyw)** *(Right-click and choose **Save link as...**)*
+* **[Download POTSzilla_dashboard_5.0.1.pyw](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/POTSzilla_dashboard_5.0.1.pyw)** *(Right-click and choose **Save link as...**)*
 * **[Download requirements.txt](https://raw.githubusercontent.com/axlekitty/POTSzilla/main/requirements.txt)** *(Right-click and choose **Save link as...**)*
 * **[Download the full repository (.zip)](https://github.com/axlekitty/POTSzilla/archive/refs/heads/main.zip)** *(One-click download of all files)*
 
@@ -175,7 +175,7 @@ pip install pandas numpy plotly garminconnect
 (On Mac/Linux use `pip3`. If `pip` is not found on Windows, try `python -m pip install ...`.)
 
 **3. Run it**
-Put `POTSzilla_dashboard_5.0.0.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_5.0.0.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
+Put `POTSzilla_dashboard_5.0.1.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_5.0.1.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
 
 If a window does not appear, check `garmin_error_log.txt` in the same folder; the app writes its errors there.
 

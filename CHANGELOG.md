@@ -1,6 +1,9 @@
 # Changelog
 
-Current version: **5.0.0**. The version number lives in `POTSzilla_dashboard_5.0.0.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+Current version: **5.0.1**. The version number lives in `POTSzilla_dashboard_5.0.1.pyw` (`VERSION`), is shown in window titles and on the dashboard, and is bumped on every change.
+
+## 5.0.1
+- Doctor tab: Print or save as PDF no longer includes the warning banners or the footer notes.
 
 ## 5.0.0
 - New Doctor tab: one clean page for a doctor's visit, with a Print / save as PDF button. It is grouped into Heart rate, Daily numbers, Flares, crashes and sleep, Symptoms and cycle, Blood pressure (only when there are readings) and About these numbers, and everything on it covers the last 6 months. It starts with key findings in plain sentences.
