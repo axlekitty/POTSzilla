@@ -228,7 +228,7 @@ pip install pandas numpy plotly garminconnect
 (On Mac/Linux use `pip3`. If `pip` is not found on Windows, try `python -m pip install ...`.)
 
 **3. Run it**
-Put `POTSzilla_dashboard_5.0.0.pyw` in a folder of its own, then double-click it (Windows) or run `python POTSzilla_dashboard_5.0.0.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
+Put `POTSzilla_dashboard_5.0.0.pyw` in a folder of its own (for example a folder called `PotsZilla` on your Desktop, not loose on the Desktop itself). Keep it in its own folder because it creates its data folders (`garmin_cache` and `potszilla_data`) next to the script, and when you update, put the new version in the same folder so it keeps your saved data. Then double-click it (Windows) or run `python POTSzilla_dashboard_5.0.0.pyw` (`python3` on Mac/Linux). Log in to Garmin, or choose "Use saved data", and add a Visible export CSV when asked. The dashboard opens in your browser.
 
 **4. Optional: let it learn REM sleep from your Fitbit history**
 
