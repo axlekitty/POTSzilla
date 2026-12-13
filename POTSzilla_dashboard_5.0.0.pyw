@@ -2209,7 +2209,9 @@ def _make_rem_estimator():
                     if b_ is None:
                         raise ValueError("the saved copy of a boosted model did not match")
                     q[te] = boosted_predict(b_, X[te])
-                preds_b = [place(n["asleep"], p, float(np.clip(q_ / max(n["asleep"].sum() * 2, 1), 0.05, 0.40))) for n, p, q_ in zip(nights, P, q)]
+                us_ = float(np.clip(stats["usual_share"], 0.17, 0.25))
+                bsh_ = [q_ / max(n["asleep"].sum() * 2, 1) for n, q_ in zip(nights, q)]
+                preds_b = [place(n["asleep"], p, float(np.clip(b_, 0.15, 0.30)) if 0.12 <= b_ <= 0.35 else us_) for n, p, b_ in zip(nights, P, bsh_)]
                 sb = score(preds_b)
                 stats["plain_miss"] = stats["miss"]
                 if sb["miss"] < stats["miss"]:                    # keep the boosted total only when it is better on nights it did not see
@@ -2234,7 +2236,9 @@ def _make_rem_estimator():
         if model.get("nightly"):
             try:
                 q_ = float(boosted_predict(model["nightly"], np.array([night_summary(hr, asleep, p)]))[0])
-                sh_ = float(np.clip(q_ / max(asleep.sum() * 2, 1), 0.05, 0.40))
+                bs_ = q_ / max(asleep.sum() * 2, 1)
+                if 0.12 <= bs_ <= 0.35:                           # a watch whose heart rate looks different from the Fitbit nights can push the boosted total off the map; then the plain share is used instead
+                    sh_ = float(np.clip(bs_, 0.15, 0.30))
             except Exception:
                 pass                                              # an odd night falls back to the plain share
         sh_ = min(sh_, model["stats"].get("rem_cap", 130.0) / max(asleep.sum() * 2, 1))
