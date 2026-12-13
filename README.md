@@ -174,6 +174,7 @@ Some watches, such as the Forerunner 735XT, do not record REM sleep. If you have
 
 - **Works without anything extra.** The basic estimate is a small neural network written in plain `numpy`, which you already have. Nothing is sent anywhere.
 - **Optional: `pip install scikit-learn`** gives a slightly better estimate of each night's total REM time. In my own check the typical miss went from 17 to 16 minutes and the match with Fitbit from 0.78 to 0.81, so it is a small gain. If it is installed, the dashboard tries it and keeps it only if it does better on nights it did not train on. If it is not installed, nothing changes.
+- **Retrain on demand:** When scikit-learn is installed, Settings shows a **Retrain scikit-learn for REM** button. It clears the saved model so the next run learns it once more.
 - **It does not repeat.** The model is learned once, which takes a few extra seconds the first time, then saved in `potszilla_data`. It is only learned again when your Fitbit data changes or you add or remove scikit-learn.
 - **What to do:** import your Fitbit export first (see [Importing Fitbit data](#importing-fitbit-data-google-takeout)), then run the dashboard as usual. You need enough Fitbit nights that include REM and heart rate. If there are too few, it simply skips the step.
 - **The first run is slower.** It shows "First time only: learning REM from your Fitbit nights" and takes a minute or two. The result is saved in `potszilla_data/rem_model.json` and is only rebuilt when your Fitbit data changes.

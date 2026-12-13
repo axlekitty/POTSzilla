@@ -68,7 +68,7 @@ Changelog (newest first; one heading per version)
     - Cycle data off now hides all cycle information everywhere: cycle comparisons on the Patterns tab, the cycle and research text on the numbers tab, cycle columns in the symptoms.csv instructions, and Visible notes or symptom trackers about periods.
     - Visible import with cycle data off: if the file lists period entries a popup says so, saves only the non-period data, and asks whether to delete the original file after copying (only inside the app folder or the Phone Link folder; a file with period rows is never copied into the app folder).
     - Delete period data now writes period-free copies of symptoms.csv, your saved Visible history and the Visible files in the app folder, checks each copy, and only then deletes the originals. The app refuses to delete anything outside its own folder. Turn off cycle data now sits next to Delete period data in Settings.
-    - Optional REM total boost: if scikit-learn is installed (pip install scikit-learn), the REM estimate also learns each night's total REM time with a small boosted model, kept only when it does better on held-out Fitbit nights. It is learned once, saved as plain numbers, and relearned only when Fitbit data changes or scikit-learn is added or removed. The dashboard works the same without it.
+    - Optional REM total boost (Settings has a Retrain scikit-learn for REM button that relearns it once on the next run): if scikit-learn is installed (pip install scikit-learn), the REM estimate also learns each night's total REM time with a small boosted model, kept only when it does better on held-out Fitbit nights. It is learned once, saved as plain numbers, and relearned only when Fitbit data changes or scikit-learn is added or removed. The dashboard works the same without it.
     - Fitbit / Google Health exports and period data: with cycle data off, the period, flow, symptom and mood files are never read, but the zip itself still holds them, so after an import a popup says so and lets you resave the zip without them (checked before the original is deleted), delete it, or leave it. Delete period data also removes imported Fitbit cycle days and offers the same three choices for a zip in the app folder or 'Fitbit exports (imported)'. The checker script lists such zips and any saved Fitbit period days.
     - Spelling is American throughout; unused code was removed.
 
@@ -10519,6 +10519,22 @@ def settings_window(parent=None):
     tk.Label(win, text="Learns from nights where Fitbit recorded REM (your imported Fitbit export) and estimates REM from heart rate for nights your watch gave none. "
                        "It switches itself off if your watch reports REM, and shows nothing without Fitbit data to learn from. Takes effect the next time you run the dashboard.",
              bg=BG_, fg=MU_, font=("Segoe UI", 9), justify="left", wraplength=430).pack(padx=46, pady=(0, 4), anchor="w")
+
+    def retrain_rem():
+        if not _make_rem_estimator().have_sklearn():
+            messagebox.showinfo("Retrain REM", "scikit-learn is not installed, so there is nothing to retrain. To add it, run: pip install scikit-learn", parent=win)
+            return
+        if not messagebox.askyesno("Retrain REM", "Learn the REM estimate again, once, the next time you run the dashboard? It takes a few extra seconds. It will not repeat after that.", parent=win):
+            return
+        try:
+            for nm_ in (REM_MODEL_FILE, "rem_nights.json"):
+                (DATA_DIR / nm_).unlink(missing_ok=True)
+            messagebox.showinfo("Retrain REM", "Done. The next run learns REM again once, then saves it.", parent=win)
+        except OSError as ex:
+            messagebox.showerror("Retrain REM", f"Could not clear the saved REM model: {ex}", parent=win)
+    if _make_rem_estimator().have_sklearn():                       # the button only appears when scikit-learn is installed
+        tk.Button(win, text="Retrain scikit-learn for REM", command=retrain_rem, font=("Segoe UI", 10), padx=14, pady=4).pack(padx=46, pady=(2, 4), anchor="w")
+        tk.Label(win, text="Runs once, the next time you run the dashboard.", bg=BG_, fg=MU_, font=("Segoe UI", 9)).pack(padx=46, pady=(0, 4), anchor="w")
     tk.Frame(win, bg="#2a323d", height=1).pack(fill="x", padx=24, pady=6)
     tk.Label(win, text="Today's check-in", font=("Segoe UI", 11, "bold"), bg=BG_, fg=FG_).pack(padx=24, anchor="w")
     tk.Label(win, text="Already answered the flare or period question today and want to change it? Your answers are shown and can be edited. "
